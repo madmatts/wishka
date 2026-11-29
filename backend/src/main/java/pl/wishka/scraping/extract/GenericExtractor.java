@@ -86,8 +86,12 @@ public class GenericExtractor implements ProductExtractor {
             }
         }
 
+        // Meta descriptions are often shop SEO ("… w x-kom.pl > Odbiór za 0 zł"): skip the ones naming the shop.
         String description = Texts.clean(
-                Texts.firstNonBlank(ld.description(), meta(doc, "og:description"), meta(doc, "description")),
+                Texts.firstNonBlank(
+                        ld.description(),
+                        unlessAboutShop(meta(doc, "og:description"), shop),
+                        unlessAboutShop(meta(doc, "description"), shop)),
                 Texts.MAX_DESCRIPTION);
 
         return new ScrapedProduct(name, description, price, price == null ? null : currency, image);
@@ -122,6 +126,10 @@ public class GenericExtractor implements ProductExtractor {
             parts.removeLast();
         }
         return String.join(" - ", parts);
+    }
+
+    private static @Nullable String unlessAboutShop(@Nullable String text, String shopLabel) {
+        return text == null || (!shopLabel.isEmpty() && Texts.letters(text).contains(shopLabel)) ? null : text;
     }
 
     private static boolean containsIgnoringCase(String text, String part) {

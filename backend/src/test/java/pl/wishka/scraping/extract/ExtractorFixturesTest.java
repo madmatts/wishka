@@ -31,6 +31,8 @@ class ExtractorFixturesTest {
         assertThat(product.imageUrl())
                 .startsWith("https://cdn.x-kom.pl/i/produkt/product-new-big,produkt,")
                 .doesNotContain("SEO");
+        // x-kom has no JSON-LD description; its meta description is shop SEO and must not pre-fill the form.
+        assertThat(product.description()).isNull();
     }
 
     @Test
