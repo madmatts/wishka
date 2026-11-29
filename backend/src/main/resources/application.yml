@@ -47,6 +47,14 @@ app:
     # Google login is enabled only when both are set (D-5). Redirect URI: ${APP_BASE_URL}/login/oauth2/code/google
     client-id: ${GOOGLE_CLIENT_ID:}
     client-secret: ${GOOGLE_CLIENT_SECRET:}
+  http:
+    # Outbound fetches of user-supplied URLs (scraping, images). SSRF rules: common.http.SafeHttpClient
+    # Honest bot identity: the scraping spike showed it gets more real pages than imitating Chrome (docs/scraper-report.md)
+    user-agent: ${HTTP_USER_AGENT:WishkaBot/0.1 (+https://wishka.pl)}
+    total-timeout: PT5S
+    connect-timeout: PT3S
+    max-redirects: 3
+    allowed-ports: [80, 443]
   notifications:
     dispatch-interval: ${NOTIFICATIONS_DISPATCH_INTERVAL:PT2S}
     batch-size: 50

@@ -24,6 +24,9 @@
         <maven-enforcer.version>3.7.0</maven-enforcer.version>
         <bucket4j.version>8.23.0</bucket4j.version>
         <greenmail.version>2.1.15</greenmail.version>
+        <jsoup.version>1.24.1</jsoup.version>
+        <!-- Run the scraping spike: ./mvnw test -Dtest=ScrapingSpike -Dtest.excludedGroups=none -->
+        <test.excludedGroups>spike</test.excludedGroups>
         <sonar.organization>madmatts-1</sonar.organization>
     </properties>
 
@@ -95,6 +98,17 @@
             <groupId>com.bucket4j</groupId>
             <artifactId>bucket4j_jdk17-core</artifactId>
             <version>${bucket4j.version}</version>
+        </dependency>
+
+        <!-- Outbound HTTP for scraping: custom DNS resolver = SSRF check + IP pinning (common.http). Version from Boot BOM -->
+        <dependency>
+            <groupId>org.apache.httpcomponents.client5</groupId>
+            <artifactId>httpclient5</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>${jsoup.version}</version>
         </dependency>
 
         <!-- Tests -->
@@ -206,7 +220,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <excludedGroups>spike</excludedGroups>
+                    <excludedGroups>${test.excludedGroups}</excludedGroups>
                 </configuration>
             </plugin>
             <!-- *IT classes (Testcontainers) run in `./mvnw verify` -->
@@ -214,7 +228,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
-                    <excludedGroups>spike</excludedGroups>
+                    <excludedGroups>${test.excludedGroups}</excludedGroups>
                 </configuration>
                 <executions>
                     <execution>
