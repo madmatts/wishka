@@ -256,7 +256,7 @@ delivers localized emails to Mailpit.
 **Goal:** paste a shop URL → see a pre-filled preview → edit → save an item with a locally stored image. Manage
 statuses and the archive.
 
-### Step 2a — Scraping spike (first, before any extractor code)
+### Step 2a — Scraping spike (first, before any extractor code) ✅ done 2026-11-29
 - Throwaway CLI/test harness (`backend/src/test/.../ScrapingSpike`, `@Tag("spike")`, excluded from CI) fetches 3–5
   real product URLs per shop: **Allegro, Amazon.pl, x-kom, Komputronik, Media Expert, Rossmann**. Each fetch goes through the
   same SSRF-safe client and realistic headers.
@@ -313,6 +313,32 @@ statuses and the archive.
 - Image pipeline: wrong content type, polyglot file, huge dimensions (decompression bomb guard).
 - Item CRUD authorization: user A cannot read/edit user B's items (404, not 403).
 - Owner spoiler baseline test registered for every item endpoint (passes trivially now; becomes meaningful in Phase 6).
+
+### Implementation notes (done 2026-11-29)
+- **2a:** the spike and its report (`docs/scraper-report.md`) were reviewed and R1–R6 accepted. The default outbound
+  User-Agent is the honest `WishkaBot/0.1 (+https://wishka.pl)` (`HTTP_USER_AGENT`).
+- `common.http.SafeHttpClient` is built on Apache HttpClient 5 with its own `DnsResolver`, which checks every resolved
+  address and makes the connection go to exactly the checked IPs. Ambiguous numeric hosts (`0177.0.0.1`,
+  `2130706433`) are refused outright. The SSRF suite uses the JDK `HttpServer` plus a fake DNS instead of WireMock
+  (no extra dependency).
+- Extractors: `GenericExtractor`, `XKomExtractor` (image `{SEO}` fix), `AmazonExtractor` (core price block only). Bot
+  protection gives the outcome `BLOCKED`, and `allegro.pl` is never fetched (`app.scraping.blocked-hosts`).
+  Pages are paced to one request per shop every 3 s, and results are cached for 1 h.
+- The preview always answers 200 with `outcome` = `FOUND | PARTIAL | NOT_FOUND | BLOCKED | UNAVAILABLE` plus the
+  `missing` fields. Only refused URLs are errors (`400 URL_NOT_ALLOWED`). There is no separate `SCRAPE_FAILED` /
+  `SCRAPE_TIMEOUT` error code: they are outcomes, because the user always continues on the form.
+- **Images are stored as JPEG, not WebP:** the JDK has no WebP encoder, and a native one isn't worth it at 800 px.
+  TwelveMonkeys reads WebP input. Files are `${IMAGE_STORAGE_PATH}/{uuid}.jpg`, served at `/api/images/{uuid}.jpg`
+  with `Cache-Control: public, max-age=1y, immutable`. Orphans (abandoned previews, replaced photos) are deleted
+  after 24 h.
+- Events: `ItemChanged(significant)` and `ItemStatusChanged(from, to)`; `DELETED` is a status, so there is no separate
+  `ItemDeleted`.
+- The list response carries `activeCount`/`archiveCount` for the tabs and the sidebar count. Unverified accounts may
+  keep 5 non-deleted items (D-6, `ITEM_LIMIT_REACHED` → design limit sheet).
+- Frontend: `/items`, `/items/new` (`?url=`, `?manual=1`, `?source=share` for the Phase 7 share target),
+  `/items/:id` (mobile read view, desktop inline edit), `/items/:id/edit` (mobile). Sub-pages get a back button and
+  no bottom navigation. The "add to lists" checkboxes and list badges from the designs come in Phase 3.
+- Polish prices follow CLDR: four-digit amounts are not grouped (`1299,00 zł`), five-digit ones are (`12 999,00 zł`).
 
 ### Acceptance criteria (manual)
 1. `docs/scraper-report.md` exists and you've reviewed it.

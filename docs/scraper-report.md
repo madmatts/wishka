@@ -89,6 +89,11 @@ planned 2 MB HTML limit fits all of them.
 
 ## Risks and open points
 
+- **Update 2026-11-29 (step 2b acceptance run):** Media Expert started answering 403 to the bot identity as well, even
+  from `curl`, after the repeated spike runs from this IP. So, like Komputronik, it is best effort per IP. The
+  app shows "This shop doesn't allow automatic reading" and keeps the link. x-kom, Rossmann and Amazon still filled
+  name, price and photo in the same run.
+
 - **Production runs from a VPS (datacenter IP).** Bot protection is usually stricter there than on a home connection,
   so the green rows above may turn yellow in production. The spike stays in the repo, so it can be **re-run from the VPS
   in Phase 8** to confirm. The UX doesn't change either way, because blocked always means "fill in manually".
