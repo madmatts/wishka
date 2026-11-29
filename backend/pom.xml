@@ -25,6 +25,7 @@
         <bucket4j.version>8.23.0</bucket4j.version>
         <greenmail.version>2.1.15</greenmail.version>
         <jsoup.version>1.24.1</jsoup.version>
+        <twelvemonkeys.version>3.15.3</twelvemonkeys.version>
         <!-- Run the scraping spike: ./mvnw test -Dtest=ScrapingSpike -Dtest.excludedGroups=none -->
         <test.excludedGroups>spike</test.excludedGroups>
         <sonar.organization>madmatts-1</sonar.organization>
@@ -109,6 +110,18 @@
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
             <version>${jsoup.version}</version>
+        </dependency>
+
+        <!-- Image decoding the JDK lacks: WebP (x-kom, Rossmann, Komputronik) and robust JPEG (CMYK, broken files) -->
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>${twelvemonkeys.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-jpeg</artifactId>
+            <version>${twelvemonkeys.version}</version>
         </dependency>
 
         <!-- Tests -->

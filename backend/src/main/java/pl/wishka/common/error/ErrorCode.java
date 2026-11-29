@@ -20,6 +20,7 @@ public enum ErrorCode {
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED),
     CONFLICT(HttpStatus.CONFLICT),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE),
+    PAYLOAD_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE),
     TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS),
     INTERNAL(HttpStatus.INTERNAL_SERVER_ERROR),
 
@@ -30,7 +31,14 @@ public enum ErrorCode {
     EMAIL_NOT_VERIFIED(HttpStatus.FORBIDDEN),
     CURRENT_PASSWORD_INVALID(HttpStatus.BAD_REQUEST),
     LAST_LOGIN_METHOD(HttpStatus.CONFLICT),
-    PROVIDER_ALREADY_LINKED(HttpStatus.CONFLICT);
+    PROVIDER_ALREADY_LINKED(HttpStatus.CONFLICT),
+
+    // Items, images, scraping (Phase 2)
+    ITEM_NOT_FOUND(HttpStatus.NOT_FOUND),
+    ITEM_LIMIT_REACHED(HttpStatus.FORBIDDEN),
+    URL_NOT_ALLOWED(HttpStatus.BAD_REQUEST),
+    IMAGE_INVALID(HttpStatus.BAD_REQUEST),
+    IMAGE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE);
 
     private final HttpStatus status;
 
@@ -54,6 +62,7 @@ public enum ErrorCode {
             case 404 -> NOT_FOUND;
             case 405 -> METHOD_NOT_ALLOWED;
             case 409 -> CONFLICT;
+            case 413 -> PAYLOAD_TOO_LARGE;
             case 415 -> UNSUPPORTED_MEDIA_TYPE;
             case 429 -> TOO_MANY_REQUESTS;
             default -> status.is4xxClientError() ? BAD_REQUEST : INTERNAL;
