@@ -11,6 +11,11 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     /** Only for visitors; logged-in users are sent into the app. */
     guestOnly?: boolean
+    /**
+     * A sub-page of this route (by name): the shell shows a back button and no bottom navigation on mobile, and a
+     * breadcrumb on desktop.
+     */
+    parent?: string
   }
 }
 
@@ -73,8 +78,28 @@ const router = createRouter({
         {
           path: 'items',
           name: 'items',
-          component: () => import('@/views/app/ComingSoonView.vue'),
+          component: () => import('@/views/items/ItemsView.vue'),
           meta: { titleKey: 'nav.items' },
+        },
+        {
+          path: 'items/new',
+          name: 'item-new',
+          component: () => import('@/views/items/AddItemView.vue'),
+          meta: { titleKey: 'items.add.title', parent: 'items' },
+        },
+        {
+          path: 'items/:id(\\d+)',
+          name: 'item',
+          component: () => import('@/views/items/ItemDetailView.vue'),
+          props: (route) => ({ id: Number(route.params.id) }),
+          meta: { titleKey: 'items.detail.title', parent: 'items' },
+        },
+        {
+          path: 'items/:id(\\d+)/edit',
+          name: 'item-edit',
+          component: () => import('@/views/items/ItemEditView.vue'),
+          props: (route) => ({ id: Number(route.params.id) }),
+          meta: { titleKey: 'items.edit.title', parent: 'items' },
         },
         {
           path: 'lists',

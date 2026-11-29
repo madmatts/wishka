@@ -8,7 +8,8 @@
     "close": "Close",
     "cancel": "Cancel",
     "loading": "Loading…",
-    "retry": "Retry"
+    "retry": "Retry",
+    "undo": "Undo"
   },
   "nav": {
     "main": "Main navigation",
@@ -26,7 +27,9 @@
     "logout": "Log out",
     "accountMenu": "Account menu",
     "languageCurrent": "Language: {language}",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "back": "Back",
+    "breadcrumb": "Breadcrumb"
   },
   "comingSoon": {
     "title": "Coming soon",
@@ -220,7 +223,13 @@
     "CURRENT_PASSWORD_INVALID": "Your current password is incorrect.",
     "LAST_LOGIN_METHOD": "This is the only way to log in to your account, so it can't be removed.",
     "PROVIDER_ALREADY_LINKED": "This Google account is already connected to another account.",
-    "NETWORK": "No connection. Check your internet and try again."
+    "NETWORK": "No connection. Check your internet and try again.",
+    "PAYLOAD_TOO_LARGE": "The uploaded data is too large.",
+    "ITEM_NOT_FOUND": "We couldn't find this item.",
+    "ITEM_LIMIT_REACHED": "You already have {max} items. Confirm your email address to add more.",
+    "URL_NOT_ALLOWED": "We can't open this link. Paste the address of a product page that starts with https://",
+    "IMAGE_INVALID": "This file isn't a supported photo. Choose a JPG, PNG, WebP or GIF.",
+    "IMAGE_TOO_LARGE": "The photo is too large. The limit is {maxMb} MB."
   },
   "validation": {
     "NotBlank": "This field is required.",
@@ -228,5 +237,165 @@
     "Size": "Invalid length.",
     "AssertTrue": "This field is required.",
     "Pattern": "Invalid value."
+  },
+  "items": {
+    "list": {
+      "tabs": "Item filter",
+      "active": "Active ({count})",
+      "archive": "Archive ({count})",
+      "activeNoCount": "Active",
+      "archiveNoCount": "Archive",
+      "pasteLabel": "Paste a product link",
+      "add": "Add",
+      "addAria": "Add an item from a link",
+      "errorTitle": "We couldn't load your items",
+      "errorText": "Check your internet connection.",
+      "retry": "Try again"
+    },
+    "empty": {
+      "title": "Add your first wish",
+      "textMobile": "In an online shop, copy the product link, then paste it here. The name, price and photo fill in by themselves.",
+      "textDesktop": "Copy a product link from any shop and paste it into the field above. We'll fill in the rest for you.",
+      "step1": "Open the product in the shop.",
+      "step2": "Choose “Share” → “Copy link”.",
+      "step3": "Come back here and tap “Paste link”."
+    },
+    "archive": {
+      "caption": "Items you bought, received or deleted. A restored item goes back to Active.",
+      "emptyTitle": "The archive is empty",
+      "emptyText": "Items you buy yourself, get as a gift or delete end up here."
+    },
+    "card": {
+      "manual": "added manually",
+      "noPrice": "no price"
+    },
+    "priority": {
+      "MUST_HAVE": "Must have",
+      "NICE_TO_HAVE": "Nice to have"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "BOUGHT_BY_OWNER": "Bought myself",
+      "RECEIVED_AS_GIFT": "Received as a gift",
+      "DELETED": "Deleted",
+      "sheetTitle": "What happened to this item?",
+      "sheetText": "The item moves to the Archive. You can restore it."
+    },
+    "actions": {
+      "edit": "Edit",
+      "bought": "I bought it myself",
+      "received": "I got it as a gift",
+      "delete": "Delete",
+      "restore": "Restore",
+      "optionsFor": "Options: {name}",
+      "changeStatus": "Change status"
+    },
+    "delete": {
+      "title": "Delete this item?",
+      "text": "“{name}” will move to the Archive. You can restore it from there.",
+      "confirm": "Delete"
+    },
+    "toast": {
+      "archived": "“{name}” is now in the Archive.",
+      "deleted": "Deleted “{name}”. You'll find it in the Archive.",
+      "restored": "Restored “{name}” to Active.",
+      "undone": "Change undone.",
+      "added": "Added “{name}”.",
+      "saved": "Changes saved."
+    },
+    "add": {
+      "title": "New item",
+      "titleManual": "New item without a link",
+      "urlLabel": "Product link",
+      "urlHint": "Copy the address of the product page from the shop.",
+      "paste": "Paste link from clipboard",
+      "orType": "or type it",
+      "withoutLink": "Add without a link",
+      "fetch": "Get details",
+      "loadingTitle": "Getting details from the shop…",
+      "loadingText": "This can take up to 5 seconds.",
+      "abort": "Stop and fill in manually",
+      "whatWorks": "What works?",
+      "whatWorks1": "A product page in an online shop, e.g. x-kom.pl, mediaexpert.pl",
+      "whatWorks2": "An address that starts with https://",
+      "clipboardEmpty": "There's no link on the clipboard. Paste it into the “Product link” field.",
+      "shared": "Shared link",
+      "sharedText": "You're adding a product shared from another app.",
+      "save": "Save item",
+      "previewTitle": "What your people will see",
+      "previewNote": "Your private note is visible only to you."
+    },
+    "outcome": {
+      "FOUND": {
+        "title": "We've got all the details",
+        "text": "Check them and save. You can change anything."
+      },
+      "PARTIAL": {
+        "title": "We've got some of the details",
+        "text": "Fill in the rest — we've marked what's missing."
+      },
+      "BLOCKED": {
+        "title": "This shop doesn't allow automatic reading",
+        "text": "Some big shops block us. Fill in the details yourself — we'll save the link so your people can open it."
+      },
+      "NOT_FOUND": {
+        "title": "We couldn't find product details",
+        "text": "This page doesn't look like a product page. Fill in the details yourself — we'll keep the link."
+      },
+      "UNAVAILABLE": {
+        "title": "The shop isn't responding",
+        "text": "We couldn't open the page. Fill in the details yourself or try again later — we'll keep the link."
+      }
+    },
+    "form": {
+      "name": "Name *",
+      "namePlaceholder": "e.g. LEGO Ideas 21348",
+      "price": "Price",
+      "pricePlaceholder": "0.00",
+      "currency": "Currency",
+      "priority": "Priority",
+      "description": "Description",
+      "descriptionHint": "(your people see it)",
+      "note": "Private note",
+      "noteHint": "(only you see it)",
+      "notePlaceholder": "e.g. check for a December sale",
+      "link": "Shop link",
+      "linkOptional": "(optional)",
+      "linkHint": "You can add it later.",
+      "fillIn": "Fill in",
+      "priceInvalid": "Enter a price, e.g. 49.99.",
+      "urlInvalid": "The link must start with https:// or http://"
+    },
+    "photo": {
+      "fromShop": "Photo from the shop",
+      "label": "Photo",
+      "change": "Change photo",
+      "add": "Add a photo",
+      "sheetTitle": "Photo",
+      "useShop": "Use the shop's photo",
+      "own": "Add your own",
+      "ownHint": "From your gallery or camera · JPG, PNG, WebP, up to {maxMb} MB",
+      "none": "No photo",
+      "uploading": "Uploading the photo…"
+    },
+    "detail": {
+      "title": "Item",
+      "openIn": "Open in {shop}",
+      "description": "Description",
+      "note": "Private note",
+      "edit": "Edit",
+      "archived": "This item is in the Archive: {status}."
+    },
+    "edit": {
+      "title": "Edit item",
+      "save": "Save changes"
+    },
+    "limit": {
+      "title": "You already have {max} items",
+      "text": "That's the limit before you confirm your email address. Click the link in the email — then add as many as you like.",
+      "waiting": "The link is waiting at {email}",
+      "resend": "Send the link again",
+      "ok": "Got it"
+    }
   }
 }

@@ -5,10 +5,17 @@ import { useI18n } from 'vue-i18n'
 
 import UserAvatar from '@/components/ui/UserAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useItemsStore } from '@/stores/items'
 import { NAV_ITEMS } from './navigation'
 
 const { t } = useI18n()
 const { user } = storeToRefs(useAuthStore())
+const { activeCount } = storeToRefs(useItemsStore())
+
+/** Counts next to sidebar entries (design P1 shell); only sections that exist so far have one. */
+function count(name: string): number | null {
+  return name === 'items' ? activeCount.value : null
+}
 </script>
 
 <template>
@@ -24,6 +31,7 @@ const { user } = storeToRefs(useAuthStore())
     >
       <component :is="item.icon" class="icon" aria-hidden="true" />
       {{ t(item.labelKey) }}
+      <span v-if="count(item.name) !== null" class="count">{{ count(item.name) }}</span>
     </RouterLink>
     <div class="flex-1"></div>
     <RouterLink v-if="user" :to="{ name: 'profile' }" class="side-item">
