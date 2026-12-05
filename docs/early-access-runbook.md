@@ -3,8 +3,8 @@
 Operating procedure for the pre-launch early-access page: going public (D-41), launch day (D-40) and cleanup (D-42).
 Decisions: `docs/IMPLEMENTATION_PLAN.md` § Decisions, D-39 … D-43.
 
-> **Status: planned procedure.** The commands, files and settings below are built in Phase 3b and the slim deploy.
-> Names may change during implementation; this file is updated in the same commit when they do.
+> **Status:** the application side (settings, command, jobs) is implemented in Phase 3b. The deployment files
+> (`deploy/`) come with the slim deploy; until then §2 is the plan for them.
 
 Key dates (D-43): public opening **Friday 2026-12-11**, `Europe/Warsaw`.
 
@@ -112,8 +112,8 @@ On **2026-12-11** (the command refuses to run earlier).
    ```bash
    docker compose -f docker-compose.prod.yml run --rm --no-deps backend \
      --spring.main.web-application-type=none \
-     --wishka.early-access.send-invitations=true \
-     --wishka.early-access.dry-run=true
+     --app.early-access.send-invitations=true \
+     --app.early-access.dry-run=true
    ```
    The output says how many `CONFIRMED` addresses will be invited, and how long delivery will take at
    `EARLY_ACCESS_INVITE_RATE`.
