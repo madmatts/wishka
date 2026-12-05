@@ -43,3 +43,65 @@ export interface UpdateMeRequest {
   displayName?: string
   locale?: 'pl' | 'en'
 }
+
+// --- Items (Phase 2) ---------------------------------------------------------------------------------------------
+
+export type ItemPriority = 'MUST_HAVE' | 'NICE_TO_HAVE'
+export type ItemStatus = 'ACTIVE' | 'BOUGHT_BY_OWNER' | 'RECEIVED_AS_GIFT' | 'DELETED'
+export type ItemView = 'ACTIVE' | 'ARCHIVE'
+
+/** Owner view of an item (`/api/me/items`). Never carries reservation data (golden rule 1). */
+export interface OwnerItem {
+  id: number
+  name: string
+  url: string | null
+  imageUrl: string | null
+  description: string | null
+  /** Decimal amount as a JSON number, e.g. 1299.0 */
+  price: number | null
+  currency: string
+  priority: ItemPriority
+  note: string | null
+  status: ItemStatus
+  statusChangedAt: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ItemList {
+  items: OwnerItem[]
+  activeCount: number
+  archiveCount: number
+}
+
+export interface ItemRequest {
+  name: string
+  url: string | null
+  imageId: string | null
+  description: string | null
+  price: number | null
+  currency: string
+  priority: ItemPriority
+  note: string | null
+}
+
+export type PreviewOutcome = 'FOUND' | 'PARTIAL' | 'NOT_FOUND' | 'BLOCKED' | 'UNAVAILABLE'
+export type PreviewField = 'NAME' | 'PRICE' | 'IMAGE' | 'DESCRIPTION'
+
+/** POST /api/me/items/preview: what we could read from the shop page. */
+export interface ItemPreview {
+  outcome: PreviewOutcome
+  url: string
+  name: string | null
+  description: string | null
+  price: number | null
+  currency: string | null
+  imageId: string | null
+  imageUrl: string | null
+  missing: PreviewField[]
+}
+
+export interface UploadedImage {
+  id: string
+  url: string
+}

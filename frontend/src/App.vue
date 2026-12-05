@@ -7,11 +7,13 @@ import { useRoute } from 'vue-router'
 
 import { useLocale } from '@/composables/useLocale'
 import { useAuthStore } from '@/stores/auth'
+import { usePageStore } from '@/stores/page'
 
 const { t } = useI18n()
 const route = useRoute()
 const { user } = storeToRefs(useAuthStore())
 const { locale, setLocale } = useLocale()
+const page = usePageStore()
 
 // The profile's language wins over the browser's once the user is known (CLAUDE.md §7).
 watch(
@@ -24,11 +26,12 @@ watch(
   { immediate: true },
 )
 
-// Page title: "<page> · Wishka", translated.
+// Page title: "<page> · Wishka", translated; a data-driven title (e.g. the item's name) wins.
 watch(
-  [() => route.meta.titleKey, locale],
-  ([titleKey]) => {
-    document.title = titleKey ? `${t(titleKey)} · ${appConfig.appName}` : appConfig.appName
+  [() => route.meta.titleKey, () => page.title, locale],
+  ([titleKey, dynamicTitle]) => {
+    const pageTitle = dynamicTitle ?? (titleKey ? t(titleKey) : null)
+    document.title = pageTitle ? `${pageTitle} · ${appConfig.appName}` : appConfig.appName
   },
   { immediate: true },
 )

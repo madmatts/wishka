@@ -6,6 +6,9 @@ spring:
 
 app:
   base-url: http://wishka.test
+  image-storage-path: ${java.io.tmpdir}/wishka-test-images
+  scraping:
+    host-interval: PT0S
   notifications:
     # Tests run the dispatcher explicitly; the schedule never fires during a test run.
     dispatch-interval: PT1H

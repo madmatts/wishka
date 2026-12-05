@@ -8,7 +8,8 @@
     "close": "Zamknij",
     "cancel": "Anuluj",
     "loading": "Wczytuję…",
-    "retry": "Ponów"
+    "retry": "Ponów",
+    "undo": "Cofnij"
   },
   "nav": {
     "main": "Nawigacja główna",
@@ -26,7 +27,9 @@
     "logout": "Wyloguj się",
     "accountMenu": "Menu konta",
     "languageCurrent": "Język: {language}",
-    "skipToContent": "Przejdź do treści"
+    "skipToContent": "Przejdź do treści",
+    "back": "Wróć",
+    "breadcrumb": "Okruszki"
   },
   "comingSoon": {
     "title": "Wkrótce",
@@ -220,7 +223,13 @@
     "CURRENT_PASSWORD_INVALID": "Obecne hasło jest nieprawidłowe.",
     "LAST_LOGIN_METHOD": "To jedyny sposób logowania na Twoje konto, więc nie można go usunąć.",
     "PROVIDER_ALREADY_LINKED": "To konto Google jest już połączone z innym kontem.",
-    "NETWORK": "Brak połączenia. Sprawdź internet i spróbuj ponownie."
+    "NETWORK": "Brak połączenia. Sprawdź internet i spróbuj ponownie.",
+    "PAYLOAD_TOO_LARGE": "Przesłane dane są za duże.",
+    "ITEM_NOT_FOUND": "Nie znaleźliśmy tej rzeczy.",
+    "ITEM_LIMIT_REACHED": "Masz już {max} rzeczy. Potwierdź adres e-mail, żeby dodać więcej.",
+    "URL_NOT_ALLOWED": "Tego linku nie możemy otworzyć. Wklej adres strony produktu, który zaczyna się od https://",
+    "IMAGE_INVALID": "Ten plik nie jest obsługiwanym zdjęciem. Wybierz JPG, PNG, WebP lub GIF.",
+    "IMAGE_TOO_LARGE": "Zdjęcie jest za duże. Maksymalnie {maxMb} MB."
   },
   "validation": {
     "NotBlank": "To pole jest wymagane.",
@@ -228,5 +237,165 @@
     "Size": "Nieprawidłowa długość.",
     "AssertTrue": "To pole jest wymagane.",
     "Pattern": "Nieprawidłowa wartość."
+  },
+  "items": {
+    "list": {
+      "tabs": "Filtr rzeczy",
+      "active": "Aktywne ({count})",
+      "archive": "Archiwum ({count})",
+      "activeNoCount": "Aktywne",
+      "archiveNoCount": "Archiwum",
+      "pasteLabel": "Wklej link do produktu",
+      "add": "Dodaj",
+      "addAria": "Dodaj rzecz z linku",
+      "errorTitle": "Nie udało się wczytać Twoich rzeczy",
+      "errorText": "Sprawdź połączenie z internetem.",
+      "retry": "Spróbuj ponownie"
+    },
+    "empty": {
+      "title": "Dodaj swoje pierwsze życzenie",
+      "textMobile": "W sklepie internetowym skopiuj link do produktu, a potem wklej go tutaj. Nazwa, cena i zdjęcie uzupełnią się same.",
+      "textDesktop": "Skopiuj link do produktu z dowolnego sklepu i wklej go w pole powyżej. Resztę uzupełnimy za Ciebie.",
+      "step1": "Otwórz produkt w sklepie.",
+      "step2": "Wybierz „Udostępnij” → „Kopiuj link”.",
+      "step3": "Wróć tutaj i stuknij „Wklej link”."
+    },
+    "archive": {
+      "caption": "Rzeczy kupione, otrzymane i usunięte. Przywrócona rzecz wraca do Aktywnych.",
+      "emptyTitle": "Archiwum jest puste",
+      "emptyText": "Tu trafią rzeczy, które kupisz sam/a, dostaniesz w prezencie albo usuniesz."
+    },
+    "card": {
+      "manual": "dodane ręcznie",
+      "noPrice": "bez ceny"
+    },
+    "priority": {
+      "MUST_HAVE": "Muszę mieć",
+      "NICE_TO_HAVE": "Fajnie byłoby mieć"
+    },
+    "status": {
+      "ACTIVE": "Aktywne",
+      "BOUGHT_BY_OWNER": "Kupione samodzielnie",
+      "RECEIVED_AS_GIFT": "Otrzymane w prezencie",
+      "DELETED": "Usunięte",
+      "sheetTitle": "Co się stało z tą rzeczą?",
+      "sheetText": "Rzecz trafi do Archiwum. Możesz ją przywrócić."
+    },
+    "actions": {
+      "edit": "Edytuj",
+      "bought": "Kupiłem/am sam/a",
+      "received": "Dostałem/am w prezencie",
+      "delete": "Usuń",
+      "restore": "Przywróć",
+      "optionsFor": "Opcje: {name}",
+      "changeStatus": "Zmień status"
+    },
+    "delete": {
+      "title": "Usunąć tę rzecz?",
+      "text": "„{name}” trafi do Archiwum. Możesz ją stamtąd przywrócić.",
+      "confirm": "Usuń"
+    },
+    "toast": {
+      "archived": "„{name}” jest teraz w Archiwum.",
+      "deleted": "Usunięto „{name}”. Znajdziesz ją w Archiwum.",
+      "restored": "Przywrócono „{name}” do Aktywnych.",
+      "undone": "Cofnięto zmianę.",
+      "added": "Dodano „{name}”.",
+      "saved": "Zapisano zmiany."
+    },
+    "add": {
+      "title": "Nowa rzecz",
+      "titleManual": "Nowa rzecz bez linku",
+      "urlLabel": "Link do produktu",
+      "urlHint": "Skopiuj adres strony produktu ze sklepu.",
+      "paste": "Wklej link ze schowka",
+      "orType": "albo wpisz",
+      "withoutLink": "Dodaj bez linku",
+      "fetch": "Pobierz dane",
+      "loadingTitle": "Pobieram dane ze sklepu…",
+      "loadingText": "To może potrwać do 5 sekund.",
+      "abort": "Przerwij i wpisz ręcznie",
+      "whatWorks": "Co działa?",
+      "whatWorks1": "Strona produktu w sklepie internetowym, np. x-kom.pl, mediaexpert.pl",
+      "whatWorks2": "Adres zaczynający się od https://",
+      "clipboardEmpty": "W schowku nie ma linku. Wklej go w pole „Link do produktu”.",
+      "shared": "Link z udostępniania",
+      "sharedText": "Dodajesz produkt udostępniony z innej aplikacji.",
+      "save": "Zapisz rzecz",
+      "previewTitle": "Tak zobaczą to bliscy",
+      "previewNote": "Prywatna notatka nie jest widoczna dla nikogo poza Tobą."
+    },
+    "outcome": {
+      "FOUND": {
+        "title": "Mamy wszystkie dane",
+        "text": "Sprawdź je i zapisz. Wszystko możesz zmienić."
+      },
+      "PARTIAL": {
+        "title": "Mamy część danych",
+        "text": "Uzupełnij resztę — zaznaczyliśmy, czego brakuje."
+      },
+      "BLOCKED": {
+        "title": "Ten sklep nie pozwala na automatyczne pobieranie",
+        "text": "Niektóre duże sklepy blokują nas. Wpisz dane ręcznie — link zapiszemy, żeby bliscy mogli go otworzyć."
+      },
+      "NOT_FOUND": {
+        "title": "Nie znaleźliśmy danych produktu",
+        "text": "Ta strona nie wygląda na stronę produktu. Wpisz dane ręcznie — link zapiszemy."
+      },
+      "UNAVAILABLE": {
+        "title": "Sklep nie odpowiada",
+        "text": "Nie udało się otworzyć strony. Wpisz dane ręcznie albo spróbuj później — link zapiszemy."
+      }
+    },
+    "form": {
+      "name": "Nazwa *",
+      "namePlaceholder": "np. Klocki LEGO Ideas 21348",
+      "price": "Cena",
+      "pricePlaceholder": "0,00",
+      "currency": "Waluta",
+      "priority": "Priorytet",
+      "description": "Opis",
+      "descriptionHint": "(widzą go bliscy)",
+      "note": "Prywatna notatka",
+      "noteHint": "(widzisz tylko Ty)",
+      "notePlaceholder": "np. sprawdzić promocję w grudniu",
+      "link": "Link do sklepu",
+      "linkOptional": "(opcjonalnie)",
+      "linkHint": "Możesz dodać później.",
+      "fillIn": "Uzupełnij",
+      "priceInvalid": "Wpisz cenę, np. 49,99.",
+      "urlInvalid": "Link musi zaczynać się od https:// lub http://"
+    },
+    "photo": {
+      "fromShop": "Zdjęcie ze sklepu",
+      "label": "Zdjęcie",
+      "change": "Zmień zdjęcie",
+      "add": "Dodaj zdjęcie",
+      "sheetTitle": "Zdjęcie",
+      "useShop": "Użyj zdjęcia ze sklepu",
+      "own": "Dodaj własne",
+      "ownHint": "Z galerii lub aparatu · JPG, PNG, WebP, do {maxMb} MB",
+      "none": "Bez zdjęcia",
+      "uploading": "Wysyłam zdjęcie…"
+    },
+    "detail": {
+      "title": "Rzecz",
+      "openIn": "Otwórz w {shop}",
+      "description": "Opis",
+      "note": "Prywatna notatka",
+      "edit": "Edytuj",
+      "archived": "Ta rzecz jest w Archiwum: {status}."
+    },
+    "edit": {
+      "title": "Edytuj rzecz",
+      "save": "Zapisz zmiany"
+    },
+    "limit": {
+      "title": "Masz już {max} rzeczy",
+      "text": "To limit przed potwierdzeniem adresu e-mail. Kliknij link z wiadomości — potem dodasz, ile chcesz.",
+      "waiting": "Link czeka na {email}",
+      "resend": "Wyślij link ponownie",
+      "ok": "Rozumiem"
+    }
   }
 }

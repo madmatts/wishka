@@ -256,7 +256,7 @@ delivers localized emails to Mailpit.
 **Goal:** paste a shop URL → see a pre-filled preview → edit → save an item with a locally stored image. Manage
 statuses and the archive.
 
-### Step 2a — Scraping spike (first, before any extractor code)
+### Step 2a — Scraping spike (first, before any extractor code) ✅ done 2026-11-29
 - Throwaway CLI/test harness (`backend/src/test/.../ScrapingSpike`, `@Tag("spike")`, excluded from CI) fetches 3–5
   real product URLs per shop: **Allegro, Amazon.pl, x-kom, Komputronik, Media Expert, Rossmann**. Each fetch goes through the
   same SSRF-safe client and realistic headers.
@@ -314,6 +314,32 @@ statuses and the archive.
 - Item CRUD authorization: user A cannot read/edit user B's items (404, not 403).
 - Owner spoiler baseline test registered for every item endpoint (passes trivially now; becomes meaningful in Phase 6).
 
+### Implementation notes (done 2026-11-29)
+- **2a:** the spike and its report (`docs/scraper-report.md`) were reviewed and R1–R6 accepted. The default outbound
+  User-Agent is the honest `WishkaBot/0.1 (+https://wishka.pl)` (`HTTP_USER_AGENT`).
+- `common.http.SafeHttpClient` is built on Apache HttpClient 5 with its own `DnsResolver`, which checks every resolved
+  address and makes the connection go to exactly the checked IPs. Ambiguous numeric hosts (`0177.0.0.1`,
+  `2130706433`) are refused outright. The SSRF suite uses the JDK `HttpServer` plus a fake DNS instead of WireMock
+  (no extra dependency).
+- Extractors: `GenericExtractor`, `XKomExtractor` (image `{SEO}` fix), `AmazonExtractor` (core price block only). Bot
+  protection gives the outcome `BLOCKED`, and `allegro.pl` is never fetched (`app.scraping.blocked-hosts`).
+  Pages are paced to one request per shop every 3 s, and results are cached for 1 h.
+- The preview always answers 200 with `outcome` = `FOUND | PARTIAL | NOT_FOUND | BLOCKED | UNAVAILABLE` plus the
+  `missing` fields. Only refused URLs are errors (`400 URL_NOT_ALLOWED`). There is no separate `SCRAPE_FAILED` /
+  `SCRAPE_TIMEOUT` error code: they are outcomes, because the user always continues on the form.
+- **Images are stored as JPEG, not WebP:** the JDK has no WebP encoder, and a native one isn't worth it at 800 px.
+  TwelveMonkeys reads WebP input. Files are `${IMAGE_STORAGE_PATH}/{uuid}.jpg`, served at `/api/images/{uuid}.jpg`
+  with `Cache-Control: public, max-age=1y, immutable`. Orphans (abandoned previews, replaced photos) are deleted
+  after 24 h.
+- Events: `ItemChanged(significant)` and `ItemStatusChanged(from, to)`; `DELETED` is a status, so there is no separate
+  `ItemDeleted`.
+- The list response carries `activeCount`/`archiveCount` for the tabs and the sidebar count. Unverified accounts may
+  keep 5 non-deleted items (D-6, `ITEM_LIMIT_REACHED` → design limit sheet).
+- Frontend: `/items`, `/items/new` (`?url=`, `?manual=1`, `?source=share` for the Phase 7 share target),
+  `/items/:id` (mobile read view, desktop inline edit), `/items/:id/edit` (mobile). Sub-pages get a back button and
+  no bottom navigation. The "add to lists" checkboxes and list badges from the designs come in Phase 3.
+- Polish prices follow CLDR: four-digit amounts are not grouped (`1299,00 zł`), five-digit ones are (`12 999,00 zł`).
+
 ### Acceptance criteria (manual)
 1. `docs/scraper-report.md` exists and you've reviewed it.
 2. Pasting a product URL from each supported shop pre-fills name/price/image (or shows a clear "fill in manually" notice
@@ -342,7 +368,7 @@ statuses and the archive.
   share-link panel (copy, revoke, regenerate, with a warning that old links stop working).
 
 ### Flyway migrations
-- `V6__p3_wishlists.sql` (wishlists, wishlist_items)
+- `V7__p3_wishlists.sql` (wishlists, wishlist_items)
 
 ### API endpoints
 - `GET/POST /api/me/wishlists`, `GET/PUT/DELETE /api/me/wishlists/{id}`
@@ -368,6 +394,150 @@ statuses and the archive.
 
 ---
 
+## Phase 3b — Early access (pre-launch sign-up)
+
+**Goal:** a public pre-launch page at `wishka.pl` where people leave their email to get an invitation before Wishka opens
+to everyone. Double opt-in, one invitation email on launch day (planned **2026-12-11**, D-43), and every address is
+deleted after the launch date (D-42). Accounts created during the early-access period are marked (D-44).
+
+**Order:** Phase 3b runs **right after Phase 2, before Phase 3**, so sign-ups can be collected on the public site as
+soon as possible until 2026-12-11. After the slim deploy, every accepted phase is deployed the same way, so as much
+as possible is live on 2026-12-11, when Wishka opens to users (D-43).
+
+**Design:** canvas page *P3b · Wczesny dostęp* (13 artboards): `P3b-earlyaccess-{default,loading,error,servererror,en}-mobile`,
+`P3b-earlyaccess-{sent,confirmed,expired,unsubscribed}-mobile`, `P3b-earlyaccess-{default,sent}-desktop`,
+`P3b-email-confirm-desktop`, `P3b-email-invite-desktop`. No designer prompt in `designer-prompts.md` (the design came first).
+
+Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going public, launch day, cleanup):
+`docs/early-access-runbook.md`.
+
+**Configuration (new)**
+- `EARLY_ACCESS_ENABLED` (`true`/`false`): shows the early-access page and accepts sign-ups (D-39).
+- `EARLY_ACCESS_LAUNCH_DATE` (ISO date, prod `2026-12-11`): the public opening day, interpreted in `Europe/Warsaw`.
+  Drives retention (D-42), the account flag (D-44) and guards the invitation command (D-40). Not shown in the UI (the copy says "przed
+  świętami", D-43).
+- `CONTACT_EMAIL` (footer address, e.g. `kontakt@wishka.pl`), `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
+
+### Scope
+**Backend (new `earlyaccess` module, same layering + ArchUnit rules as the others)**
+- `EarlyAccessSignup`: email (`citext` unique), locale (`pl`/`en`, from the UI language switch), status `PENDING`,
+  `CONFIRMED`, `INVITED`, confirm token hash + `confirm_expires_at` (**48 h**, per design), unsubscribe token hash,
+  `consent_at`, `created_at`, `confirmed_at`, `invited_at`. No name, no IP stored.
+- Sign-up (`POST /api/public/early-access`): email, consent (must be `true`), locale, Turnstile token →
+  - new email → `PENDING` + outbox `EARLY_ACCESS_CONFIRMATION_REQUEST` (guest recipient: email + locale);
+  - existing `PENDING` → new confirm token, email re-sent (counts toward the rate limit);
+  - existing `CONFIRMED` → nothing changes, no email.
+  The response is always the same `202` ("check your inbox"), so the endpoint doesn't reveal who has signed up
+  (design: "Jeśli ten adres był już zapisany, nic się nie zmieni").
+- Resend (`POST /api/public/early-access/resend`, email + Turnstile): same rules and same response as sign-up.
+- Confirm (`POST /api/public/early-access/confirm` `{token}`): `PENDING` → `CONFIRMED`. Single-use. Expired or
+  unknown → `EARLY_ACCESS_TOKEN_EXPIRED` (the "link wygasł" page with "Zapisz się ponownie").
+- Unsubscribe (`POST /api/public/early-access/unsubscribe` `{token}`): hard-deletes the row. Idempotent: an unknown
+  token (row already deleted) still returns success, so the page always says "Wypisaliśmy Cię".
+- Turnstile: server-side verification service in `common/security` (`TURNSTILE_SECRET_KEY`, Cloudflare test keys in
+  dev and tests). Built here and reused by Phase 6 guest reservations.
+- Rate limits (D-10): per IP in memory (`IpRateLimiter`, e.g. 10/h) and per email in the existing `email_rate_limits`
+  table (e.g. 3 confirmation emails per 24 h). Over the limit → the same `202`, no email (no enumeration).
+- **Retention (D-42):**
+  - `PENDING` rows are deleted as soon as their 48 h confirm link expires (hourly job). Signing up again starts over.
+  - `CONFIRMED` / `INVITED` rows are kept until the end of `EARLY_ACCESS_LAUNCH_DATE`. A daily job (00:15
+    `Europe/Warsaw`) deletes them once that day has passed, **except** `CONFIRMED` rows that were never invited:
+    those stay and the job logs a `WARN` every day until the invitation command has run, so nobody loses an
+    invitation silently.
+  - Unsubscribe deletes immediately, whatever the date.
+- **Early-access account flag (D-44):** `users.early_access` (boolean, not null). Registration (email/password and
+  Google) sets it to `true` when the account is created before the end of `EARLY_ACCESS_LAUNCH_DATE`
+  (`Europe/Warsaw`), otherwise `false`. It never changes afterwards and doesn't depend on the sign-up list.
+  The migration sets it to `true` for all existing accounts. `auth` asks the `earlyaccess` api facade
+  (`isEarlyAccessPeriod(Instant)`) instead of reading its config. `GET /api/me` returns `earlyAccess`; no UI yet
+  (a future "early access" badge is out of MVP scope).
+- **Launch invitations (D-40):** a one-off command (`wishka.early-access.send-invitations=true`, started as a
+  separate short-lived backend container without a web server) writes one `EARLY_ACCESS_INVITATION` outbox event per
+  `CONFIRMED` row, marks it `INVITED`, and exits. The running backend's dispatcher delivers the emails, staggered
+  through `next_attempt_at` (`EARLY_ACCESS_INVITE_RATE`, default 60/min) so the email provider's limits hold. It
+  refuses to run before `EARLY_ACCESS_LAUNCH_DATE` (override `wishka.early-access.allow-before-launch=true` for
+  tests), supports `wishka.early-access.dry-run=true` (prints the count only), and is idempotent: a second run
+  queues only addresses confirmed since the first one.
+- Both emails are **mandatory** events (no preferences: the recipients have no account), Thymeleaf templates per
+  locale on the Package 1 base layout. The invitation email carries `List-Unsubscribe` +
+  `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058) pointing at the unsubscribe endpoint.
+  Links are built from `APP_BASE_URL`: `/early/confirm/{token}`, `/early/unsubscribe/{token}`,
+  `/register?src=early`.
+
+**Frontend**
+- Public route `/early` (no app shell, own header with logo + PL/EN switch, footer on desktop), shown at `/` to
+  logged-out visitors while `EARLY_ACCESS_ENABLED=true` (D-39). States from the design: default, submitting,
+  validation errors (incomplete email, consent not ticked), server error banner with retry (the form keeps the
+  typed address), "check your inbox" with resend.
+- `/early/confirm/:token` → "Jesteś na liście!" or "Ten link już wygasł". `/early/unsubscribe/:token` → "Wypisaliśmy
+  Cię" with "zapisz mnie ponownie".
+- "Poleć Wishka rodzinie": Web Share API with the landing URL (`APP_BASE_URL`), falling back to copy-to-clipboard
+  with a toast. No referral tracking.
+- The language switch changes the UI locale and is sent as the sign-up locale (emails go out in that language).
+- The decorative item cards on desktop reuse the Phase 2/5 `gift-item` card styles (static, `aria-hidden`).
+- Footer contact address from config (`VITE_CONTACT_EMAIL` / backend `CONTACT_EMAIL`), not a literal.
+
+**Slim deploy (D-41, pulled forward from Phase 8)**
+- `deploy/docker-compose.prod.yml` (`nginx`, `frontend`, `backend`, `postgres`, `certbot`, `backup`),
+  `deploy/.env.example`, nginx HTTP-bootstrap and TLS configs (`www` → apex, HTTP → HTTPS, `/api` proxy, CSP allowing
+  Turnstile), daily `pg_dump` with the D-27 retention.
+- Privacy policy text in `PrivacyView` (PL/EN), supplied or approved by you.
+- Procedure and open choices: `docs/early-access-runbook.md` § 2.
+
+### Flyway migrations
+- `V6__p3b_early_access.sql` (early_access_signups; `users.early_access` with backfill `true`). Phase 3b runs before
+  Phase 3, so it takes `V6` and the later planned migrations move up by one (none of them exist yet).
+
+### API endpoints
+- `POST /api/public/early-access` (sign-up), `POST /api/public/early-access/resend`
+- `POST /api/public/early-access/confirm` `{token}`, `POST /api/public/early-access/unsubscribe` `{token}`
+  (also accepts the RFC 8058 one-click `POST` from mail clients)
+- `GET /api/public/auth/config` (Phase 1) gains `earlyAccessEnabled` and `turnstileSiteKey`
+
+### i18n keys
+- `earlyAccess.*` (hero, benefits, form, consent, states, share), `errors.EARLY_ACCESS_TOKEN_EXPIRED`,
+  `errors.CAPTCHA_FAILED` (first used here, reused in Phase 6), `errors.CONSENT_REQUIRED`; backend
+  `email.earlyAccessConfirm.*`, `email.earlyAccessInvite.*`. The brand stays `{appName}`. The time-bound copy
+  ("Pierwsze zaproszenia — przed świętami") lives only in the dictionaries so it can change without code.
+
+### Tests
+- Sign-up → outbox row in the same tx → confirmation email in PL and EN (GreenMail). Confirm → `CONFIRMED`.
+- Enumeration: new / pending / confirmed / rate-limited email all get an identical response; confirmed gets no email.
+- Expired and reused confirm tokens; hourly job deletes expired `PENDING` rows and re-sign-up then starts over; unsubscribe deletes the row and is
+  idempotent; invitation command: refuses before the launch date, dry run sends nothing, two runs → one email per
+  address; retention job (fixed `Clock`): nothing confirmed deleted on the launch date, everything except uninvited
+  `CONFIRMED` rows deleted the day after, `WARN` logged for those.
+- Account flag (fixed `Clock`): registered at 23:59 on the launch date (Warsaw) → `true`; at 00:00 the next day →
+  `false`; same for Google sign-up; `GET /api/me` returns it.
+- Missing consent → 400 `CONSENT_REQUIRED`. Turnstile failure → `CAPTCHA_FAILED` (Cloudflare "always fails" test key).
+- Invitation email has the `List-Unsubscribe` headers. ArchUnit: `earlyaccess` doesn't touch other modules' repositories.
+- Frontend: form validation, state transitions, share fallback; Playwright: sign-up → Mailpit link → confirmed page.
+
+### Acceptance criteria (manual)
+1. Logged out, `http://localhost:5173/` shows the early-access page (flag on). With the flag off it redirects to login as before.
+2. Sign up in EN → Mailpit shows an English confirmation email. The link opens "You're on the list!".
+3. Signing up again with the same address shows the same "check your inbox" page and sends no new email once confirmed.
+4. A confirm link older than 48 h shows the expired page.
+5. Following `docs/early-access-runbook.md` § Launch day with a past `EARLY_ACCESS_LAUNCH_DATE`: the dry run shows the
+   count, the real run sends one email per confirmed address, a second run sends nothing. The unsubscribe link in it
+   shows "Wypisaliśmy Cię".
+6. The day after the launch date the table is empty (check with the SQL in the runbook).
+7. An account registered now has `earlyAccess: true` in `GET /api/me`; with `EARLY_ACCESS_LAUNCH_DATE` set to
+   yesterday a new account gets `false`.
+
+### Risks / open questions
+- The page only matters once it is public at `https://wishka.pl` with real email delivery. That pulls part of Phase 8
+  forward ("slim deploy", D-41): prod compose (nginx + TLS + backend + postgres + backup), the transactional email
+  provider (D-29) with SPF/DKIM/DMARC, Turnstile prod keys and the privacy policy text (the consent links to it).
+  Steps and the decisions still open: `docs/early-access-runbook.md`.
+- **Timeline (D-43):** 6 days from today (2026-12-05) to 2026-12-11. Priority: Phase 3b + slim deploy first (sign-ups
+  start collecting), then as many of Phases 3–8 as get accepted, each deployed on acceptance. The invitation goes out
+  on 2026-12-11 with whatever is live then. The per-phase acceptance gate (CLAUDE.md §11) still applies.
+- The design uses the same token in the confirm and unsubscribe links (mock data). The implementation uses two
+  separate tokens.
+
+---
+
 ## Phase 4 — Circles and invitations
 
 **Goal:** owners build private audiences of registered users through email invitations.
@@ -387,7 +557,7 @@ statuses and the archive.
   view, invitation landing page.
 
 ### Flyway migrations
-- `V7__p4_circles.sql` (circles, circle_members, invitations)
+- `V8__p4_circles.sql` (circles, circle_members, invitations)
 
 ### API endpoints
 - `GET/POST /api/me/circles`, `GET/PUT/DELETE /api/me/circles/{id}`
@@ -442,7 +612,7 @@ separation becomes a hard rule here.
   `reservation..` or any `*Giver*`/`*Public*` DTO.
 
 ### Flyway migrations
-- `V8__p5_list_shares.sql`
+- `V9__p5_list_shares.sql`
 
 ### API endpoints
 - `PUT /api/me/wishlists/{id}/shares` `{circleIds[]}`, `GET /api/me/wishlists/{id}/shares`
@@ -484,7 +654,7 @@ reach only the reserver.
 - Logged-in reserve: allowed only through a list the giver can see (circle or token). Owner can't reserve own item
   (409 is fine here: the owner calling a giver endpoint on their own item is a 404, same as "not visible").
 - Guest reserve (`/api/public/lists/{token}/items/{itemId}/reservation`): name, email, locale, Turnstile token
-  (server-side verify, dev uses Cloudflare test keys) → `PENDING`, `expires_at = now + 24h` → outbox
+  (server-side verify built in Phase 3b, dev uses Cloudflare test keys) → `PENDING`, `expires_at = now + 24h` → outbox
   `GUEST_RESERVATION_CONFIRMATION_REQUEST` (confirm + cancel links, guest locale). The item is blocked while pending.
 - Confirm / cancel by token (hashed, single-use for confirm. Cancel stays valid until the reservation ends).
 - Rate limiting (D-10: IP in memory, email in DB): per IP and per email on guest endpoints (e.g. 5/h per email, 20/h per IP), plus Turnstile.
@@ -517,8 +687,8 @@ reach only the reserver.
 - "My reservations" view with item changes highlighted.
 
 ### Flyway migrations
-- `V9__p6_reservations.sql` (reservations + partial unique index, token hash indexes)
-- `V10__p6_rate_limit.sql` (per-email counters, D-10)
+- `V10__p6_reservations.sql` (reservations + partial unique index, token hash indexes)
+- `V11__p6_rate_limit.sql` (per-email counters, D-10)
 
 ### API endpoints
 - `POST /api/shared/lists/{listId}/items/{itemId}/reservation`, `DELETE` same
@@ -583,7 +753,7 @@ reach only the reserver.
   contrast, axe check in Playwright).
 
 ### Flyway migrations
-- `V11__p7_notifications.sql` (notifications, push_subscriptions, notification_preferences)
+- `V12__p7_notifications.sql` (notifications, push_subscriptions, notification_preferences)
 
 ### API endpoints
 - `GET /api/notifications?page`, `GET /api/notifications/unread-count`, `POST /api/notifications/{id}/read`,
@@ -627,7 +797,8 @@ reach only the reserver.
   reservations, those reservers get a "list no longer exists" notification (D-25).
 - **Guest data cleanup job:** guest_name/email nulled 30 days (D-26) after reservation reaches
   `EXPIRED/CANCELLED/FULFILLED`. Old outbox rows/deliveries purged (they contain emails) after 30 days.
-- Privacy policy page (PL/EN, static Vue route, text supplied/approved by you).
+- Privacy policy page (PL/EN, static Vue route, text supplied/approved by you). If Phase 3b goes public first (D-41),
+  the text must exist then, because the early-access consent links to it.
 - `deploy/docker-compose.prod.yml`: `nginx` (frontend static + `/api` proxy + `/api/images`), `backend`, `postgres:17`,
   `certbot` (Let's Encrypt, webroot renewal), `backup` (daily `pg_dump -Fc`, 7 daily / 4 weekly / 6 monthly retention,
   plus image volume tar) kept on the VPS only (no offsite copy in MVP, D-27).
@@ -641,7 +812,7 @@ reach only the reserver.
   testing with mail-tester.
 
 ### Flyway migrations
-- `V12__p8_privacy.sql` (cascade/anonymisation helpers, indexes for cleanup jobs)
+- `V13__p8_privacy.sql` (cascade/anonymisation helpers, indexes for cleanup jobs)
 
 ### API endpoints
 - `DELETE /api/me` (no data export in MVP, D-30)
@@ -789,13 +960,35 @@ All decisions below are resolved unless marked ⏸ (postponed).
 - **D-26 Guest data retention** ✅ Guest name/email deleted 30 days after the reservation ends.
 - **D-27 Offsite backups** ✅ None in MVP: daily `pg_dump` + image archive stay on the VPS only. Accepted risk: losing the VPS
   loses the backups. Revisit before public launch.
-- **D-29 Transactional email provider** ⏸ Postponed until the first release. Recommendation on record: keep OVH Zimbra
+- **D-29 Transactional email provider** ⏸ Postponed until the first release, which is now the Phase 3b slim deploy (D-41): choose before it. Recommendation on record: keep OVH Zimbra
   for human mail and use a transactional provider for app mail from `no-reply@wishka.pl` (provider DKIM + SPF include
   at OVH). Until then all mail goes to Mailpit. The app only needs SMTP host/port/credentials + `MAIL_FROM` in `.env`.
 - **D-30 Data export** ✅ Postponed to the GDPR iteration before public launch.
 - **D-31 Owner opening own link logged out** ✅ Public links show an interstitial "If this is your list, log in so you
   don't spoil the surprise" (Log in / Continue), remembered per device after dismissal.
 - **D-35 Owner reserving via link** ✅ Blocked with the generic "item not available" error. No email is sent to the owner.
+
+**Early access (Phase 3b)** (resolved 2026-12-05; D-41 details open in the runbook)
+- **D-39 Early access vs. the app** ✅ (2026-12-05) Config flag `EARLY_ACCESS_ENABLED`. While it is on, logged-out
+  visitors to `/` see the early-access page. Login, registration and share links keep working (the family uses
+  Wishka already), but the page doesn't link to registration. No invitation codes or closed registration in MVP.
+- **D-40 Sending the launch invitations** ✅ (2026-12-05) No admin UI: a one-off backend command queues the invitations
+  through the outbox, throttled, guarded by the launch date, with a dry run. Step-by-step procedure in
+  `docs/early-access-runbook.md` § Launch day.
+- **D-41 Going public before Phase 8** ✅ approach / ❓ details (2026-12-05) "Slim deploy" ahead of Phase 8 (prod
+  compose, TLS, backup, email provider, Turnstile, privacy policy). Instructions and the decisions still open
+  (VPS, DNS, email provider = D-29, privacy policy content, contact mailbox, image tags) in
+  `docs/early-access-runbook.md` § Going public. The rest of Phase 8 stays where it is.
+- **D-42 Retention** ✅ (2026-12-05) Unconfirmed addresses are deleted when the 48 h confirm link expires. Confirmed
+  addresses are kept until the end of the configured launch date (`EARLY_ACCESS_LAUNCH_DATE`, `Europe/Warsaw`), then
+  deleted by a daily job. Uninvited confirmed addresses are not deleted until the invitation run (daily `WARN`).
+  Unsubscribe = immediate hard delete.
+- **D-43 Launch date** ✅ (2026-12-11) Public opening on **Friday 2026-12-11** (people shop at the weekend). The
+  "przed świętami" copy stays. Until then: deploy as much as possible and collect early-access sign-ups (Phase 3b
+  first, before Phase 3). From 2026-12-11 the features open to users.
+- **D-44 Early-access account flag** ✅ (2026-12-05) `users.early_access = true` for every account created before the
+  end of `EARLY_ACCESS_LAUNCH_DATE` (family accounts included), whatever the sign-up list says. Kept for future
+  perks (e.g. an "early access" badge, not in MVP).
 
 **Plan structure**
 - **D-19 UI from Claude Design** ✅ You provide designs per phase, made in Claude Design (light theme only in MVP).

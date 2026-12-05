@@ -47,6 +47,15 @@ localhost:8080/api/public/ping` answers in English.
 - Sessions are HttpOnly cookies (`WISHKA_SESSION`, Spring Session JDBC); the SPA echoes the `XSRF-TOKEN` cookie in
   `X-XSRF-TOKEN` on every state-changing request.
 
+### Items (Phase 2)
+
+- <http://localhost:5173/items>: paste a product link (desktop field, or "Wklej link ze schowka" on mobile). The
+  backend reads the shop page, copies the photo to `IMAGE_STORAGE_PATH` (default `backend/data/images`, as JPEG) and
+  pre-fills the form. Shops that block automated reading (Allegro, sometimes Media Expert and Komputronik) end on the
+  same form with the link kept. Details: [`docs/scraper-report.md`](docs/scraper-report.md).
+- Re-run the scraping spike against real shops: `cd backend && ./mvnw test -Dtest=ScrapingSpike
+  -Dtest.excludedGroups=none` (never part of a normal build).
+
 No local database at hand? `TestWishkaApplication` (backend test sources) starts the backend against a throwaway
 Testcontainers PostgreSQL.
 

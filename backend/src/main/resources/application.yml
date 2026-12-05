@@ -22,6 +22,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  servlet:
+    multipart:
+      # Own photos up to 10 MB (app.items.image-max-upload); a bit more for the multipart envelope
+      max-file-size: 10MB
+      max-request-size: 11MB
   mail:
     host: ${MAIL_HOST:127.0.0.1}
     port: ${MAIL_PORT:1025}
@@ -47,6 +52,28 @@ app:
     # Google login is enabled only when both are set (D-5). Redirect URI: ${APP_BASE_URL}/login/oauth2/code/google
     client-id: ${GOOGLE_CLIENT_ID:}
     client-secret: ${GOOGLE_CLIENT_SECRET:}
+  http:
+    # Outbound fetches of user-supplied URLs (scraping, images). SSRF rules: common.http.SafeHttpClient
+    # Honest bot identity: the scraping spike showed it gets more real pages than imitating Chrome (docs/scraper-report.md)
+    user-agent: ${HTTP_USER_AGENT:WishkaBot/0.1 (+https://wishka.pl)}
+    total-timeout: PT5S
+    connect-timeout: PT3S
+    max-redirects: 3
+    allowed-ports: [80, 443]
+  scraping:
+    # docs/scraper-report.md R4/R5: polite per-shop pacing, 1 h cache, Allegro blocks everything (D-11)
+    host-interval: PT3S
+    max-throttle-wait: PT6S
+    cache-ttl: PT1H
+    cache-size: 500
+    blocked-hosts: [allegro.pl]
+  items:
+    max-items-unverified: 5 # D-6
+    image-max-side: 800
+    image-max-download: 5MB
+    image-max-upload: 10MB
+    image-max-pixels: 40000000
+    orphan-image-ttl: PT24H
   notifications:
     dispatch-interval: ${NOTIFICATIONS_DISPATCH_INTERVAL:PT2S}
     batch-size: 50

@@ -25,7 +25,7 @@ import pl.wishka.notification.application.OutboxDispatcher;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, SafeHttpTestConfiguration.class})
 public abstract class AbstractIntegrationTest {
 
     @RegisterExtension
@@ -55,6 +55,11 @@ public abstract class AbstractIntegrationTest {
         return Arrays.stream(greenMail.getReceivedMessages())
                 .filter(message -> Mails.recipient(message).equalsIgnoreCase(email))
                 .toList();
+    }
+
+    /** Marks the account as having confirmed its email, without going through the mail. */
+    protected void verifyEmail(String email) {
+        jdbc.update("update users set email_verified_at = now() where email = ?", email);
     }
 
     protected int outboxEventsFor(String email) {

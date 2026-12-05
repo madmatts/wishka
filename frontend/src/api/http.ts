@@ -45,7 +45,8 @@ export async function request<T>(
   if (locale) {
     headers['Accept-Language'] = locale
   }
-  if (body !== undefined) {
+  const isForm = body instanceof FormData
+  if (body !== undefined && !isForm) {
     headers['Content-Type'] = 'application/json'
   }
   if (!SAFE_METHODS.includes(method)) {
@@ -62,7 +63,8 @@ export async function request<T>(
       method,
       headers,
       credentials: 'include',
-      body: body === undefined ? undefined : JSON.stringify(body),
+      // FormData sets its own multipart Content-Type with the boundary.
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       signal: options.signal,
     })
   } catch (cause) {
@@ -101,4 +103,7 @@ export const http = {
     request<T>('PATCH', path, body, options),
   delete: <T>(path: string, options?: HttpOptions) =>
     request<T>('DELETE', path, undefined, options),
+  /** Multipart upload (e.g. a photo); CSRF and language headers as for every other request. */
+  upload: <T>(path: string, form: FormData, options?: HttpOptions) =>
+    request<T>('POST', path, form, options),
 }
