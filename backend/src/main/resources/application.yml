@@ -49,7 +49,7 @@ app:
   mail-from: ${MAIL_FROM:no-reply@wishka.pl}
   image-storage-path: ${IMAGE_STORAGE_PATH:./data/images}
   # Public contact address (footer of the public pages)
-  contact-email: ${CONTACT_EMAIL:kontakt@wishka.pl}
+  contact-email: ${CONTACT_EMAIL:pomoc@wishka.pl}
   turnstile:
     # Cloudflare Turnstile on public forms. Without a secret verification is skipped (prod requires it).
     site-key: ${TURNSTILE_SITE_KEY:}

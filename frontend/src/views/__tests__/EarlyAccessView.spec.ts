@@ -13,7 +13,7 @@ vi.mock('@/api/earlyAccess', () => ({
     config: vi.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue({
       enabled: true,
       turnstileSiteKey: null,
-      contactEmail: 'kontakt@wishka.pl',
+      contactEmail: 'pomoc@wishka.pl',
     }),
     signUp: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
     confirm: vi.fn<(...args: unknown[]) => Promise<unknown>>(),

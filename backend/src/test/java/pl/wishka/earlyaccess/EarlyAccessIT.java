@@ -179,7 +179,7 @@ class EarlyAccessIT extends AbstractIntegrationTest {
                 .hasStatus(HttpStatus.OK)
                 .bodyJson()
                 .hasPathSatisfying("$.enabled", e -> assertThat(e).isEqualTo(true))
-                .hasPathSatisfying("$.contactEmail", c -> assertThat(c).isEqualTo("kontakt@wishka.pl"));
+                .hasPathSatisfying("$.contactEmail", c -> assertThat(c).isEqualTo("pomoc@wishka.pl"));
     }
 
     @Test

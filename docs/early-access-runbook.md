@@ -17,10 +17,10 @@ Key dates (D-43): public opening **Friday 2026-12-11**, `Europe/Warsaw`.
 | `EARLY_ACCESS_ENABLED` | `true` until launch day | Logged-out visitors to `/` see the early-access page; sign-ups accepted (D-39) |
 | `EARLY_ACCESS_LAUNCH_DATE` | `2026-12-11` | Opening day. Confirmed addresses are deleted after it (D-42). Accounts created until its end get `early_access = true` (D-44). The invitation command refuses to run before it (D-40) |
 | `EARLY_ACCESS_INVITE_RATE` | `60` | Invitations delivered per minute (keep below the email provider's limit) |
-| `CONTACT_EMAIL` | `kontakt@wishka.pl` (to confirm, §2) | Footer address |
+| `CONTACT_EMAIL` | `pomoc@wishka.pl` (E) | Footer address |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare prod widget | Bot protection on the sign-up form |
 | `APP_BASE_URL` | `https://wishka.pl` | Every link in the emails |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | from the email provider | Real delivery (D-29) |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | from EmailLabs (C) | Real delivery (D-29) |
 
 Changing a variable: edit `.env` on the VPS, then `docker compose -f deploy/docker-compose.prod.yml up -d backend`.
 
@@ -31,18 +31,18 @@ Changing a variable: edit `.env` on the VPS, then `docker compose -f deploy/dock
 Goal: `https://wishka.pl` serves the current app with the early-access page on, sends real email, and is backed up.
 Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond the basics, full runbook) stays in Phase 8.
 
-### 2.1 Decisions to make first
+### 2.1 Decisions (made 2026-12-06)
 
-| # | Decision | Options / what is needed | Recommendation |
+| # | Decision | Chosen | Still to do |
 |---|---|---|---|
-| A | **VPS** | Provider, location, size. Already have one? | EU location (data stays in the EU), 2 vCPU / 4 GB RAM / 40 GB disk is enough for MVP. Ubuntu LTS |
-| B | **DNS for `wishka.pl`** | Where the zone is managed (OVH?). Cloudflare proxy (orange cloud) or plain DNS | Keep DNS where it is, no proxy. Turnstile works without Cloudflare DNS |
-| C | **Transactional email provider** (D-29, now needed) | EU data residency, DKIM on our own domain, SMTP access, enough free/paid volume for confirmations + invitations | Pick one provider that meets all four; app mail from `no-reply@wishka.pl`, human mail stays on OVH Zimbra |
-| D | **Privacy policy text** (PL + EN) | Who is the data controller (name, contact), purpose (early-access invitation), legal basis (consent), retention (until the launch date, D-42), processors (VPS host, email provider, Cloudflare Turnstile), the person's rights, contact | You write or approve the text; Claude can prepare a draft from this list |
-| E | **Contact mailbox** | Does `kontakt@wishka.pl` exist and is it read? | Create it on OVH Zimbra (shown in the footer) |
-| F | **Turnstile** | Cloudflare account, widget for `wishka.pl` (Managed mode) | Prod keys only on the VPS; dev keeps Cloudflare's test keys |
-| G | **Which image goes live** | `latest` or a pinned build number | Pin `APP_VERSION=<TeamCity build number>`; rollback = previous number |
-| H | **Google login in prod** | Add `https://wishka.pl/login/oauth2/code/google` to the OAuth client, or leave Google off in prod for now | Add it; without the variables the button simply doesn't show |
+| A | **Server** | One VPS with everything in one `docker-compose` (nginx + frontend, backend, Postgres), at the hosting company that already runs the author's micro server, comparable to Hetzner/OVH (both had no EU capacity). Located in an EU country | Put the company name and country in the privacy policy (it is a data processor). Size: 2 vCPU / 4 GB RAM / 40 GB disk minimum, Ubuntu LTS |
+| B | **DNS** | Domain bought at OVH; records edited in the OVH panel. No Cloudflare proxy | §2.3 |
+| C | **Transactional email** (D-29) | **EmailLabs** (Vercom, Poland): SMTP, DKIM on `wishka.pl`, data in the EU. App mail from `no-reply@wishka.pl` | Create the account, verify the domain, add SPF/DKIM (§2.3), put the SMTP credentials in `.env`. Check the plan's hourly limit and set `EARLY_ACCESS_INVITE_RATE` below it |
+| D | **Privacy policy** (PL + EN) | Claude writes a draft, the author approves it | Author supplies the data controller (name, contact). Processors: hosting company (A), EmailLabs, Cloudflare Turnstile |
+| E | **Contact address** | `pomoc@wishka.pl`, a mailbox on OVH (human mail stays on OVH) | Create the mailbox; `CONTACT_EMAIL=pomoc@wishka.pl` |
+| F | **Turnstile** | Existing Cloudflare account; widget for `wishka.pl` in Managed mode | Dashboard → Turnstile → Add widget → hostname `wishka.pl`, mode Managed → copy site key and secret key into `.env` on the server only |
+| G | **Image version** | Pinned `APP_VERSION=<TeamCity build number>` (default, not discussed) | Rollback = previous number (§2.6) |
+| H | **Google login** | Off in prod for now: `GOOGLE_*` variables stay empty, the button doesn't show | Later: add `https://wishka.pl/login/oauth2/code/google` to the OAuth client and set the variables |
 
 ### 2.2 Prepare the VPS (once)
 1. Create a non-root user with `sudo`, SSH key login only, disable password login.
@@ -53,7 +53,7 @@ Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond th
 ### 2.3 DNS and email records
 1. `A` (and `AAAA` if the VPS has IPv6) for `wishka.pl` and `www.wishka.pl` → VPS IP. Wait until
    `dig +short wishka.pl` returns it.
-2. Email provider (decision C): add its domain verification, **DKIM** record(s), the **SPF** `include:` in the existing
+2. EmailLabs (decision C), in the OVH DNS panel: add its domain verification, **DKIM** record(s), the **SPF** `include:` in the existing
    `wishka.pl` SPF record (one SPF record only, alongside OVH), and the return-path / bounce record if it uses one.
 3. **DMARC**: `_dmarc.wishka.pl TXT "v=DMARC1; p=none; rua=mailto:<your address>"` (move to `quarantine` after a few
    clean weeks, Phase 8 checklist).
