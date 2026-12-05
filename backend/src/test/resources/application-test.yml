@@ -9,6 +9,12 @@ app:
   image-storage-path: ${java.io.tmpdir}/wishka-test-images
   scraping:
     host-interval: PT0S
+  early-access:
+    enabled: true
+    # Far in the future: everything created in tests is "early access"; tests that need other dates use their own clock.
+    launch-date: 2099-12-31
+    # Invitations 1 ms apart, so a test can deliver them right away.
+    invite-rate-per-minute: 60000
   notifications:
     # Tests run the dispatcher explicitly; the schedule never fires during a test run.
     dispatch-interval: PT1H

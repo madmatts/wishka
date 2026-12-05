@@ -1,0 +1,16 @@
+[(${appName})] is live — come on in!
+
+We promised you'd be among the first to know. Create an account,
+paste a link to something you'd love and share your list with
+your family — just in time for Christmas:
+
+[(${actionUrl})]
+
+This is the only message we send from the early-access list.
+
+—
+Why am I getting this email? You signed up for early access to
+[(${appName})] and confirmed your sign-up. After this message
+we'll delete your address from the list.
+Unsubscribe with one click: [(${unsubscribeUrl})]
+[(${appName})] · [(${appUrl})]

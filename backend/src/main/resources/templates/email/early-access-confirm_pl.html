@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Design P3b-email-confirm: double opt-in for the early-access list. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='pl', preheader='Jedno kliknięcie i jesteś na liście.',
+        heading='Potwierdź zapis na wczesny dostęp',
+        content=~{::content}, actionLabel='Potwierdzam zapis', why=~{::why},
+        footerNote='Wiadomość wysłana automatycznie — nie odpowiadaj na nią.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Dziękujemy za zainteresowanie <span th:text="${appName}">Wishka</span>! Kliknij przycisk, żeby potwierdzić, że chcesz dostać zaproszenie.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Link działa 48 godzin.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Dlaczego dostajesz tę wiadomość?</strong> Ktoś — prawdopodobnie Ty — zapisał ten adres na wczesny dostęp do <span th:text="${appName}">Wishka</span>. Jeśli to nie Ty, zignoruj tę wiadomość: bez kliknięcia nie dodamy adresu do listy.</th:block>
+</body>
+</html>

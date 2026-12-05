@@ -25,7 +25,7 @@ import pl.wishka.notification.application.OutboxDispatcher;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import({TestcontainersConfiguration.class, SafeHttpTestConfiguration.class})
+@Import({TestcontainersConfiguration.class, SafeHttpTestConfiguration.class, TurnstileTestConfiguration.class})
 public abstract class AbstractIntegrationTest {
 
     @RegisterExtension

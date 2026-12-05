@@ -10,3 +10,7 @@ logging:
   structured:
     format:
       console: ecs
+
+app:
+  turnstile:
+    required: true # public forms must be protected in production

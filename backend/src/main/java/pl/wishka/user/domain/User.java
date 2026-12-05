@@ -44,6 +44,10 @@ public class User {
     @Column(name = "privacy_accepted_at")
     private @Nullable Instant privacyAcceptedAt;
 
+    /** Account created during the early-access period (D-44). Set once, never changes. */
+    @Column(name = "early_access", nullable = false, updatable = false)
+    private boolean earlyAccess;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -58,11 +62,18 @@ public class User {
 
     protected User() {}
 
-    public User(String email, String displayName, @Nullable String passwordHash, Locale locale, Instant now) {
+    public User(
+            String email,
+            String displayName,
+            @Nullable String passwordHash,
+            Locale locale,
+            boolean earlyAccess,
+            Instant now) {
         this.email = email;
         this.displayName = displayName;
         this.passwordHash = passwordHash;
         this.locale = locale.getLanguage();
+        this.earlyAccess = earlyAccess;
         this.createdAt = now;
         this.updatedAt = now;
     }
@@ -134,6 +145,10 @@ public class User {
 
     public Locale locale() {
         return Locale.of(locale);
+    }
+
+    public boolean earlyAccess() {
+        return earlyAccess;
     }
 
     public boolean emailVerified() {

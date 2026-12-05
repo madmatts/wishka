@@ -1,0 +1,15 @@
+Potwierdź zapis na wczesny dostęp
+
+Dziękujemy za zainteresowanie [(${appName})]! Otwórz ten link,
+żeby potwierdzić, że chcesz dostać zaproszenie:
+
+[(${actionUrl})]
+
+Link działa 48 godzin.
+
+—
+Dlaczego dostajesz tę wiadomość? Ktoś — prawdopodobnie Ty —
+zapisał ten adres na wczesny dostęp do [(${appName})]. Jeśli to
+nie Ty, zignoruj tę wiadomość: bez kliknięcia nie dodamy adresu
+do listy.
+[(${appName})] · [(${appUrl})]

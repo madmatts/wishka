@@ -13,6 +13,7 @@ import pl.wishka.auth.domain.PasswordResetTokenRepository;
 import pl.wishka.auth.security.SessionTerminator;
 import pl.wishka.common.error.ApiException;
 import pl.wishka.common.error.ErrorCode;
+import pl.wishka.common.ratelimit.EmailRateLimiter;
 import pl.wishka.common.security.TokenHasher;
 import pl.wishka.notification.api.NotificationEvent;
 import pl.wishka.notification.api.NotificationPublisher;

@@ -38,7 +38,10 @@ public enum ErrorCode {
     ITEM_LIMIT_REACHED(HttpStatus.FORBIDDEN),
     URL_NOT_ALLOWED(HttpStatus.BAD_REQUEST),
     IMAGE_INVALID(HttpStatus.BAD_REQUEST),
-    IMAGE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE);
+    IMAGE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE),
+
+    // Public forms (Phase 3b, reused by guest reservations in Phase 6)
+    CAPTCHA_FAILED(HttpStatus.BAD_REQUEST);
 
     private final HttpStatus status;
 

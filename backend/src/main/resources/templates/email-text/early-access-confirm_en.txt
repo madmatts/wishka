@@ -1,0 +1,15 @@
+Confirm your early-access sign-up
+
+Thanks for your interest in [(${appName})]! Open this link to
+confirm that you'd like an invitation:
+
+[(${actionUrl})]
+
+The link is valid for 48 hours.
+
+—
+Why am I getting this email? Someone — probably you — signed
+this address up for early access to [(${appName})]. If it wasn't
+you, just ignore this email: without a click we won't add the
+address to the list.
+[(${appName})] · [(${appUrl})]

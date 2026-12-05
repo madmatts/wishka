@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Design P3b-email-confirm: double opt-in for the early-access list. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='en', preheader='One click and you’re on the list.',
+        heading='Confirm your early-access sign-up',
+        content=~{::content}, actionLabel='Confirm my sign-up', why=~{::why},
+        footerNote='This message was sent automatically — please don’t reply.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Thanks for your interest in <span th:text="${appName}">Wishka</span>! Click the button to confirm that you’d like an invitation.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">The link is valid for 48 hours.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Why am I getting this email?</strong> Someone — probably you — signed this address up for early access to <span th:text="${appName}">Wishka</span>. If it wasn’t you, just ignore this email: without a click we won’t add the address to the list.</th:block>
+</body>
+</html>

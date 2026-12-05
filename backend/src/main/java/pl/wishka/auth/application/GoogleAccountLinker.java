@@ -1,5 +1,6 @@
 package pl.wishka.auth.application;
 
+import java.time.Clock;
 import java.util.Locale;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.wishka.common.error.ApiException;
 import pl.wishka.common.error.ErrorCode;
+import pl.wishka.earlyaccess.api.EarlyAccessPeriod;
 import pl.wishka.user.api.AuthProvider;
 import pl.wishka.user.api.NewUser;
 import pl.wishka.user.api.UserAccount;
@@ -26,9 +28,13 @@ import pl.wishka.user.api.UserAccounts;
 public class GoogleAccountLinker {
 
     private final UserAccounts userAccounts;
+    private final EarlyAccessPeriod earlyAccessPeriod;
+    private final Clock clock;
 
-    public GoogleAccountLinker(UserAccounts userAccounts) {
+    public GoogleAccountLinker(UserAccounts userAccounts, EarlyAccessPeriod earlyAccessPeriod, Clock clock) {
         this.userAccounts = userAccounts;
+        this.earlyAccessPeriod = earlyAccessPeriod;
+        this.clock = clock;
     }
 
     public record GoogleIdentity(
@@ -58,8 +64,9 @@ public class GoogleAccountLinker {
             userAccounts.markEmailVerified(userId);
             return userId;
         }
-        UserAccount created =
-                userAccounts.create(new NewUser(identity.email(), displayName(identity), null, locale, true, false));
+        boolean earlyAccess = earlyAccessPeriod.includes(clock.instant());
+        UserAccount created = userAccounts.create(
+                new NewUser(identity.email(), displayName(identity), null, locale, true, false, earlyAccess));
         return userAccounts
                 .linkProvider(created.id(), AuthProvider.GOOGLE, identity.subject(), identity.email())
                 .id();
