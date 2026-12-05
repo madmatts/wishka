@@ -67,6 +67,10 @@ for other features. ArchUnit enforces that rule. DTOs are Java `record`s. Errors
 `pl.json` ≠ `en.json` key sets, or if an email template exists for only one locale. ESLint `@intlify/vue-i18n/no-raw-text`
 is set to `error`.
 
+**Versioning:** backend (`backend/pom.xml`) and frontend (`frontend/package.json` + lock, via
+`npm version <x.y.z> --no-git-tag-version`) always carry the same version, bumped together in one commit when a phase
+is accepted (Phase 2 → `0.2.0`). Docker images are tagged with the TeamCity build number, not this version.
+
 **Migration naming:** `V{n}__{phase}_{description}.sql`, e.g. `V3__p1_users.sql`. Applied migrations are never edited.
 
 **Test data:** a fixture builder (`TestData.user()...`) shared by integration tests. Every integration test runs against
