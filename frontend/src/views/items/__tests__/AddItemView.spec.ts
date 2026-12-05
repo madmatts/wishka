@@ -147,6 +147,7 @@ describe('AddItemView', () => {
       emailVerified: false,
       hasPassword: true,
       linkedLogins: [],
+      earlyAccess: true,
     }
 
     await wrapper.get('#add-name').setValue('Szósta rzecz')

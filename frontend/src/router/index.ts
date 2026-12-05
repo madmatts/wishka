@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 
 import AppShell from '@/components/layout/AppShell.vue'
+import { loadEarlyAccessConfig } from '@/composables/useEarlyAccessConfig'
 import { useAuthStore } from '@/stores/auth'
 
 declare module 'vue-router' {
@@ -22,7 +23,44 @@ declare module 'vue-router' {
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', redirect: { name: 'items' } },
+    {
+      // D-39: while early access is on, logged-out visitors land on the sign-up page; everyone else goes into the app
+      // (or to the login page, as before).
+      path: '/',
+      name: 'home',
+      component: () => import('@/views/earlyaccess/EarlyAccessView.vue'),
+      meta: { titleKey: 'earlyAccess.pageTitle' },
+      beforeEnter: async () => {
+        if (useAuthStore().isAuthenticated) {
+          return { name: 'items' }
+        }
+        const config = await loadEarlyAccessConfig()
+        return config.enabled ? true : { name: 'items' }
+      },
+    },
+    {
+      path: '/early',
+      name: 'early-access',
+      component: () => import('@/views/earlyaccess/EarlyAccessView.vue'),
+      meta: { titleKey: 'earlyAccess.pageTitle' },
+      beforeEnter: async () => {
+        const config = await loadEarlyAccessConfig()
+        return config.enabled ? true : { name: 'home' }
+      },
+    },
+    {
+      // Links in the early-access emails keep working after the page is switched off.
+      path: '/early/confirm',
+      name: 'early-access-confirm',
+      component: () => import('@/views/earlyaccess/EarlyAccessConfirmView.vue'),
+      meta: { titleKey: 'earlyAccess.confirm.pageTitle' },
+    },
+    {
+      path: '/early/unsubscribe',
+      name: 'early-access-unsubscribe',
+      component: () => import('@/views/earlyaccess/EarlyAccessUnsubscribeView.vue'),
+      meta: { titleKey: 'earlyAccess.unsubscribe.pageTitle' },
+    },
     {
       path: '/login',
       name: 'login',

@@ -9,7 +9,9 @@
     "cancel": "Cancel",
     "loading": "Loading…",
     "retry": "Retry",
-    "undo": "Undo"
+    "undo": "Undo",
+    "linkCopied": "Link copied.",
+    "copyFailed": "Couldn’t copy the link."
   },
   "nav": {
     "main": "Main navigation",
@@ -229,7 +231,8 @@
     "ITEM_LIMIT_REACHED": "You already have {max} items. Confirm your email address to add more.",
     "URL_NOT_ALLOWED": "We can't open this link. Paste the address of a product page that starts with https://",
     "IMAGE_INVALID": "This file isn't a supported photo. Choose a JPG, PNG, WebP or GIF.",
-    "IMAGE_TOO_LARGE": "The photo is too large. The limit is {maxMb} MB."
+    "IMAGE_TOO_LARGE": "The photo is too large. The limit is {maxMb} MB.",
+    "CAPTCHA_FAILED": "We couldn’t confirm you’re not a robot. Refresh the page and try again."
   },
   "validation": {
     "NotBlank": "This field is required.",
@@ -396,6 +399,78 @@
       "waiting": "The link is waiting at {email}",
       "resend": "Send the link again",
       "ok": "Got it"
+    }
+  },
+  "earlyAccess": {
+    "pageTitle": "Early access",
+    "badge": "Early access",
+    "title": "Gift lists with no duplicates and no spoilers",
+    "lead": "Sign up and we’ll send you an invitation before @:app.name opens to everyone. First invitations go out before Christmas.",
+    "benefits": {
+      "paste": "Paste a shop link — the rest fills itself in.",
+      "share": "Share a list with your family in one link.",
+      "surprise": "Your loved ones reserve gifts, and you never see who bought what."
+    },
+    "form": {
+      "email": "Email address",
+      "emailInvalid": "Enter a full address, e.g. john{'@'}mail.com",
+      "consent": "Send me an email invitation to @:app.name. I can unsubscribe at any time. {policy}",
+      "policyLink": "Privacy policy",
+      "consentRequired": "Tick the box so we can send you the invitation.",
+      "submit": "Sign me up",
+      "submitting": "Signing you up…",
+      "noSpam": "No spam. Just a confirmation and your invitation.",
+      "protected": "Protected by Cloudflare Turnstile"
+    },
+    "serverError": {
+      "title": "We couldn’t sign you up",
+      "text": "Something went wrong on our side. Your address is still here — try again in a moment.",
+      "retry": "Try again"
+    },
+    "sent": {
+      "title": "Almost there — confirm your sign-up",
+      "text": "We’ve sent a link to {email}. Click it to join the early-access list.",
+      "note": "If this address was already signed up, nothing changes. Check your “Promotions” or “Spam” folder too.",
+      "resend": "No email? Send it again",
+      "resent": "We’ve sent a new link to {email}."
+    },
+    "confirm": {
+      "pageTitle": "Sign-up confirmation",
+      "confirming": "Confirming your sign-up…",
+      "title": "You’re on the list!",
+      "text": "We’ll send your invitation as soon as we open the doors. Definitely before Christmas.",
+      "familyHint": "Does your family want a list too? Send them the link — signing up takes 10 seconds.",
+      "share": "Recommend @:app.name to your family"
+    },
+    "expired": {
+      "title": "This link has expired",
+      "text": "Confirmation links work for 48 hours. Sign up again and we’ll send a new one.",
+      "signUpAgain": "Sign up again"
+    },
+    "unsubscribe": {
+      "pageTitle": "Unsubscribe",
+      "working": "Unsubscribing…",
+      "title": "You’re unsubscribed",
+      "text": "We’ve removed your address from the early-access list. We won’t send you any more messages.",
+      "signUpAgain": "That was a mistake — sign me up again",
+      "failed": "We couldn’t unsubscribe you. Please try again in a moment."
+    },
+    "footer": {
+      "privacy": "Privacy policy"
+    },
+    "preview": {
+      "item1": "Kindle Paperwhite e-reader, 16 GB",
+      "item2": "Sony WH-1000XM5 headphones, black",
+      "item3": "Trefl 1000-piece puzzle — Kraków at night",
+      "note1": "“Ideally with a green case.”",
+      "mustHave": "Must have",
+      "available": "Available",
+      "reserve": "Reserve",
+      "reserved": "Reserved",
+      "ask": "Ask the reserver",
+      "reservedByYou": "Reserved by you",
+      "due": "Buy by {date}",
+      "manage": "Manage"
     }
   }
 }

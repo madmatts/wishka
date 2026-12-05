@@ -9,7 +9,9 @@
     "cancel": "Anuluj",
     "loading": "Wczytuję…",
     "retry": "Ponów",
-    "undo": "Cofnij"
+    "undo": "Cofnij",
+    "linkCopied": "Skopiowano link.",
+    "copyFailed": "Nie udało się skopiować linku."
   },
   "nav": {
     "main": "Nawigacja główna",
@@ -229,7 +231,8 @@
     "ITEM_LIMIT_REACHED": "Masz już {max} rzeczy. Potwierdź adres e-mail, żeby dodać więcej.",
     "URL_NOT_ALLOWED": "Tego linku nie możemy otworzyć. Wklej adres strony produktu, który zaczyna się od https://",
     "IMAGE_INVALID": "Ten plik nie jest obsługiwanym zdjęciem. Wybierz JPG, PNG, WebP lub GIF.",
-    "IMAGE_TOO_LARGE": "Zdjęcie jest za duże. Maksymalnie {maxMb} MB."
+    "IMAGE_TOO_LARGE": "Zdjęcie jest za duże. Maksymalnie {maxMb} MB.",
+    "CAPTCHA_FAILED": "Nie udało się potwierdzić, że nie jesteś robotem. Odśwież stronę i spróbuj ponownie."
   },
   "validation": {
     "NotBlank": "To pole jest wymagane.",
@@ -396,6 +399,78 @@
       "waiting": "Link czeka na {email}",
       "resend": "Wyślij link ponownie",
       "ok": "Rozumiem"
+    }
+  },
+  "earlyAccess": {
+    "pageTitle": "Wczesny dostęp",
+    "badge": "Wczesny dostęp",
+    "title": "Listy prezentów bez dublowania i bez spoilerów",
+    "lead": "Zapisz się, a wyślemy Ci zaproszenie, zanim otworzymy @:app.name dla wszystkich. Pierwsze zaproszenia — przed świętami.",
+    "benefits": {
+      "paste": "Wklej link ze sklepu — reszta uzupełni się sama.",
+      "share": "Udostępnij listę rodzinie jednym linkiem.",
+      "surprise": "Bliscy rezerwują prezenty, a Ty nie wiesz, kto co kupił."
+    },
+    "form": {
+      "email": "Adres e-mail",
+      "emailInvalid": "Wpisz pełny adres, np. jan{'@'}poczta.pl",
+      "consent": "Chcę dostać e-mail z zaproszeniem do @:app.name. Mogę się wypisać w każdej chwili. {policy}",
+      "policyLink": "Polityka prywatności",
+      "consentRequired": "Zaznacz zgodę, żebyśmy mogli wysłać zaproszenie.",
+      "submit": "Zapisz mnie",
+      "submitting": "Zapisuję…",
+      "noSpam": "Bez spamu. Wyślemy tylko potwierdzenie i zaproszenie.",
+      "protected": "Chronione przez Cloudflare Turnstile"
+    },
+    "serverError": {
+      "title": "Nie udało się zapisać",
+      "text": "Coś poszło nie tak po naszej stronie. Twój adres nie zginął — spróbuj jeszcze raz za chwilę.",
+      "retry": "Spróbuj ponownie"
+    },
+    "sent": {
+      "title": "Prawie gotowe — potwierdź zapis",
+      "text": "Wysłaliśmy link na {email}. Kliknij go, żeby trafić na listę wczesnego dostępu.",
+      "note": "Jeśli ten adres był już zapisany, nic się nie zmieni. Sprawdź też folder „Oferty” lub „Spam”.",
+      "resend": "Nie ma e-maila? Wyślij ponownie",
+      "resent": "Wysłaliśmy nowy link na {email}."
+    },
+    "confirm": {
+      "pageTitle": "Potwierdzenie zapisu",
+      "confirming": "Potwierdzam zapis…",
+      "title": "Jesteś na liście!",
+      "text": "Zaproszenie wyślemy, gdy tylko otworzymy drzwi. Na pewno przed świętami.",
+      "familyHint": "Rodzina też chce listę? Wyślij im link — zapis zajmuje 10 sekund.",
+      "share": "Poleć @:app.name rodzinie"
+    },
+    "expired": {
+      "title": "Ten link już wygasł",
+      "text": "Link potwierdzający działa 48 godzin. Zapisz się jeszcze raz — wyślemy nowy.",
+      "signUpAgain": "Zapisz się ponownie"
+    },
+    "unsubscribe": {
+      "pageTitle": "Wypisanie",
+      "working": "Wypisuję…",
+      "title": "Wypisaliśmy Cię",
+      "text": "Usunęliśmy Twój adres z listy wczesnego dostępu. Nie wyślemy już żadnej wiadomości.",
+      "signUpAgain": "To pomyłka — zapisz mnie ponownie",
+      "failed": "Nie udało się Cię wypisać. Spróbuj ponownie za chwilę."
+    },
+    "footer": {
+      "privacy": "Polityka prywatności"
+    },
+    "preview": {
+      "item1": "Czytnik e-booków Kindle Paperwhite 16 GB",
+      "item2": "Słuchawki Sony WH-1000XM5, czarne",
+      "item3": "Puzzle Trefl 1000 elementów — Kraków nocą",
+      "note1": "„Najchętniej w zielonym etui.”",
+      "mustHave": "Muszę mieć",
+      "available": "Dostępne",
+      "reserve": "Rezerwuję",
+      "reserved": "Zarezerwowane",
+      "ask": "Zapytaj rezerwującego",
+      "reservedByYou": "Zarezerwowane przez Ciebie",
+      "due": "Kupisz do {date}",
+      "manage": "Zarządzaj"
     }
   }
 }
