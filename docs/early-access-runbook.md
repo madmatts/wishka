@@ -35,7 +35,7 @@ Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond th
 
 | # | Decision | Chosen | Still to do |
 |---|---|---|---|
-| A | **Server** | One VPS with everything in one `docker-compose` (nginx + frontend, backend, Postgres), at the hosting company that already runs the author's micro server, comparable to Hetzner/OVH (both had no EU capacity). Located in an EU country | Put the company name and country in the privacy policy (it is a data processor). Size: 2 vCPU / 4 GB RAM / 40 GB disk minimum, Ubuntu LTS |
+| A | **Server** | One VPS with everything in one `docker-compose` (nginx + frontend, backend, Postgres), at **mikr.us** (the author already runs a micro server there; its new plans are comparable to Hetzner/OVH, which had no EU capacity). Located in an EU country | Name mikr.us and the server's country in the privacy policy (it is a data processor). Confirm the plan has its own public IPv4 with ports 80/443 (needed for nginx + Let's Encrypt). Size: 2 vCPU / 4 GB RAM / 40 GB disk minimum, Ubuntu LTS |
 | B | **DNS** | Domain bought at OVH; records edited in the OVH panel. No Cloudflare proxy | §2.3 |
 | C | **Transactional email** (D-29) | **EmailLabs** (Vercom, Poland): SMTP, DKIM on `wishka.pl`, data in the EU. App mail from `no-reply@wishka.pl` | Create the account, verify the domain, add SPF/DKIM (§2.3), put the SMTP credentials in `.env`. Check the plan's hourly limit and set `EARLY_ACCESS_INVITE_RATE` below it |
 | D | **Privacy policy** (PL + EN) | Claude writes a draft, the author approves it | Author supplies the data controller (name, contact). Processors: hosting company (A), EmailLabs, Cloudflare Turnstile |
