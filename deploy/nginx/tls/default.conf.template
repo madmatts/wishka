@@ -1,0 +1,68 @@
+# Edge nginx (normal mode). ${SERVER_NAME} comes from deploy/.env, e.g. wishka.pl.
+upstream wishka_backend  { server backend:8080; }
+upstream wishka_frontend { server frontend:8080; }
+
+# HTTP: certificate renewals, everything else → HTTPS on the apex domain.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${SERVER_NAME} www.${SERVER_NAME};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://${SERVER_NAME}$request_uri;
+    }
+}
+
+# www → apex.
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name www.${SERVER_NAME};
+    include /etc/nginx/snippets/tls.conf;
+    ssl_certificate     /etc/letsencrypt/live/${SERVER_NAME}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${SERVER_NAME}/privkey.pem;
+
+    return 301 https://${SERVER_NAME}$request_uri;
+}
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    http2 on;
+    server_name ${SERVER_NAME};
+    include /etc/nginx/snippets/tls.conf;
+    ssl_certificate     /etc/letsencrypt/live/${SERVER_NAME}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${SERVER_NAME}/privkey.pem;
+
+    # Server-level headers only: an add_header inside a location would drop these.
+    include /etc/nginx/snippets/security-headers.conf;
+
+    # Own photos up to 10 MB (backend: spring.servlet.multipart.max-request-size 11MB).
+    client_max_body_size 11m;
+
+    gzip on;
+    gzip_vary on;
+    gzip_types text/plain text/css application/javascript application/json application/manifest+json image/svg+xml;
+
+    # Backend: the API and Google sign-in. /actuator is not exposed.
+    location ~ ^/(api|oauth2|login/oauth2)/ {
+        proxy_pass http://wishka_backend;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port 443;
+        proxy_read_timeout 30s;
+    }
+
+    # Everything else: the SPA (its own nginx sets the cache headers).
+    location / {
+        proxy_pass http://wishka_frontend;
+        proxy_set_header Host $host;
+    }
+}

@@ -3,8 +3,8 @@
 Operating procedure for the pre-launch early-access page: going public (D-41), launch day (D-40) and cleanup (D-42).
 Decisions: `docs/IMPLEMENTATION_PLAN.md` § Decisions, D-39 … D-43.
 
-> **Status:** the application side (settings, command, jobs) is implemented in Phase 3b. The deployment files
-> (`deploy/`) come with the slim deploy; until then §2 is the plan for them.
+> **Status:** implemented in Phase 3b: application settings, invitation command, jobs, and the deployment files in
+> `deploy/` (compose, nginx, backup).
 
 Key dates (D-43): public opening **Friday 2026-12-11**, `Europe/Warsaw`.
 
@@ -59,17 +59,23 @@ Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond th
    clean weeks, Phase 8 checklist).
 
 ### 2.4 Configure and start
-1. `cd /opt/wishka/deploy && cp .env.example .env && chmod 600 .env`, then fill in: `APP_BASE_URL=https://wishka.pl`,
-   `APP_VERSION`, DB password (long random), `MAIL_*`, `TURNSTILE_*`, `CONTACT_EMAIL`, `EARLY_ACCESS_ENABLED=true`,
-   `EARLY_ACCESS_LAUNCH_DATE=2026-12-11`, optionally `GOOGLE_*`.
+All commands run in `/opt/wishka/deploy` on the server. `dc` below means `docker compose -f docker-compose.prod.yml`.
+1. `cp .env.example .env && chmod 600 .env`, then fill in: `APP_VERSION`, `DB_PASSWORD` (`openssl rand -base64 33`),
+   `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` from EmailLabs, `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`.
+   The rest already has the production values (`pomoc@wishka.pl`, launch date 2026-12-11, Google off).
 2. Registry login with the **read-only** token (D-28):
-   `echo "$TOKEN" | docker login ghcr.io -u madmatts --password-stdin`.
-3. `docker compose -f docker-compose.prod.yml pull`.
-4. TLS: start `nginx` with the HTTP-only bootstrap config, issue the certificate with `certbot` (webroot) for
-   `wishka.pl` and `www.wishka.pl`, then switch nginx to the TLS config and reload. Renewal runs in the `certbot`
-   container.
-5. `docker compose -f docker-compose.prod.yml up -d`. Services: `nginx` (TLS, `www` → apex redirect, `/api` proxy),
-   `frontend`, `backend`, `postgres`, `certbot`, `backup`.
+   `echo "$TOKEN" | docker login ghcr.io -u madmatts --password-stdin`, then `dc pull`.
+3. First certificate (once):
+   1. In `.env` set `NGINX_CONFIG=bootstrap`, then `dc up -d nginx` (serves only the Let's Encrypt challenge).
+   2. `dc run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/certbot -d wishka.pl -d www.wishka.pl --email pomoc@wishka.pl --agree-tos --no-eff-email`
+   3. Set `NGINX_CONFIG=tls` back in `.env`.
+4. `dc up -d`. Services: `nginx` (TLS, `www` → apex, HTTP → HTTPS, `/api` proxy, security headers), `frontend`,
+   `backend`, `postgres`, `certbot` (renewal every 12 h; nginx reloads every 6 h), `backup` (daily at 03:00).
+5. `dc ps`: `backend` and `postgres` are `healthy` after about a minute.
+
+Backup by hand (before every release with a migration): `dc exec backup sh /usr/local/bin/backup.sh once`.
+Files: `/opt/wishka/backups/{daily,weekly,monthly}`. Restore:
+`dc exec -T postgres pg_restore -U wishka -d wishka --clean --if-exists < /opt/wishka/backups/daily/<file>.dump`.
 
 ### 2.5 Smoke test (before telling anyone)
 1. `https://wishka.pl` loads with a valid certificate; `https://www.wishka.pl` redirects to it; `http://` redirects to `https://`.

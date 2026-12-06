@@ -533,8 +533,9 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
 - Invitation email: the unsubscribe link sits in the footer of the shared email layout, not under the button as in the
   design; the mail client's own unsubscribe button comes from the `List-Unsubscribe` headers.
 - Versions: backend `0.3.0-SNAPSHOT`, frontend `0.3.0`.
-- Still open in this phase: the slim deploy files (`deploy/`), the privacy policy text, a Playwright E2E for the
-  sign-up → Mailpit → confirm flow.
+- Slim deploy files in `deploy/`: `docker-compose.prod.yml`, `nginx/{bootstrap,tls}` templates (`SERVER_NAME` from
+  `.env`), `backup/backup.sh`, `.env.example`. Hosting: mikr.us VPS (runbook §2.1).
+- Still open in this phase: the privacy policy text, a Playwright E2E for the sign-up → Mailpit → confirm flow.
 
 ### Acceptance criteria (manual)
 1. Logged out, `http://localhost:5173/` shows the early-access page (flag on). With the flag off it redirects to login as before.

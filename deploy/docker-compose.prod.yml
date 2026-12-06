@@ -1,0 +1,102 @@
+# Wishka production stack (slim deploy, D-41). One VPS, everything here; runbook: docs/early-access-runbook.md §2.
+# Usage on the server: cd /opt/wishka/deploy && docker compose -f docker-compose.prod.yml up -d
+# All values come from deploy/.env (copy .env.example, chmod 600, never commit it).
+name: wishka
+
+services:
+  # Edge: TLS, www → apex, HTTP → HTTPS, /api proxy, security headers. NGINX_CONFIG=bootstrap serves only the
+  # Let's Encrypt challenge (first start, before a certificate exists); tls is the normal mode.
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SERVER_NAME: ${SERVER_NAME:?set SERVER_NAME}
+    volumes:
+      - ./nginx/${NGINX_CONFIG:-tls}:/etc/nginx/templates:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - certbot-www:/var/www/certbot:ro
+      - letsencrypt:/etc/letsencrypt:ro
+    # Reload every 6 h so certificates renewed by certbot are picked up.
+    command: ["/bin/sh", "-c", "(while :; do sleep 6h; nginx -s reload; done) & exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+    depends_on:
+      - frontend
+      - backend
+
+  frontend:
+    image: ghcr.io/madmatts/wishka-frontend:${APP_VERSION:?set APP_VERSION}
+    restart: unless-stopped
+
+  backend:
+    image: ghcr.io/madmatts/wishka-backend:${APP_VERSION:?set APP_VERSION}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-wishka}
+      DB_USER: ${DB_USER:-wishka}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--XX:MaxRAMPercentage=75}
+    volumes:
+      - images:/data/images
+    mem_limit: ${BACKEND_MEM_LIMIT:-1g}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s
+      retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-wishka}
+      POSTGRES_USER: ${DB_USER:-wishka}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: ${POSTGRES_MEM_LIMIT:-512m}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Renews the Let's Encrypt certificate (webroot) twice a day; the first issue is a one-off run (runbook §2.4).
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    volumes:
+      - certbot-www:/var/www/certbot
+      - letsencrypt:/etc/letsencrypt
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
+
+  # Daily pg_dump + image archive, 7 daily / 4 weekly / 6 monthly, on this VPS only (D-27).
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${DB_NAME:-wishka}
+      PGUSER: ${DB_USER:-wishka}
+      PGPASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+      TZ: Europe/Warsaw
+    volumes:
+      - ./backup/backup.sh:/usr/local/bin/backup.sh:ro
+      - ${BACKUP_DIR:-/opt/wishka/backups}:/backups
+      - images:/data/images:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/backup.sh", "loop"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  images:
+  letsencrypt:
+  certbot-www:

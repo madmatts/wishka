@@ -1,0 +1,15 @@
+# First start only (NGINX_CONFIG=bootstrap): answers the Let's Encrypt HTTP challenge before a certificate exists.
+# After the certificate is issued, switch to NGINX_CONFIG=tls (runbook §2.4).
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${SERVER_NAME} www.${SERVER_NAME};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 503;
+    }
+}
