@@ -1,4 +1,6 @@
 # Edge nginx (normal mode). ${SERVER_NAME} comes from deploy/.env, e.g. wishka.pl.
+include /etc/nginx/snippets/log-date.conf;
+
 upstream wishka_backend  { server backend:8080; }
 upstream wishka_frontend { server frontend:8080; }
 
@@ -7,6 +9,7 @@ server {
     listen 80;
     listen [::]:80;
     server_name ${SERVER_NAME} www.${SERVER_NAME};
+    include /etc/nginx/snippets/access-log.conf;
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -23,6 +26,7 @@ server {
     listen [::]:443 ssl;
     http2 on;
     server_name www.${SERVER_NAME};
+    include /etc/nginx/snippets/access-log.conf;
     include /etc/nginx/snippets/tls.conf;
     ssl_certificate     /etc/letsencrypt/live/${SERVER_NAME}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${SERVER_NAME}/privkey.pem;
@@ -35,6 +39,7 @@ server {
     listen [::]:443 ssl default_server;
     http2 on;
     server_name ${SERVER_NAME};
+    include /etc/nginx/snippets/access-log.conf;
     include /etc/nginx/snippets/tls.conf;
     ssl_certificate     /etc/letsencrypt/live/${SERVER_NAME}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${SERVER_NAME}/privkey.pem;

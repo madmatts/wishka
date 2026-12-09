@@ -85,6 +85,9 @@ Files: `/opt/wishka/backups/{daily,weekly,monthly}`. Restore:
 4. Confirm → "Jesteś na liście!". Sign up again → same "check your inbox" page, no second email.
 5. Log in with your account → the app works as in dev.
 6. `docker compose logs backend | grep -i error` is clean; the first `backup` file appears the next day.
+7. Access logs are files per day (UTC) in the `nginx-logs` volume, not in `docker compose logs`:
+   `dc exec nginx tail -f /var/log/wishka-nginx/access-$(date -u +%F).log`. The `log-cleanup` service deletes them
+   after 14 days (privacy policy). Other container logs are capped at 3 × 10 MB per service.
 
 ### 2.6 Rollback
 Set `APP_VERSION` back to the previous build number and run `up -d`. Migrations are forward-only: a release with a new

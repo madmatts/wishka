@@ -3,12 +3,21 @@
 # All values come from deploy/.env (copy .env.example, chmod 600, never commit it).
 name: wishka
 
+# Container logs (`docker compose logs`) are capped in size so they can't fill the disk. The nginx access log, which
+# holds visitors' IP addresses, doesn't go there: see the nginx-logs volume and the log-cleanup service.
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   # Edge: TLS, www → apex, HTTP → HTTPS, /api proxy, security headers. NGINX_CONFIG=bootstrap serves only the
   # Let's Encrypt challenge (first start, before a certificate exists); tls is the normal mode.
   nginx:
     image: nginx:1.29-alpine
     restart: unless-stopped
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"
@@ -19,8 +28,9 @@ services:
       - ./nginx/snippets:/etc/nginx/snippets:ro
       - certbot-www:/var/www/certbot:ro
       - letsencrypt:/etc/letsencrypt:ro
+      - nginx-logs:/var/log/wishka-nginx
     # Reload every 6 h so certificates renewed by certbot are picked up.
-    command: ["/bin/sh", "-c", "(while :; do sleep 6h; nginx -s reload; done) & exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+    command: ["/bin/sh", "-c", "chown nginx /var/log/wishka-nginx; (while :; do sleep 6h; nginx -s reload; done) & exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
     depends_on:
       - frontend
       - backend
@@ -28,10 +38,12 @@ services:
   frontend:
     image: ghcr.io/madmatts/wishka-frontend:${APP_VERSION:?set APP_VERSION}
     restart: unless-stopped
+    logging: *logging
 
   backend:
     image: ghcr.io/madmatts/wishka-backend:${APP_VERSION:?set APP_VERSION}
     restart: unless-stopped
+    logging: *logging
     env_file: .env
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-wishka}
@@ -53,6 +65,7 @@ services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: ${DB_NAME:-wishka}
       POSTGRES_USER: ${DB_USER:-wishka}
@@ -70,6 +83,7 @@ services:
   certbot:
     image: certbot/certbot:latest
     restart: unless-stopped
+    logging: *logging
     volumes:
       - certbot-www:/var/www/certbot
       - letsencrypt:/etc/letsencrypt
@@ -79,6 +93,7 @@ services:
   backup:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       PGHOST: postgres
       PGDATABASE: ${DB_NAME:-wishka}
@@ -95,8 +110,19 @@ services:
       postgres:
         condition: service_healthy
 
+  # Deletes nginx access logs older than 14 days (privacy policy), checked every hour. A day's file is last written at
+  # the end of that day, so -mtime +12 removes it once its first entry is 14 days old.
+  log-cleanup:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    logging: *logging
+    volumes:
+      - nginx-logs:/logs
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do find /logs -name 'access-*.log' -mtime +12 -delete; sleep 1h & wait $${!}; done"]
+
 volumes:
   pgdata:
+  nginx-logs:
   images:
   letsencrypt:
   certbot-www:
