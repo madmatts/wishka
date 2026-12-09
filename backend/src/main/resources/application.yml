@@ -48,6 +48,20 @@ app:
   base-url: ${APP_BASE_URL:http://localhost:5173}
   mail-from: ${MAIL_FROM:no-reply@wishka.pl}
   image-storage-path: ${IMAGE_STORAGE_PATH:./data/images}
+  # Public contact address (footer of the public pages)
+  contact-email: ${CONTACT_EMAIL:pomoc@wishka.pl}
+  turnstile:
+    # Cloudflare Turnstile on public forms. Without a secret verification is skipped (prod requires it).
+    site-key: ${TURNSTILE_SITE_KEY:}
+    secret-key: ${TURNSTILE_SECRET_KEY:}
+    required: false
+  early-access:
+    # Phase 3b, decisions D-39 ... D-44, procedure in docs/early-access-runbook.md
+    enabled: ${EARLY_ACCESS_ENABLED:true}
+    launch-date: ${EARLY_ACCESS_LAUNCH_DATE:2026-12-11}
+    zone: Europe/Warsaw
+    confirm-validity: PT48H
+    invite-rate-per-minute: ${EARLY_ACCESS_INVITE_RATE:60}
   google:
     # Google login is enabled only when both are set (D-5). Redirect URI: ${APP_BASE_URL}/login/oauth2/code/google
     client-id: ${GOOGLE_CLIENT_ID:}

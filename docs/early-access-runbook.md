@@ -3,8 +3,8 @@
 Operating procedure for the pre-launch early-access page: going public (D-41), launch day (D-40) and cleanup (D-42).
 Decisions: `docs/IMPLEMENTATION_PLAN.md` § Decisions, D-39 … D-43.
 
-> **Status: planned procedure.** The commands, files and settings below are built in Phase 3b and the slim deploy.
-> Names may change during implementation; this file is updated in the same commit when they do.
+> **Status:** implemented in Phase 3b: application settings, invitation command, jobs, and the deployment files in
+> `deploy/` (compose, nginx, backup).
 
 Key dates (D-43): public opening **Friday 2026-12-11**, `Europe/Warsaw`.
 
@@ -17,10 +17,10 @@ Key dates (D-43): public opening **Friday 2026-12-11**, `Europe/Warsaw`.
 | `EARLY_ACCESS_ENABLED` | `true` until launch day | Logged-out visitors to `/` see the early-access page; sign-ups accepted (D-39) |
 | `EARLY_ACCESS_LAUNCH_DATE` | `2026-12-11` | Opening day. Confirmed addresses are deleted after it (D-42). Accounts created until its end get `early_access = true` (D-44). The invitation command refuses to run before it (D-40) |
 | `EARLY_ACCESS_INVITE_RATE` | `60` | Invitations delivered per minute (keep below the email provider's limit) |
-| `CONTACT_EMAIL` | `kontakt@wishka.pl` (to confirm, §2) | Footer address |
+| `CONTACT_EMAIL` | `pomoc@wishka.pl` (E) | Footer address |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare prod widget | Bot protection on the sign-up form |
 | `APP_BASE_URL` | `https://wishka.pl` | Every link in the emails |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | from the email provider | Real delivery (D-29) |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | from EmailLabs (C) | Real delivery (D-29) |
 
 Changing a variable: edit `.env` on the VPS, then `docker compose -f deploy/docker-compose.prod.yml up -d backend`.
 
@@ -31,18 +31,18 @@ Changing a variable: edit `.env` on the VPS, then `docker compose -f deploy/dock
 Goal: `https://wishka.pl` serves the current app with the early-access page on, sends real email, and is backed up.
 Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond the basics, full runbook) stays in Phase 8.
 
-### 2.1 Decisions to make first
+### 2.1 Decisions (made 2026-12-06)
 
-| # | Decision | Options / what is needed | Recommendation |
+| # | Decision | Chosen | Still to do |
 |---|---|---|---|
-| A | **VPS** | Provider, location, size. Already have one? | EU location (data stays in the EU), 2 vCPU / 4 GB RAM / 40 GB disk is enough for MVP. Ubuntu LTS |
-| B | **DNS for `wishka.pl`** | Where the zone is managed (OVH?). Cloudflare proxy (orange cloud) or plain DNS | Keep DNS where it is, no proxy. Turnstile works without Cloudflare DNS |
-| C | **Transactional email provider** (D-29, now needed) | EU data residency, DKIM on our own domain, SMTP access, enough free/paid volume for confirmations + invitations | Pick one provider that meets all four; app mail from `no-reply@wishka.pl`, human mail stays on OVH Zimbra |
-| D | **Privacy policy text** (PL + EN) | Who is the data controller (name, contact), purpose (early-access invitation), legal basis (consent), retention (until the launch date, D-42), processors (VPS host, email provider, Cloudflare Turnstile), the person's rights, contact | You write or approve the text; Claude can prepare a draft from this list |
-| E | **Contact mailbox** | Does `kontakt@wishka.pl` exist and is it read? | Create it on OVH Zimbra (shown in the footer) |
-| F | **Turnstile** | Cloudflare account, widget for `wishka.pl` (Managed mode) | Prod keys only on the VPS; dev keeps Cloudflare's test keys |
-| G | **Which image goes live** | `latest` or a pinned build number | Pin `APP_VERSION=<TeamCity build number>`; rollback = previous number |
-| H | **Google login in prod** | Add `https://wishka.pl/login/oauth2/code/google` to the OAuth client, or leave Google off in prod for now | Add it; without the variables the button simply doesn't show |
+| A | **Server** | One VPS with everything in one `docker-compose` (nginx + frontend, backend, Postgres), at **mikr.us** (the author already runs a micro server there; its new plans are comparable to Hetzner/OVH, which had no EU capacity). Located in an EU country | Name mikr.us and the server's country in the privacy policy (it is a data processor). Confirm the plan has its own public IPv4 with ports 80/443 (needed for nginx + Let's Encrypt). Size: 2 vCPU / 4 GB RAM / 40 GB disk minimum, Ubuntu LTS |
+| B | **DNS** | Domain bought at OVH; records edited in the OVH panel. No Cloudflare proxy | §2.3 |
+| C | **Transactional email** (D-29) | **EmailLabs** (Vercom, Poland): SMTP, DKIM on `wishka.pl`, data in the EU. App mail from `no-reply@wishka.pl` | Create the account, verify the domain, add SPF/DKIM (§2.3), put the SMTP credentials in `.env`. Check the plan's hourly limit and set `EARLY_ACCESS_INVITE_RATE` below it |
+| D | **Privacy policy** (PL + EN) | Claude writes a draft, the author approves it | Author supplies the data controller (name, contact). Processors: hosting company (A), EmailLabs, Cloudflare Turnstile |
+| E | **Contact address** | `pomoc@wishka.pl`, a mailbox on OVH (human mail stays on OVH) | Create the mailbox; `CONTACT_EMAIL=pomoc@wishka.pl` |
+| F | **Turnstile** | Existing Cloudflare account; widget for `wishka.pl` in Managed mode | Dashboard → Turnstile → Add widget → hostname `wishka.pl`, mode Managed → copy site key and secret key into `.env` on the server only |
+| G | **Image version** | Pinned `APP_VERSION=<TeamCity build number>` (default, not discussed) | Rollback = previous number (§2.6) |
+| H | **Google login** | Off in prod for now: `GOOGLE_*` variables stay empty, the button doesn't show | Later: add `https://wishka.pl/login/oauth2/code/google` to the OAuth client and set the variables |
 
 ### 2.2 Prepare the VPS (once)
 1. Create a non-root user with `sudo`, SSH key login only, disable password login.
@@ -53,23 +53,29 @@ Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond th
 ### 2.3 DNS and email records
 1. `A` (and `AAAA` if the VPS has IPv6) for `wishka.pl` and `www.wishka.pl` → VPS IP. Wait until
    `dig +short wishka.pl` returns it.
-2. Email provider (decision C): add its domain verification, **DKIM** record(s), the **SPF** `include:` in the existing
+2. EmailLabs (decision C), in the OVH DNS panel: add its domain verification, **DKIM** record(s), the **SPF** `include:` in the existing
    `wishka.pl` SPF record (one SPF record only, alongside OVH), and the return-path / bounce record if it uses one.
 3. **DMARC**: `_dmarc.wishka.pl TXT "v=DMARC1; p=none; rua=mailto:<your address>"` (move to `quarantine` after a few
    clean weeks, Phase 8 checklist).
 
 ### 2.4 Configure and start
-1. `cd /opt/wishka/deploy && cp .env.example .env && chmod 600 .env`, then fill in: `APP_BASE_URL=https://wishka.pl`,
-   `APP_VERSION`, DB password (long random), `MAIL_*`, `TURNSTILE_*`, `CONTACT_EMAIL`, `EARLY_ACCESS_ENABLED=true`,
-   `EARLY_ACCESS_LAUNCH_DATE=2026-12-11`, optionally `GOOGLE_*`.
+All commands run in `/opt/wishka/deploy` on the server. `dc` below means `docker compose -f docker-compose.prod.yml`.
+1. `cp .env.example .env && chmod 600 .env`, then fill in: `APP_VERSION`, `DB_PASSWORD` (`openssl rand -base64 33`),
+   `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` from EmailLabs, `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`.
+   The rest already has the production values (`pomoc@wishka.pl`, launch date 2026-12-11, Google off).
 2. Registry login with the **read-only** token (D-28):
-   `echo "$TOKEN" | docker login ghcr.io -u madmatts --password-stdin`.
-3. `docker compose -f docker-compose.prod.yml pull`.
-4. TLS: start `nginx` with the HTTP-only bootstrap config, issue the certificate with `certbot` (webroot) for
-   `wishka.pl` and `www.wishka.pl`, then switch nginx to the TLS config and reload. Renewal runs in the `certbot`
-   container.
-5. `docker compose -f docker-compose.prod.yml up -d`. Services: `nginx` (TLS, `www` → apex redirect, `/api` proxy),
-   `frontend`, `backend`, `postgres`, `certbot`, `backup`.
+   `echo "$TOKEN" | docker login ghcr.io -u madmatts --password-stdin`, then `dc pull`.
+3. First certificate (once):
+   1. In `.env` set `NGINX_CONFIG=bootstrap`, then `dc up -d nginx` (serves only the Let's Encrypt challenge).
+   2. `dc run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/certbot -d wishka.pl -d www.wishka.pl --email pomoc@wishka.pl --agree-tos --no-eff-email`
+   3. Set `NGINX_CONFIG=tls` back in `.env`.
+4. `dc up -d`. Services: `nginx` (TLS, `www` → apex, HTTP → HTTPS, `/api` proxy, security headers), `frontend`,
+   `backend`, `postgres`, `certbot` (renewal every 12 h; nginx reloads every 6 h), `backup` (daily at 03:00).
+5. `dc ps`: `backend` and `postgres` are `healthy` after about a minute.
+
+Backup by hand (before every release with a migration): `dc exec backup sh /usr/local/bin/backup.sh once`.
+Files: `/opt/wishka/backups/{daily,weekly,monthly}`. Restore:
+`dc exec -T postgres pg_restore -U wishka -d wishka --clean --if-exists < /opt/wishka/backups/daily/<file>.dump`.
 
 ### 2.5 Smoke test (before telling anyone)
 1. `https://wishka.pl` loads with a valid certificate; `https://www.wishka.pl` redirects to it; `http://` redirects to `https://`.
@@ -112,8 +118,8 @@ On **2026-12-11** (the command refuses to run earlier).
    ```bash
    docker compose -f docker-compose.prod.yml run --rm --no-deps backend \
      --spring.main.web-application-type=none \
-     --wishka.early-access.send-invitations=true \
-     --wishka.early-access.dry-run=true
+     --app.early-access.send-invitations=true \
+     --app.early-access.dry-run=true
    ```
    The output says how many `CONFIRMED` addresses will be invited, and how long delivery will take at
    `EARLY_ACCESS_INVITE_RATE`.

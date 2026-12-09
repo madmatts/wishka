@@ -1,5 +1,6 @@
 package pl.wishka.notification.api;
 
+import java.time.Instant;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
@@ -8,18 +9,31 @@ import org.jspecify.annotations.Nullable;
  *
  * @param params values for the templates and messages, e.g. {@code actionUrl}
  * @param dedupKey optional key that makes publishing idempotent (a second event with the same key is ignored)
+ * @param notBefore optional earliest delivery time, used to spread bulk sends (D-40); {@code null} = as soon as possible
  */
 public record NotificationEvent(
         NotificationType type,
         Recipient recipient,
         Map<String, String> params,
-        @Nullable String dedupKey) {
+        @Nullable String dedupKey,
+        @Nullable Instant notBefore) {
+
+    /**
+     * Optional parameter: absolute URL that unsubscribes on a {@code POST}. Email gets the RFC 8058 one-click headers
+     * for it, so mail clients can show their own "unsubscribe" button.
+     */
+    public static final String ONE_CLICK_UNSUBSCRIBE_URL = "oneClickUnsubscribeUrl";
 
     public NotificationEvent {
         params = Map.copyOf(params);
     }
 
+    public NotificationEvent(
+            NotificationType type, Recipient recipient, Map<String, String> params, @Nullable String dedupKey) {
+        this(type, recipient, params, dedupKey, null);
+    }
+
     public static NotificationEvent of(NotificationType type, Recipient recipient, Map<String, String> params) {
-        return new NotificationEvent(type, recipient, params, null);
+        return new NotificationEvent(type, recipient, params, null, null);
     }
 }

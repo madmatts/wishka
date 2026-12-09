@@ -61,6 +61,7 @@ public class UserAccountService implements UserAccounts {
                 newUser.displayName().strip(),
                 newUser.passwordHash(),
                 SupportedLocales.normalize(newUser.locale()),
+                newUser.earlyAccess(),
                 now);
         if (newUser.emailVerified()) {
             user.markEmailVerified(now);
@@ -163,6 +164,7 @@ public class UserAccountService implements UserAccounts {
                 user.providers().stream()
                         .map(link -> new LinkedLogin(link.provider(), link.email()))
                         .sorted(Comparator.comparing(LinkedLogin::provider))
-                        .toList());
+                        .toList(),
+                user.earlyAccess());
     }
 }

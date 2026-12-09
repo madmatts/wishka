@@ -21,6 +21,8 @@ export interface Me {
   emailVerified: boolean
   hasPassword: boolean
   linkedLogins: LinkedLogin[]
+  /** Account created during the early-access period (D-44). Not shown in the UI yet. */
+  earlyAccess: boolean
 }
 
 export interface AuthConfig {
@@ -104,4 +106,22 @@ export interface ItemPreview {
 export interface UploadedImage {
   id: string
   url: string
+}
+
+// --- Early access (Phase 3b) ---------------------------------------------------------------------------------------
+
+/** GET /api/public/early-access/config: what the public pre-launch pages need before rendering. */
+export interface EarlyAccessConfig {
+  /** The early-access page is on (D-39); off after the launch. */
+  enabled: boolean
+  /** Cloudflare Turnstile site key; `null` when Turnstile isn't configured (no widget shown). */
+  turnstileSiteKey: string | null
+  contactEmail: string
+}
+
+export interface EarlyAccessSignUpRequest {
+  email: string
+  consent: boolean
+  locale: 'pl' | 'en'
+  turnstileToken: string
 }

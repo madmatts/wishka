@@ -1,5 +1,6 @@
 package pl.wishka.notification.application;
 
+import java.sql.Timestamp;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -36,8 +37,9 @@ public class OutboxNotificationPublisher implements NotificationPublisher {
         }
         jdbc.update(
                 """
-                insert into outbox_events (type, recipient_user_id, recipient_email, recipient_locale, payload, dedup_key)
-                values (?, ?, ?, ?, ?::jsonb, ?)
+                insert into outbox_events
+                    (type, recipient_user_id, recipient_email, recipient_locale, payload, dedup_key, next_attempt_at)
+                values (?, ?, ?, ?, ?::jsonb, ?, coalesce(?::timestamptz, now()))
                 on conflict (dedup_key) do nothing
                 """,
                 event.type().name(),
@@ -45,6 +47,7 @@ public class OutboxNotificationPublisher implements NotificationPublisher {
                 email,
                 locale,
                 json.writeValueAsString(Map.copyOf(event.params())),
-                event.dedupKey());
+                event.dedupKey(),
+                event.notBefore() == null ? null : Timestamp.from(event.notBefore()));
     }
 }

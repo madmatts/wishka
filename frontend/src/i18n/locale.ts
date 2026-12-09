@@ -2,7 +2,7 @@ export const SUPPORTED_LOCALES = ['pl', 'en'] as const
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number]
 export const DEFAULT_LOCALE: AppLocale = 'pl'
 
-const STORAGE_KEY = 'wishka.locale'
+export const LOCALE_STORAGE_KEY = 'wishka.locale'
 
 export function isSupportedLocale(value: unknown): value is AppLocale {
   return typeof value === 'string' && (SUPPORTED_LOCALES as readonly string[]).includes(value)
@@ -27,7 +27,7 @@ export function detectInitialLocale(
   storage: Pick<Storage, 'getItem'> = window.localStorage,
   languages: readonly string[] = window.navigator.languages,
 ): AppLocale {
-  const stored = storage.getItem(STORAGE_KEY)
+  const stored = storage.getItem(LOCALE_STORAGE_KEY)
   if (isSupportedLocale(stored)) {
     return stored
   }
@@ -38,5 +38,5 @@ export function rememberLocale(
   locale: AppLocale,
   storage: Pick<Storage, 'setItem'> = window.localStorage,
 ): void {
-  storage.setItem(STORAGE_KEY, locale)
+  storage.setItem(LOCALE_STORAGE_KEY, locale)
 }

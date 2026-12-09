@@ -24,6 +24,7 @@ const ME: Me = {
   emailVerified: false,
   hasPassword: true,
   linkedLogins: [],
+  earlyAccess: true,
 }
 
 describe('auth store', () => {

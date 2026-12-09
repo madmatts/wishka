@@ -2,6 +2,17 @@
 server:
   forward-headers-strategy: native
 
+spring:
+  mail:
+    # EmailLabs SMTP (D-29): authenticated, STARTTLS on port 587.
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
 springdoc:
   api-docs:
     enabled: false
@@ -10,3 +21,7 @@ logging:
   structured:
     format:
       console: ecs
+
+app:
+  turnstile:
+    required: true # public forms must be protected in production

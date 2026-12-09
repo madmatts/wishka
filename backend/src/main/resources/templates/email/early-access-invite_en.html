@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--/* Design P3b-email-invite: the launch-day invitation (D-40). The unsubscribe link sits in the footer; the
+  RFC 8058 List-Unsubscribe headers are added by EmailChannel. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='en', preheader=|${appName} is live. Your invitation is waiting.|,
+        heading=|${appName} is live — come on in!|,
+        content=~{::content}, actionLabel='Create an account', why=~{::why},
+        footerNote='This message was sent automatically — please don’t reply.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">We promised you’d be among the first to know. Create an account, paste a link to something you’d love and share your list with your family — just in time for Christmas.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">This is the only message we send from the early-access list.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Why am I getting this email?</strong> You signed up for early access to <span th:text="${appName}">Wishka</span> and confirmed your sign-up. After this message we’ll delete your address from the list. Don’t want any more messages? <a th:href="${unsubscribeUrl}" href="#" style="color:#8F1F47">Unsubscribe with one click</a>.</th:block>
+</body>
+</html>

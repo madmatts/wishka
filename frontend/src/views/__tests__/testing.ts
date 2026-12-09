@@ -18,6 +18,7 @@ export function testRouter(): Router {
         'privacy',
         'profile',
         'notifications',
+        'early-access',
       ].map((name) => ({ path: `/${name}`, name, component: stub })),
       { path: '/items/new', name: 'item-new', component: stub },
       { path: '/items/:id', name: 'item', component: stub },

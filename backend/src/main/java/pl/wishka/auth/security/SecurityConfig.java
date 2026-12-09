@@ -44,6 +44,9 @@ public class SecurityConfig {
     private static final String[] PUBLIC_PATHS = {
         "/api/public/**", "/actuator/health/**", "/v3/api-docs/**", "/error", "/oauth2/**", "/login/oauth2/**"
     };
+    /** RFC 8058 one-click unsubscribe: mail clients POST without a CSRF token; the link's token authorizes it. */
+    private static final String ONE_CLICK_UNSUBSCRIBE = "/api/public/early-access/unsubscribe/one-click";
+
     private static final String[] PUBLIC_AUTH_POSTS = {
         "/api/auth/register", "/api/auth/login", "/api/auth/verify-email", "/api/auth/password-reset/**"
     };
@@ -104,7 +107,9 @@ public class SecurityConfig {
                         .permitAll()
                         .anyRequest()
                         .authenticated())
-                .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokenRepository))
+                .csrf(csrf -> csrf.spa()
+                        .csrfTokenRepository(csrfTokenRepository)
+                        .ignoringRequestMatchers(ONE_CLICK_UNSUBSCRIBE))
                 .sessionManagement(session -> session.sessionAuthenticationStrategy(sessionAuthenticationStrategy))
                 .logout(logout -> logout.logoutUrl("/api/auth/logout")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT))

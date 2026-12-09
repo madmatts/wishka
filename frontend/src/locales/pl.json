@@ -9,7 +9,9 @@
     "cancel": "Anuluj",
     "loading": "Wczytuję…",
     "retry": "Ponów",
-    "undo": "Cofnij"
+    "undo": "Cofnij",
+    "linkCopied": "Skopiowano link.",
+    "copyFailed": "Nie udało się skopiować linku."
   },
   "nav": {
     "main": "Nawigacja główna",
@@ -37,7 +39,110 @@
   },
   "privacy": {
     "title": "Polityka prywatności",
-    "placeholder": "Pełna treść polityki prywatności pojawi się przed publicznym startem aplikacji."
+    "updated": "Ostatnia aktualizacja: {date}",
+    "intro": "Ta polityka wyjaśnia, jakie dane osobowe przetwarza aplikacja {appName}, w jakim celu, jak długo je przechowujemy i jakie masz prawa.",
+    "sections": {
+      "controller": {
+        "title": "Kto odpowiada za Twoje dane",
+        "body": {
+          "p1": "Administratorem Twoich danych osobowych jest Mateusz Grzędowski, twórca aplikacji {appName}.",
+          "p2": "W sprawach dotyczących Twoich danych napisz na {contactEmail}. Odpowiemy najpóźniej w ciągu miesiąca."
+        }
+      },
+      "earlyAccess": {
+        "title": "Lista wczesnego dostępu",
+        "body": {
+          "p1": "Gdy zapisujesz się na listę wczesnego dostępu, przetwarzamy Twój adres e-mail, wybrany język oraz datę i godzinę wyrażenia zgody. Nie zbieramy imienia ani adresu IP.",
+          "p2": "Robimy to na podstawie Twojej zgody (art. 6 ust. 1 lit. a RODO), żeby wysłać Ci e-mail z potwierdzeniem zapisu, a w dniu otwarcia jedno zaproszenie. Nie wysyłamy nic więcej.",
+          "p3": "Zgodę możesz wycofać w każdej chwili: linkiem „Wypisz się” w zaproszeniu albo pisząc na {contactEmail}. Wycofanie zgody nie wpływa na zgodność z prawem tego, co zrobiliśmy wcześniej."
+        }
+      },
+      "account": {
+        "title": "Konto w aplikacji",
+        "body": {
+          "p1": "Gdy zakładasz konto, przetwarzamy: adres e-mail, nazwę wyświetlaną, hasło (przechowujemy tylko jego skrót kryptograficzny, nigdy samo hasło), język, ustawienia powiadomień, datę założenia konta i informację, czy konto powstało w okresie wczesnego dostępu.",
+          "p2": "Przetwarzamy też to, co dodajesz do aplikacji: przedmioty (nazwy, linki, opisy, ceny, notatki, zdjęcia) i ich status.",
+          "p3": "Podstawą jest umowa o świadczenie usługi (art. 6 ust. 1 lit. b RODO): bez tych danych nie możemy prowadzić Twojego konta. Podanie danych jest dobrowolne, ale potrzebne do korzystania z aplikacji. Wysyłamy Ci tylko wiadomości związane z kontem, np. potwierdzenie adresu e-mail i reset hasła.",
+          "p4": "Usunięcie konta możesz zlecić, pisząc na {contactEmail}."
+        }
+      },
+      "links": {
+        "title": "Dane pobierane z linków",
+        "body": {
+          "p1": "Gdy wklejasz link do produktu, nasz serwer pobiera tę stronę, żeby uzupełnić nazwę, cenę, opis i zdjęcie. Sklep widzi wtedy zapytanie z naszego serwera, a nie z Twojego urządzenia. Zdjęcie zapisujemy na naszym serwerze i nie pobieramy go później ze sklepu."
+        }
+      },
+      "security": {
+        "title": "Bezpieczeństwo i ochrona przed nadużyciami",
+        "body": {
+          "p1": "Żeby chronić aplikację przed spamem i atakami, przetwarzamy niektóre dane na podstawie naszego prawnie uzasadnionego interesu (art. 6 ust. 1 lit. f RODO):"
+        },
+        "items": {
+          "p1": "adres IP wykorzystujemy do ograniczania liczby prób, np. przy zapisie na listę wczesnego dostępu; trzymamy go tylko w pamięci serwera, nie w bazie danych,",
+          "p2": "serwer zapisuje logi techniczne (adres IP, czas, adres strony, przeglądarka), które usuwamy automatycznie po 14 dniach,",
+          "p3": "formularz zapisu na wczesny dostęp chroni Cloudflare Turnstile, który sprawdza, czy formularz wypełnia człowiek."
+        }
+      },
+      "processors": {
+        "title": "Komu powierzamy dane",
+        "body": {
+          "p1": "Nie sprzedajemy Twoich danych, nie pokazujemy reklam i nie używamy narzędzi analitycznych ani śledzących. Dane powierzamy tylko firmom, które pomagają nam prowadzić aplikację:"
+        },
+        "items": {
+          "p1": "mikr.us: serwer, na którym działa aplikacja i baza danych (Finlandia, Unia Europejska),",
+          "p2": "Vercom S.A. (EmailLabs), Polska: wysyłka e-maili z aplikacji,",
+          "p3": "OVH SAS, Francja: skrzynka pocztowa {contactEmail},",
+          "p4": "Cloudflare, Inc., USA: usługa Turnstile. Dane mogą trafić poza Europejski Obszar Gospodarczy; przekazanie odbywa się na podstawie programu EU-U.S. Data Privacy Framework i standardowych klauzul umownych."
+        }
+      },
+      "retention": {
+        "title": "Jak długo przechowujemy dane",
+        "items": {
+          "p1": "niepotwierdzony zapis na listę wczesnego dostępu: 48 godzin,",
+          "p2": "potwierdzony zapis: do końca dnia otwarcia aplikacji, po wysłaniu zaproszenia,",
+          "p3": "konto i jego zawartość: dopóki masz konto,",
+          "p4": "logi serwera: 14 dni,",
+          "p5": "kopie zapasowe bazy danych: do 6 miesięcy, potem są automatycznie usuwane. Usunięte dane mogą do tego czasu pozostać w kopii; jeśli kiedyś przywrócimy kopię, usuniemy je ponownie."
+        }
+      },
+      "cookies": {
+        "title": "Ciasteczka i pamięć przeglądarki",
+        "body": {
+          "p1": "Używamy wyłącznie ciasteczek niezbędnych do działania aplikacji, dlatego nie prosimy o zgodę na ciasteczka:"
+        },
+        "items": {
+          "p1": "{sessionCookie}: utrzymuje Twoje zalogowanie; wygasa po 30 dniach bez aktywności albo po wylogowaniu,",
+          "p2": "XSRF-TOKEN: chroni formularze przed atakami CSRF,",
+          "p3": "{localeKey} (pamięć przeglądarki): zapamiętuje wybrany język,",
+          "p4": "Cloudflare Turnstile może zapisać dane techniczne potrzebne do sprawdzenia, czy jesteś człowiekiem."
+        }
+      },
+      "rights": {
+        "title": "Twoje prawa",
+        "body": {
+          "p1": "Masz prawo do:"
+        },
+        "items": {
+          "p1": "dostępu do swoich danych i otrzymania ich kopii,",
+          "p2": "sprostowania danych,",
+          "p3": "usunięcia danych,",
+          "p4": "ograniczenia przetwarzania,",
+          "p5": "przeniesienia danych,",
+          "p6": "sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie,",
+          "p7": "wycofania zgody w dowolnym momencie."
+        },
+        "footer": {
+          "p1": "Aby skorzystać z tych praw, napisz na {contactEmail}. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl).",
+          "p2": "Nie podejmujemy wobec Ciebie zautomatyzowanych decyzji i nie profilujemy Cię."
+        }
+      },
+      "changes": {
+        "title": "Zmiany polityki",
+        "body": {
+          "p1": "Przed uruchomieniem nowych funkcji, które przetwarzają inne dane (np. udostępnianie list i rezerwacje prezentów), zaktualizujemy tę politykę. O istotnych zmianach poinformujemy użytkowników."
+        }
+      }
+    }
   },
   "notFound": {
     "title": "Nie ma takiej strony",
@@ -229,7 +334,8 @@
     "ITEM_LIMIT_REACHED": "Masz już {max} rzeczy. Potwierdź adres e-mail, żeby dodać więcej.",
     "URL_NOT_ALLOWED": "Tego linku nie możemy otworzyć. Wklej adres strony produktu, który zaczyna się od https://",
     "IMAGE_INVALID": "Ten plik nie jest obsługiwanym zdjęciem. Wybierz JPG, PNG, WebP lub GIF.",
-    "IMAGE_TOO_LARGE": "Zdjęcie jest za duże. Maksymalnie {maxMb} MB."
+    "IMAGE_TOO_LARGE": "Zdjęcie jest za duże. Maksymalnie {maxMb} MB.",
+    "CAPTCHA_FAILED": "Nie udało się potwierdzić, że nie jesteś robotem. Odśwież stronę i spróbuj ponownie."
   },
   "validation": {
     "NotBlank": "To pole jest wymagane.",
@@ -396,6 +502,78 @@
       "waiting": "Link czeka na {email}",
       "resend": "Wyślij link ponownie",
       "ok": "Rozumiem"
+    }
+  },
+  "earlyAccess": {
+    "pageTitle": "Wczesny dostęp",
+    "badge": "Wczesny dostęp",
+    "title": "Listy prezentów bez dublowania i bez spoilerów",
+    "lead": "Zapisz się, a wyślemy Ci zaproszenie, zanim otworzymy @:app.name dla wszystkich. Pierwsze zaproszenia — przed świętami.",
+    "benefits": {
+      "paste": "Wklej link ze sklepu — reszta uzupełni się sama.",
+      "share": "Udostępnij listę rodzinie jednym linkiem.",
+      "surprise": "Bliscy rezerwują prezenty, a Ty nie wiesz, kto co kupił."
+    },
+    "form": {
+      "email": "Adres e-mail",
+      "emailInvalid": "Wpisz pełny adres, np. jan{'@'}poczta.pl",
+      "consent": "Chcę dostać e-mail z zaproszeniem do @:app.name. Mogę się wypisać w każdej chwili. {policy}",
+      "policyLink": "Polityka prywatności",
+      "consentRequired": "Zaznacz zgodę, żebyśmy mogli wysłać zaproszenie.",
+      "submit": "Zapisz mnie",
+      "submitting": "Zapisuję…",
+      "noSpam": "Bez spamu. Wyślemy tylko potwierdzenie i zaproszenie.",
+      "protected": "Chronione przez Cloudflare Turnstile"
+    },
+    "serverError": {
+      "title": "Nie udało się zapisać",
+      "text": "Coś poszło nie tak po naszej stronie. Twój adres nie zginął — spróbuj jeszcze raz za chwilę.",
+      "retry": "Spróbuj ponownie"
+    },
+    "sent": {
+      "title": "Prawie gotowe — potwierdź zapis",
+      "text": "Wysłaliśmy link na {email}. Kliknij go, żeby trafić na listę wczesnego dostępu.",
+      "note": "Jeśli ten adres był już zapisany, nic się nie zmieni. Sprawdź też folder „Oferty” lub „Spam”.",
+      "resend": "Nie ma e-maila? Wyślij ponownie",
+      "resent": "Wysłaliśmy nowy link na {email}."
+    },
+    "confirm": {
+      "pageTitle": "Potwierdzenie zapisu",
+      "confirming": "Potwierdzam zapis…",
+      "title": "Jesteś na liście!",
+      "text": "Zaproszenie wyślemy, gdy tylko otworzymy drzwi. Na pewno przed świętami.",
+      "familyHint": "Rodzina też chce listę? Wyślij im link — zapis zajmuje 10 sekund.",
+      "share": "Poleć @:app.name rodzinie"
+    },
+    "expired": {
+      "title": "Ten link już wygasł",
+      "text": "Link potwierdzający działa 48 godzin. Zapisz się jeszcze raz — wyślemy nowy.",
+      "signUpAgain": "Zapisz się ponownie"
+    },
+    "unsubscribe": {
+      "pageTitle": "Wypisanie",
+      "working": "Wypisuję…",
+      "title": "Wypisaliśmy Cię",
+      "text": "Usunęliśmy Twój adres z listy wczesnego dostępu. Nie wyślemy już żadnej wiadomości.",
+      "signUpAgain": "To pomyłka — zapisz mnie ponownie",
+      "failed": "Nie udało się Cię wypisać. Spróbuj ponownie za chwilę."
+    },
+    "footer": {
+      "privacy": "Polityka prywatności"
+    },
+    "preview": {
+      "item1": "Czytnik e-booków Kindle Paperwhite 16 GB",
+      "item2": "Słuchawki Sony WH-1000XM5, czarne",
+      "item3": "Puzzle Trefl 1000 elementów — Kraków nocą",
+      "note1": "„Najchętniej w zielonym etui.”",
+      "mustHave": "Muszę mieć",
+      "available": "Dostępne",
+      "reserve": "Rezerwuję",
+      "reserved": "Zarezerwowane",
+      "ask": "Zapytaj rezerwującego",
+      "reservedByYou": "Zarezerwowane przez Ciebie",
+      "due": "Kupisz do {date}",
+      "manage": "Zarządzaj"
     }
   }
 }

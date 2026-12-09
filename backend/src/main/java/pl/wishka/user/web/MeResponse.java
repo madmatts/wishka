@@ -9,6 +9,7 @@ import pl.wishka.user.api.UserAccount;
  *
  * @param linkedLogins external logins, e.g. Google with the Google account's email
  * @param hasPassword whether a password is set (a Google-only user has none)
+ * @param earlyAccess account created during the early-access period (D-44); no UI yet
  */
 public record MeResponse(
         long id,
@@ -17,7 +18,8 @@ public record MeResponse(
         String locale,
         boolean emailVerified,
         boolean hasPassword,
-        List<LinkedLogin> linkedLogins) {
+        List<LinkedLogin> linkedLogins,
+        boolean earlyAccess) {
 
     static MeResponse from(UserAccount account) {
         return new MeResponse(
@@ -27,6 +29,7 @@ public record MeResponse(
                 account.locale().getLanguage(),
                 account.emailVerified(),
                 account.hasPassword(),
-                account.linkedLogins());
+                account.linkedLogins(),
+                account.earlyAccess());
     }
 }

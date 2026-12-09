@@ -1,4 +1,4 @@
-package pl.wishka.auth.application;
+package pl.wishka.common.ratelimit;
 
 import java.time.Duration;
 import java.util.Locale;
@@ -6,7 +6,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import pl.wishka.common.ratelimit.RateLimit;
 
 /**
  * Per-email limits stored in the database, so they survive restarts (D-10). Fixed windows: the counter resets when

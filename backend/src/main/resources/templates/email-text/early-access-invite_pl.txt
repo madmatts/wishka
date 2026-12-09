@@ -1,0 +1,16 @@
+[(${appName})] już działa — zapraszamy!
+
+Obiecaliśmy dać znać jako pierwsi. Załóż konto, wklej link do
+wymarzonej rzeczy i udostępnij listę rodzinie — zdążysz przed
+świętami:
+
+[(${actionUrl})]
+
+To jedyna wiadomość, jaką wysyłamy z listy wczesnego dostępu.
+
+—
+Dlaczego dostajesz tę wiadomość? Zapisałeś/aś się na wczesny
+dostęp do [(${appName})] i potwierdziłeś/aś zapis. Po tej
+wiadomości usuniemy Twój adres z listy.
+Wypisz się jednym kliknięciem: [(${unsubscribeUrl})]
+[(${appName})] · [(${appUrl})]

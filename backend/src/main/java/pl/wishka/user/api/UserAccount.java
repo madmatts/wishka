@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A user as seen by other modules (auth, notifications). {@code passwordHash} is only meant for the auth module's
- * login check.
+ * login check. {@code earlyAccess}: the account was created during the early-access period (D-44).
  */
 public record UserAccount(
         long id,
@@ -15,7 +15,8 @@ public record UserAccount(
         @Nullable String passwordHash,
         Locale locale,
         boolean emailVerified,
-        List<LinkedLogin> linkedLogins) {
+        List<LinkedLogin> linkedLogins,
+        boolean earlyAccess) {
 
     public boolean hasPassword() {
         return passwordHash != null;

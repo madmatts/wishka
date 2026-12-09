@@ -10,6 +10,7 @@ import pl.wishka.auth.domain.EmailVerificationToken;
 import pl.wishka.auth.domain.EmailVerificationTokenRepository;
 import pl.wishka.common.error.ApiException;
 import pl.wishka.common.error.ErrorCode;
+import pl.wishka.common.ratelimit.EmailRateLimiter;
 import pl.wishka.common.security.TokenHasher;
 import pl.wishka.notification.api.NotificationEvent;
 import pl.wishka.notification.api.NotificationPublisher;

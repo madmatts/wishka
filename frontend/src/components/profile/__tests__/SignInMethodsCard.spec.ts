@@ -22,6 +22,7 @@ const base: Me = {
   emailVerified: true,
   hasPassword: false,
   linkedLogins: [{ provider: 'GOOGLE', email: 'ania@gmail.com' }],
+  earlyAccess: true,
 }
 
 describe('SignInMethodsCard', () => {

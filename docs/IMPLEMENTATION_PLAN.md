@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: **All decisions resolved (D-29 postponed to first release). Awaiting your approval and "go" for Phase 0.**
+Status: **All decisions resolved. Awaiting your approval and "go" for Phase 0.**
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
@@ -68,8 +68,10 @@ for other features. ArchUnit enforces that rule. DTOs are Java `record`s. Errors
 is set to `error`.
 
 **Versioning:** backend (`backend/pom.xml`) and frontend (`frontend/package.json` + lock, via
-`npm version <x.y.z> --no-git-tag-version`) always carry the same version, bumped together in one commit when a phase
-is accepted (Phase 2 → `0.2.0`). Docker images are tagged with the TeamCity build number, not this version.
+`npm version <x.y.z> --no-git-tag-version`) share the same number, one minor step per phase in execution order
+(Phase 2 → `0.2.0`, Phase 3b → `0.3.0`, then +1 per phase). The phase branch starts with backend `<next>-SNAPSHOT` and
+frontend `<next>` (npm has no snapshots); on acceptance the backend drops `-SNAPSHOT`. Docker images are tagged with the
+TeamCity build number, not this version.
 
 **Migration naming:** `V{n}__{phase}_{description}.sql`, e.g. `V3__p1_users.sql`. Applied migrations are never edited.
 
@@ -420,7 +422,7 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
 - `EARLY_ACCESS_LAUNCH_DATE` (ISO date, prod `2026-12-11`): the public opening day, interpreted in `Europe/Warsaw`.
   Drives retention (D-42), the account flag (D-44) and guards the invitation command (D-40). Not shown in the UI (the copy says "przed
   świętami", D-43).
-- `CONTACT_EMAIL` (footer address, e.g. `kontakt@wishka.pl`), `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
+- `CONTACT_EMAIL` (footer address, `pomoc@wishka.pl`), `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
 
 ### Scope
 **Backend (new `earlyaccess` module, same layering + ArchUnit rules as the others)**
@@ -433,9 +435,9 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
   - existing `CONFIRMED` → nothing changes, no email.
   The response is always the same `202` ("check your inbox"), so the endpoint doesn't reveal who has signed up
   (design: "Jeśli ten adres był już zapisany, nic się nie zmieni").
-- Resend (`POST /api/public/early-access/resend`, email + Turnstile): same rules and same response as sign-up.
+- "Send again" on the "check your inbox" page repeats the sign-up (same rules, same response); no separate endpoint.
 - Confirm (`POST /api/public/early-access/confirm` `{token}`): `PENDING` → `CONFIRMED`. Single-use. Expired or
-  unknown → `EARLY_ACCESS_TOKEN_EXPIRED` (the "link wygasł" page with "Zapisz się ponownie").
+  unknown → `TOKEN_INVALID_OR_EXPIRED` (the "link wygasł" page with "Zapisz się ponownie").
 - Unsubscribe (`POST /api/public/early-access/unsubscribe` `{token}`): hard-deletes the row. Idempotent: an unknown
   token (row already deleted) still returns success, so the page always says "Wypisaliśmy Cię".
 - Turnstile: server-side verification service in `common/security` (`TURNSTILE_SECRET_KEY`, Cloudflare test keys in
@@ -455,17 +457,17 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
   The migration sets it to `true` for all existing accounts. `auth` asks the `earlyaccess` api facade
   (`isEarlyAccessPeriod(Instant)`) instead of reading its config. `GET /api/me` returns `earlyAccess`; no UI yet
   (a future "early access" badge is out of MVP scope).
-- **Launch invitations (D-40):** a one-off command (`wishka.early-access.send-invitations=true`, started as a
+- **Launch invitations (D-40):** a one-off command (`app.early-access.send-invitations=true`, started as a
   separate short-lived backend container without a web server) writes one `EARLY_ACCESS_INVITATION` outbox event per
   `CONFIRMED` row, marks it `INVITED`, and exits. The running backend's dispatcher delivers the emails, staggered
   through `next_attempt_at` (`EARLY_ACCESS_INVITE_RATE`, default 60/min) so the email provider's limits hold. It
-  refuses to run before `EARLY_ACCESS_LAUNCH_DATE` (override `wishka.early-access.allow-before-launch=true` for
-  tests), supports `wishka.early-access.dry-run=true` (prints the count only), and is idempotent: a second run
+  refuses to run before `EARLY_ACCESS_LAUNCH_DATE` (override `app.early-access.allow-before-launch=true` for
+  tests), supports `app.early-access.dry-run=true` (prints the count only), and is idempotent: a second run
   queues only addresses confirmed since the first one.
 - Both emails are **mandatory** events (no preferences: the recipients have no account), Thymeleaf templates per
   locale on the Package 1 base layout. The invitation email carries `List-Unsubscribe` +
   `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058) pointing at the unsubscribe endpoint.
-  Links are built from `APP_BASE_URL`: `/early/confirm/{token}`, `/early/unsubscribe/{token}`,
+  Links are built from `APP_BASE_URL`: `/early/confirm?token=`, `/early/unsubscribe?token=`,
   `/register?src=early`.
 
 **Frontend**
@@ -473,13 +475,13 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
   logged-out visitors while `EARLY_ACCESS_ENABLED=true` (D-39). States from the design: default, submitting,
   validation errors (incomplete email, consent not ticked), server error banner with retry (the form keeps the
   typed address), "check your inbox" with resend.
-- `/early/confirm/:token` → "Jesteś na liście!" or "Ten link już wygasł". `/early/unsubscribe/:token` → "Wypisaliśmy
+- `/early/confirm?token=` → "Jesteś na liście!" or "Ten link już wygasł". `/early/unsubscribe?token=` → "Wypisaliśmy
   Cię" with "zapisz mnie ponownie".
 - "Poleć Wishka rodzinie": Web Share API with the landing URL (`APP_BASE_URL`), falling back to copy-to-clipboard
   with a toast. No referral tracking.
 - The language switch changes the UI locale and is sent as the sign-up locale (emails go out in that language).
 - The decorative item cards on desktop reuse the Phase 2/5 `gift-item` card styles (static, `aria-hidden`).
-- Footer contact address from config (`VITE_CONTACT_EMAIL` / backend `CONTACT_EMAIL`), not a literal.
+- Footer contact address from config (backend `CONTACT_EMAIL`, served by the early-access config endpoint), not a literal.
 
 **Slim deploy (D-41, pulled forward from Phase 8)**
 - `deploy/docker-compose.prod.yml` (`nginx`, `frontend`, `backend`, `postgres`, `certbot`, `backup`),
@@ -493,14 +495,14 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
   Phase 3, so it takes `V6` and the later planned migrations move up by one (none of them exist yet).
 
 ### API endpoints
-- `POST /api/public/early-access` (sign-up), `POST /api/public/early-access/resend`
+- `POST /api/public/early-access` (sign-up; also "send again")
 - `POST /api/public/early-access/confirm` `{token}`, `POST /api/public/early-access/unsubscribe` `{token}`
   (also accepts the RFC 8058 one-click `POST` from mail clients)
-- `GET /api/public/auth/config` (Phase 1) gains `earlyAccessEnabled` and `turnstileSiteKey`
+- `GET /api/public/early-access/config` → `enabled`, `turnstileSiteKey`, `contactEmail`
 
 ### i18n keys
-- `earlyAccess.*` (hero, benefits, form, consent, states, share), `errors.EARLY_ACCESS_TOKEN_EXPIRED`,
-  `errors.CAPTCHA_FAILED` (first used here, reused in Phase 6), `errors.CONSENT_REQUIRED`; backend
+- `earlyAccess.*` (hero, benefits, form, consent, states, share),
+  `errors.CAPTCHA_FAILED` (first used here, reused in Phase 6); backend
   `email.earlyAccessConfirm.*`, `email.earlyAccessInvite.*`. The brand stays `{appName}`. The time-bound copy
   ("Pierwsze zaproszenia — przed świętami") lives only in the dictionaries so it can change without code.
 
@@ -513,9 +515,27 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
   `CONFIRMED` rows deleted the day after, `WARN` logged for those.
 - Account flag (fixed `Clock`): registered at 23:59 on the launch date (Warsaw) → `true`; at 00:00 the next day →
   `false`; same for Google sign-up; `GET /api/me` returns it.
-- Missing consent → 400 `CONSENT_REQUIRED`. Turnstile failure → `CAPTCHA_FAILED` (Cloudflare "always fails" test key).
+- Missing consent → 400 `VALIDATION_FAILED` on `consent`. Turnstile failure → `CAPTCHA_FAILED` (Cloudflare "always fails" test key).
 - Invitation email has the `List-Unsubscribe` headers. ArchUnit: `earlyaccess` doesn't touch other modules' repositories.
 - Frontend: form validation, state transitions, share fallback; Playwright: sign-up → Mailpit link → confirmed page.
+
+### Implementation notes (2026-12-05)
+- Links use `?token=` like the Phase 1 pages: `/early/confirm?token=`, `/early/unsubscribe?token=`, and the RFC 8058
+  target `POST /api/public/early-access/unsubscribe/one-click?token=` (CSRF-exempt; the token authorizes it).
+- The unsubscribe token is issued by the invitation run (its raw value exists only in that email). The confirmation
+  email has no unsubscribe link: ignoring it is enough, and the address is deleted after 48 h.
+- The account flag is decided in `auth` (registration and Google sign-up) through `earlyaccess.api.EarlyAccessPeriod`:
+  letting `user` call `earlyaccess` would create a module cycle (`user` → `earlyaccess` → `notification` → `user`).
+- `EmailRateLimiter` moved from `auth` to `common.ratelimit` (shared by both modules).
+- Outbox events can carry `notBefore` (`NotificationEvent`), which spreads the invitations at `EARLY_ACCESS_INVITE_RATE`.
+- Turnstile: `CloudflareTurnstileVerifier`; skipped when no secret is set (dev), required by the `prod` profile.
+  The widget renders only when the site key is configured.
+- Invitation email: the unsubscribe link sits in the footer of the shared email layout, not under the button as in the
+  design; the mail client's own unsubscribe button comes from the `List-Unsubscribe` headers.
+- Versions: backend `0.3.0-SNAPSHOT`, frontend `0.3.0`.
+- Slim deploy files in `deploy/`: `docker-compose.prod.yml`, `nginx/{bootstrap,tls}` templates (`SERVER_NAME` from
+  `.env`), `backup/backup.sh`, `.env.example`. Hosting: mikr.us VPS (runbook §2.1).
+- Still open in this phase: the privacy policy text, a Playwright E2E for the sign-up → Mailpit → confirm flow.
 
 ### Acceptance criteria (manual)
 1. Logged out, `http://localhost:5173/` shows the early-access page (flag on). With the flag off it redirects to login as before.
@@ -835,7 +855,7 @@ reach only the reserver.
 4. mail-tester.com score ≥ 9/10 for a verification email from the prod domain.
 
 ### Risks / open questions
-- No offsite backup (D-27, accepted). Email provider still to be chosen (D-29) before going live.
+- No offsite backup (D-27, accepted). Email provider: EmailLabs (D-29).
 
 ---
 
@@ -964,9 +984,9 @@ All decisions below are resolved unless marked ⏸ (postponed).
 - **D-26 Guest data retention** ✅ Guest name/email deleted 30 days after the reservation ends.
 - **D-27 Offsite backups** ✅ None in MVP: daily `pg_dump` + image archive stay on the VPS only. Accepted risk: losing the VPS
   loses the backups. Revisit before public launch.
-- **D-29 Transactional email provider** ⏸ Postponed until the first release, which is now the Phase 3b slim deploy (D-41): choose before it. Recommendation on record: keep OVH Zimbra
-  for human mail and use a transactional provider for app mail from `no-reply@wishka.pl` (provider DKIM + SPF include
-  at OVH). Until then all mail goes to Mailpit. The app only needs SMTP host/port/credentials + `MAIL_FROM` in `.env`.
+- **D-29 Transactional email provider** ✅ (2026-12-06) **EmailLabs** (Vercom, Poland) for app mail from
+  `no-reply@wishka.pl` (EmailLabs DKIM + SPF include in the OVH DNS zone). Human mail stays on OVH (`pomoc@wishka.pl`).
+  The app only needs SMTP host/port/credentials + `MAIL_FROM` in `.env`. Other slim-deploy choices: runbook §2.1.
 - **D-30 Data export** ✅ Postponed to the GDPR iteration before public launch.
 - **D-31 Owner opening own link logged out** ✅ Public links show an interstitial "If this is your list, log in so you
   don't spoil the surprise" (Log in / Continue), remembered per device after dismissal.

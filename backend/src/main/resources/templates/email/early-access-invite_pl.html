@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--/* Design P3b-email-invite: the launch-day invitation (D-40). The unsubscribe link sits in the footer; the
+  RFC 8058 List-Unsubscribe headers are added by EmailChannel. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='pl', preheader=|${appName} już działa. Twoje zaproszenie czeka.|,
+        heading=|${appName} już działa — zapraszamy!|,
+        content=~{::content}, actionLabel='Załóż konto', why=~{::why},
+        footerNote='Wiadomość wysłana automatycznie — nie odpowiadaj na nią.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Obiecaliśmy dać znać jako pierwsi. Załóż konto, wklej link do wymarzonej rzeczy i udostępnij listę rodzinie — zdążysz przed świętami.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">To jedyna wiadomość, jaką wysyłamy z listy wczesnego dostępu.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Dlaczego dostajesz tę wiadomość?</strong> Zapisałeś/aś się na wczesny dostęp do <span th:text="${appName}">Wishka</span> i potwierdziłeś/aś zapis. Po tej wiadomości usuniemy Twój adres z listy. Nie chcesz więcej wiadomości? <a th:href="${unsubscribeUrl}" href="#" style="color:#8F1F47">Wypisz się jednym kliknięciem</a>.</th:block>
+</body>
+</html>
