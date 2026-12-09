@@ -101,7 +101,7 @@
           "p2": "confirmed sign-up: until the end of the app’s opening day, after the invitation is sent,",
           "p3": "your account and its content: for as long as you have an account,",
           "p4": "server logs: 14 days,",
-          "p5": "database backups: up to 6 months, then deleted automatically. Deleted data may remain in a backup until then; if we ever restore a backup, we delete it again."
+          "p5": "database backups: up to 30 days, then deleted automatically. Deleted data may remain in a backup until then; if we ever restore a backup, we delete it again."
         }
       },
       "cookies": {

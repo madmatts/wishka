@@ -101,7 +101,7 @@
           "p2": "potwierdzony zapis: do końca dnia otwarcia aplikacji, po wysłaniu zaproszenia,",
           "p3": "konto i jego zawartość: dopóki masz konto,",
           "p4": "logi serwera: 14 dni,",
-          "p5": "kopie zapasowe bazy danych: do 6 miesięcy, potem są automatycznie usuwane. Usunięte dane mogą do tego czasu pozostać w kopii; jeśli kiedyś przywrócimy kopię, usuniemy je ponownie."
+          "p5": "kopie zapasowe bazy danych: do 30 dni, potem są automatycznie usuwane. Usunięte dane mogą do tego czasu pozostać w kopii; jeśli kiedyś przywrócimy kopię, usuniemy je ponownie."
         }
       },
       "cookies": {

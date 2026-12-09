@@ -74,7 +74,7 @@ All commands run in `/opt/wishka/deploy` on the server. `dc` below means `docker
 5. `dc ps`: `backend` and `postgres` are `healthy` after about a minute.
 
 Backup by hand (before every release with a migration): `dc exec backup sh /usr/local/bin/backup.sh once`.
-Files: `/opt/wishka/backups/{daily,weekly,monthly}`. Restore:
+Files: `/opt/wishka/backups/{daily,weekly}`. Restore:
 `dc exec -T postgres pg_restore -U wishka -d wishka --clean --if-exists < /opt/wishka/backups/daily/<file>.dump`.
 
 ### 2.5 Smoke test (before telling anyone)

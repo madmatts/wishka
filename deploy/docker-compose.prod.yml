@@ -89,7 +89,7 @@ services:
       - letsencrypt:/etc/letsencrypt
     entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"]
 
-  # Daily pg_dump + image archive, 7 daily / 4 weekly / 6 monthly, on this VPS only (D-27).
+  # Daily pg_dump + image archive, 7 daily / 4 weekly (max. 30 days), on this VPS only (D-27).
   backup:
     image: postgres:17-alpine
     restart: unless-stopped

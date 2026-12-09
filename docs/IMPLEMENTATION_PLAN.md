@@ -824,7 +824,7 @@ reach only the reserver.
 - Privacy policy page (PL/EN, static Vue route, text supplied/approved by you). If Phase 3b goes public first (D-41),
   the text must exist then, because the early-access consent links to it.
 - `deploy/docker-compose.prod.yml`: `nginx` (frontend static + `/api` proxy + `/api/images`), `backend`, `postgres:17`,
-  `certbot` (Let's Encrypt, webroot renewal), `backup` (daily `pg_dump -Fc`, 7 daily / 4 weekly / 6 monthly retention,
+  `certbot` (Let's Encrypt, webroot renewal), `backup` (daily `pg_dump -Fc`, 7 daily / 4 weekly retention (max. 30 days),
   plus image volume tar) kept on the VPS only (no offsite copy in MVP, D-27).
 - nginx: HTTP→HTTPS, HSTS, CSP (Turnstile + self), `Permissions-Policy`, gzip/brotli, SPA fallback, `client_max_body_size`.
 - Backend prod hardening: `Secure` cookies, forwarded headers, actuator only `health` on internal port, structured
@@ -984,6 +984,8 @@ All decisions below are resolved unless marked ⏸ (postponed).
 - **D-26 Guest data retention** ✅ Guest name/email deleted 30 days after the reservation ends.
 - **D-27 Offsite backups** ✅ None in MVP: daily `pg_dump` + image archive stay on the VPS only. Accepted risk: losing the VPS
   loses the backups. Revisit before public launch.
+  Retention (2026-12-09): 7 daily + 4 weekly, nothing older than 30 days (monthly tier dropped), so deleted personal
+  data leaves the backups within 30 days; the privacy policy states it.
 - **D-29 Transactional email provider** ✅ (2026-12-09, replaces EmailLabs chosen 2026-12-06) **OVH mail** (the
   domain's existing Zimbra on OVH) for app mail from `no-reply@wishka.pl`, sent over SMTP with its own account (not the
   `pomoc@wishka.pl` mailbox's credentials). OVH DKIM enabled for `wishka.pl`, OVH SPF. Enough at family scale; the
