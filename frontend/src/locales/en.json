@@ -39,7 +39,110 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "placeholder": "The full privacy policy will be published before the public launch."
+    "updated": "Last updated: {date}",
+    "intro": "This policy explains which personal data {appName} processes, why, how long we keep it and what your rights are.",
+    "sections": {
+      "controller": {
+        "title": "Who is responsible for your data",
+        "body": {
+          "p1": "The controller of your personal data is Mateusz Grzędowski, the creator of {appName}.",
+          "p2": "For anything concerning your data, write to {contactEmail}. We reply within one month at the latest."
+        }
+      },
+      "earlyAccess": {
+        "title": "Early-access list",
+        "body": {
+          "p1": "When you join the early-access list, we process your email address, the language you chose and the date and time you gave consent. We don’t collect your name or IP address.",
+          "p2": "We do this based on your consent (Art. 6(1)(a) GDPR), to send you a confirmation email and, on opening day, one invitation. Nothing else.",
+          "p3": "You can withdraw your consent at any time: with the “Unsubscribe” link in the invitation or by writing to {contactEmail}. Withdrawing consent doesn’t affect the lawfulness of what we did before."
+        }
+      },
+      "account": {
+        "title": "Your account",
+        "body": {
+          "p1": "When you create an account, we process: your email address, display name, password (we store only its cryptographic hash, never the password itself), language, notification settings, the account creation date and whether the account was created during early access.",
+          "p2": "We also process what you add to the app: items (names, links, descriptions, prices, notes, images) and their status.",
+          "p3": "The legal basis is the contract for providing the service (Art. 6(1)(b) GDPR): without this data we can’t run your account. Providing it is voluntary but needed to use the app. We only send you account-related messages, such as email verification and password reset.",
+          "p4": "To have your account deleted, write to {contactEmail}."
+        }
+      },
+      "links": {
+        "title": "Data fetched from links",
+        "body": {
+          "p1": "When you paste a product link, our server fetches that page to fill in the name, price, description and image. The shop sees a request from our server, not from your device. We store the image on our server and don’t load it from the shop afterwards."
+        }
+      },
+      "security": {
+        "title": "Security and abuse prevention",
+        "body": {
+          "p1": "To protect the app from spam and attacks, we process some data based on our legitimate interest (Art. 6(1)(f) GDPR):"
+        },
+        "items": {
+          "p1": "we use your IP address to limit repeated attempts, e.g. when joining the early-access list; it is kept only in the server’s memory, not in the database,",
+          "p2": "the server writes technical logs (IP address, time, page address, browser), which are deleted automatically after 14 days,",
+          "p3": "the early-access form is protected by Cloudflare Turnstile, which checks that a human is filling it in."
+        }
+      },
+      "processors": {
+        "title": "Who we entrust data to",
+        "body": {
+          "p1": "We don’t sell your data, show ads or use analytics or tracking tools. We entrust data only to companies that help us run the app:"
+        },
+        "items": {
+          "p1": "mikr.us: the server running the app and the database (Finland, European Union),",
+          "p2": "Vercom S.A. (EmailLabs), Poland: sending the app’s emails,",
+          "p3": "OVH SAS, France: the {contactEmail} mailbox,",
+          "p4": "Cloudflare, Inc., USA: the Turnstile service. Data may be transferred outside the European Economic Area, based on the EU-U.S. Data Privacy Framework and standard contractual clauses."
+        }
+      },
+      "retention": {
+        "title": "How long we keep data",
+        "items": {
+          "p1": "unconfirmed early-access sign-up: 48 hours,",
+          "p2": "confirmed sign-up: until the end of the app’s opening day, after the invitation is sent,",
+          "p3": "your account and its content: for as long as you have an account,",
+          "p4": "server logs: 14 days,",
+          "p5": "database backups: up to 6 months, then deleted automatically. Deleted data may remain in a backup until then; if we ever restore a backup, we delete it again."
+        }
+      },
+      "cookies": {
+        "title": "Cookies and browser storage",
+        "body": {
+          "p1": "We only use cookies that are strictly necessary for the app to work, so we don’t ask for cookie consent:"
+        },
+        "items": {
+          "p1": "{sessionCookie}: keeps you signed in; expires after 30 days of inactivity or when you sign out,",
+          "p2": "XSRF-TOKEN: protects forms against CSRF attacks,",
+          "p3": "{localeKey} (browser storage): remembers your language,",
+          "p4": "Cloudflare Turnstile may store technical data needed to check that you are human."
+        }
+      },
+      "rights": {
+        "title": "Your rights",
+        "body": {
+          "p1": "You have the right to:"
+        },
+        "items": {
+          "p1": "access your data and get a copy of it,",
+          "p2": "have your data corrected,",
+          "p3": "have your data erased,",
+          "p4": "restrict processing,",
+          "p5": "data portability,",
+          "p6": "object to processing based on legitimate interest,",
+          "p7": "withdraw consent at any time."
+        },
+        "footer": {
+          "p1": "To exercise these rights, write to {contactEmail}. You can also lodge a complaint with the Polish supervisory authority, the President of the Personal Data Protection Office (ul. Stawki 2, 00-193 Warsaw, uodo.gov.pl).",
+          "p2": "We don’t make automated decisions about you and don’t profile you."
+        }
+      },
+      "changes": {
+        "title": "Changes to this policy",
+        "body": {
+          "p1": "Before launching new features that process other data (such as sharing lists and reserving gifts), we will update this policy. We will inform users about significant changes."
+        }
+      }
+    }
   },
   "notFound": {
     "title": "This page doesn't exist",
