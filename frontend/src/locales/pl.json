@@ -90,9 +90,8 @@
         },
         "items": {
           "p1": "mikr.us: serwer, na którym działa aplikacja i baza danych (Finlandia, Unia Europejska),",
-          "p2": "Vercom S.A. (EmailLabs), Polska: wysyłka e-maili z aplikacji,",
-          "p3": "OVH SAS, Francja: skrzynka pocztowa {contactEmail},",
-          "p4": "Cloudflare, Inc., USA: usługa Turnstile. Dane mogą trafić poza Europejski Obszar Gospodarczy; przekazanie odbywa się na podstawie programu EU-U.S. Data Privacy Framework i standardowych klauzul umownych."
+          "p2": "OVH SAS, Francja: wysyłka e-maili z aplikacji i skrzynka pocztowa {contactEmail},",
+          "p3": "Cloudflare, Inc., USA: usługa Turnstile. Dane mogą trafić poza Europejski Obszar Gospodarczy; przekazanie odbywa się na podstawie programu EU-U.S. Data Privacy Framework i standardowych klauzul umownych."
         }
       },
       "retention": {

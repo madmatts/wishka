@@ -90,9 +90,8 @@
         },
         "items": {
           "p1": "mikr.us: the server running the app and the database (Finland, European Union),",
-          "p2": "Vercom S.A. (EmailLabs), Poland: sending the app’s emails,",
-          "p3": "OVH SAS, France: the {contactEmail} mailbox,",
-          "p4": "Cloudflare, Inc., USA: the Turnstile service. Data may be transferred outside the European Economic Area, based on the EU-U.S. Data Privacy Framework and standard contractual clauses."
+          "p2": "OVH SAS, France: sending the app’s emails and the {contactEmail} mailbox,",
+          "p3": "Cloudflare, Inc., USA: the Turnstile service. Data may be transferred outside the European Economic Area, based on the EU-U.S. Data Privacy Framework and standard contractual clauses."
         }
       },
       "retention": {

@@ -855,7 +855,7 @@ reach only the reserver.
 4. mail-tester.com score ≥ 9/10 for a verification email from the prod domain.
 
 ### Risks / open questions
-- No offsite backup (D-27, accepted). Email provider: EmailLabs (D-29).
+- No offsite backup (D-27, accepted). Email provider: OVH mail (D-29).
 
 ---
 
@@ -984,9 +984,11 @@ All decisions below are resolved unless marked ⏸ (postponed).
 - **D-26 Guest data retention** ✅ Guest name/email deleted 30 days after the reservation ends.
 - **D-27 Offsite backups** ✅ None in MVP: daily `pg_dump` + image archive stay on the VPS only. Accepted risk: losing the VPS
   loses the backups. Revisit before public launch.
-- **D-29 Transactional email provider** ✅ (2026-12-06) **EmailLabs** (Vercom, Poland) for app mail from
-  `no-reply@wishka.pl` (EmailLabs DKIM + SPF include in the OVH DNS zone). Human mail stays on OVH (`pomoc@wishka.pl`).
-  The app only needs SMTP host/port/credentials + `MAIL_FROM` in `.env`. Other slim-deploy choices: runbook §2.1.
+- **D-29 Transactional email provider** ✅ (2026-12-09, replaces EmailLabs chosen 2026-12-06) **OVH mail** (the
+  domain's existing Zimbra on OVH) for app mail from `no-reply@wishka.pl`, sent over SMTP with its own account (not the
+  `pomoc@wishka.pl` mailbox's credentials). OVH DKIM enabled for `wishka.pl`, OVH SPF. Enough at family scale; the
+  per-account hourly sending limit caps `EARLY_ACCESS_INVITE_RATE`. Moving to a dedicated provider (e.g. EmailLabs)
+  later changes only `.env` + DNS. The app only needs SMTP host/port/credentials + `MAIL_FROM` in `.env`. Other slim-deploy choices: runbook §2.1.
 - **D-30 Data export** ✅ Postponed to the GDPR iteration before public launch.
 - **D-31 Owner opening own link logged out** ✅ Public links show an interstitial "If this is your list, log in so you
   don't spoil the surprise" (Log in / Continue), remembered per device after dismissal.

@@ -20,7 +20,7 @@ Key dates (D-43): public opening **Friday 2026-12-11**, `Europe/Warsaw`.
 | `CONTACT_EMAIL` | `pomoc@wishka.pl` (E) | Footer address |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare prod widget | Bot protection on the sign-up form |
 | `APP_BASE_URL` | `https://wishka.pl` | Every link in the emails |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | from EmailLabs (C) | Real delivery (D-29) |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | from OVH (C), `no-reply@` account | Real delivery (D-29) |
 
 Changing a variable: edit `.env` on the VPS, then `docker compose -f deploy/docker-compose.prod.yml up -d backend`.
 
@@ -37,8 +37,8 @@ Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond th
 |---|---|---|---|
 | A | **Server** | One VPS with everything in one `docker-compose` (nginx + frontend, backend, Postgres), at **mikr.us** (the author already runs a micro server there; its new plans are comparable to Hetzner/OVH, which had no EU capacity). Located in an EU country | Name mikr.us and the server's country in the privacy policy (it is a data processor). Confirm the plan has its own public IPv4 with ports 80/443 (needed for nginx + Let's Encrypt). Size: 2 vCPU / 4 GB RAM / 40 GB disk minimum, Ubuntu LTS |
 | B | **DNS** | Domain bought at OVH; records edited in the OVH panel. No Cloudflare proxy | §2.3 |
-| C | **Transactional email** (D-29) | **EmailLabs** (Vercom, Poland): SMTP, DKIM on `wishka.pl`, data in the EU. App mail from `no-reply@wishka.pl` | Create the account, verify the domain, add SPF/DKIM (§2.3), put the SMTP credentials in `.env`. Check the plan's hourly limit and set `EARLY_ACCESS_INVITE_RATE` below it |
-| D | **Privacy policy** (PL + EN) | Claude writes a draft, the author approves it | Author supplies the data controller (name, contact). Processors: hosting company (A), EmailLabs, Cloudflare Turnstile |
+| C | **Transactional email** (D-29) | **OVH mail** (changed 2026-12-09 from EmailLabs): SMTP of the existing Zimbra on OVH, data in the EU. App mail from `no-reply@wishka.pl` | `no-reply@wishka.pl` as its own account (not an alias of `pomoc@`, whose credentials would then sit in `.env`), DKIM on (§2.3), SMTP credentials in `.env`. Check the hourly sending limit and set `EARLY_ACCESS_INVITE_RATE` well below it. Check the VPS can reach port 587 (`nc -vz <MAIL_HOST> 587`) |
+| D | **Privacy policy** (PL + EN) | Claude writes a draft, the author approves it | Author supplies the data controller (name, contact). Processors: hosting company (A), OVH (mail), Cloudflare Turnstile |
 | E | **Contact address** | `pomoc@wishka.pl`, a mailbox on OVH (human mail stays on OVH) | Create the mailbox; `CONTACT_EMAIL=pomoc@wishka.pl` |
 | F | **Turnstile** | Existing Cloudflare account; widget for `wishka.pl` in Managed mode | Dashboard → Turnstile → Add widget → hostname `wishka.pl`, mode Managed → copy site key and secret key into `.env` on the server only |
 | G | **Image version** | Pinned `APP_VERSION=<TeamCity build number>` (default, not discussed) | Rollback = previous number (§2.6) |
@@ -53,15 +53,15 @@ Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond th
 ### 2.3 DNS and email records
 1. `A` (and `AAAA` if the VPS has IPv6) for `wishka.pl` and `www.wishka.pl` → VPS IP. Wait until
    `dig +short wishka.pl` returns it.
-2. EmailLabs (decision C), in the OVH DNS panel: add its domain verification, **DKIM** record(s), the **SPF** `include:` in the existing
-   `wishka.pl` SPF record (one SPF record only, alongside OVH), and the return-path / bounce record if it uses one.
+2. OVH mail (decision C): enable **DKIM** for `wishka.pl` in the OVH panel and check there is exactly one **SPF** record
+   and that it includes OVH (`include:mx.ovh.com`).
 3. **DMARC**: `_dmarc.wishka.pl TXT "v=DMARC1; p=none; rua=mailto:<your address>"` (move to `quarantine` after a few
    clean weeks, Phase 8 checklist).
 
 ### 2.4 Configure and start
 All commands run in `/opt/wishka/deploy` on the server. `dc` below means `docker compose -f docker-compose.prod.yml`.
 1. `cp .env.example .env && chmod 600 .env`, then fill in: `APP_VERSION`, `DB_PASSWORD` (`openssl rand -base64 33`),
-   `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` from EmailLabs, `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`.
+   `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` of the OVH `no-reply@` account, `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`.
    The rest already has the production values (`pomoc@wishka.pl`, launch date 2026-12-11, Google off).
 2. Registry login with the **read-only** token (D-28):
    `echo "$TOKEN" | docker login ghcr.io -u madmatts --password-stdin`, then `dc pull`.
