@@ -73,9 +73,7 @@ All commands run in `/opt/wishka/deploy` on the server. `dc` below means `docker
    `backend`, `postgres`, `certbot` (renewal every 12 h; nginx reloads every 6 h), `backup` (daily at 03:00).
 5. `dc ps`: `backend` and `postgres` are `healthy` after about a minute.
 
-Backup by hand (before every release with a migration): `dc exec backup sh /usr/local/bin/backup.sh once`.
-Files: `/opt/wishka/backups/{daily,weekly}`. Restore:
-`dc exec -T postgres pg_restore -U wishka -d wishka --clean --if-exists < /opt/wishka/backups/daily/<file>.dump`.
+Backups (schedule, checks, manual backup, restore): `docs/backup-runbook.md`.
 
 ### 2.5 Smoke test (before telling anyone)
 1. `https://wishka.pl` loads with a valid certificate; `https://www.wishka.pl` redirects to it; `http://` redirects to `https://`.

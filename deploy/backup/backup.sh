@@ -5,6 +5,8 @@
 #   backup.sh once   run one backup now (e.g. before a release: docker compose exec backup backup.sh once)
 #   backup.sh loop   run every day at BACKUP_HOUR (local time), used by the compose service
 set -eu
+# Backups hold personal data: readable by root only.
+umask 077
 
 run_backup() {
   stamp=$(date +%Y-%m-%d_%H%M)
