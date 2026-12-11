@@ -90,9 +90,8 @@
         },
         "items": {
           "p1": "mikr.us: the server running the app and the database (Finland, European Union),",
-          "p2": "Vercom S.A. (EmailLabs), Poland: sending the app’s emails,",
-          "p3": "OVH SAS, France: the {contactEmail} mailbox,",
-          "p4": "Cloudflare, Inc., USA: the Turnstile service. Data may be transferred outside the European Economic Area, based on the EU-U.S. Data Privacy Framework and standard contractual clauses."
+          "p2": "OVH SAS, France: sending the app’s emails and the {contactEmail} mailbox,",
+          "p3": "Cloudflare, Inc., USA: the Turnstile service. Data may be transferred outside the European Economic Area, based on the EU-U.S. Data Privacy Framework and standard contractual clauses."
         }
       },
       "retention": {
@@ -102,7 +101,7 @@
           "p2": "confirmed sign-up: until the end of the app’s opening day, after the invitation is sent,",
           "p3": "your account and its content: for as long as you have an account,",
           "p4": "server logs: 14 days,",
-          "p5": "database backups: up to 6 months, then deleted automatically. Deleted data may remain in a backup until then; if we ever restore a backup, we delete it again."
+          "p5": "database backups: up to 30 days, then deleted automatically. Deleted data may remain in a backup until then; if we ever restore a backup, we delete it again."
         }
       },
       "cookies": {

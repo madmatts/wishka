@@ -4,7 +4,7 @@ server:
 
 spring:
   mail:
-    # EmailLabs SMTP (D-29): authenticated, STARTTLS on port 587.
+    # OVH mail SMTP (D-29): authenticated, STARTTLS on port 587.
     properties:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
