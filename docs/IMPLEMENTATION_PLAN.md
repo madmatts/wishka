@@ -403,12 +403,12 @@ statuses and the archive.
 ## Phase 3b — Early access (pre-launch sign-up)
 
 **Goal:** a public pre-launch page at `wishka.pl` where people leave their email to get an invitation before Wishka opens
-to everyone. Double opt-in, one invitation email on launch day (planned **2026-12-11**, D-43), and every address is
+to everyone. Double opt-in, one invitation email on launch day (planned **2026-12-15**, D-43), and every address is
 deleted after the launch date (D-42). Accounts created during the early-access period are marked (D-44).
 
 **Order:** Phase 3b runs **right after Phase 2, before Phase 3**, so sign-ups can be collected on the public site as
-soon as possible until 2026-12-11. After the slim deploy, every accepted phase is deployed the same way, so as much
-as possible is live on 2026-12-11, when Wishka opens to users (D-43).
+soon as possible until 2026-12-15. After the slim deploy, every accepted phase is deployed the same way, so as much
+as possible is live on 2026-12-15, when Wishka opens to users (D-43).
 
 **Design:** canvas page *P3b · Wczesny dostęp* (13 artboards): `P3b-earlyaccess-{default,loading,error,servererror,en}-mobile`,
 `P3b-earlyaccess-{sent,confirmed,expired,unsubscribed}-mobile`, `P3b-earlyaccess-{default,sent}-desktop`,
@@ -419,7 +419,7 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
 
 **Configuration (new)**
 - `EARLY_ACCESS_ENABLED` (`true`/`false`): shows the early-access page and accepts sign-ups (D-39).
-- `EARLY_ACCESS_LAUNCH_DATE` (ISO date, prod `2026-12-11`): the public opening day, interpreted in `Europe/Warsaw`.
+- `EARLY_ACCESS_LAUNCH_DATE` (ISO date, prod `2026-12-15`): the public opening day, interpreted in `Europe/Warsaw`.
   Drives retention (D-42), the account flag (D-44) and guards the invitation command (D-40). Not shown in the UI (the copy says "przed
   świętami", D-43).
 - `CONTACT_EMAIL` (footer address, `pomoc@wishka.pl`), `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
@@ -554,9 +554,9 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
   forward ("slim deploy", D-41): prod compose (nginx + TLS + backend + postgres + backup), the transactional email
   provider (D-29) with SPF/DKIM/DMARC, Turnstile prod keys and the privacy policy text (the consent links to it).
   Steps and the decisions still open: `docs/early-access-runbook.md`.
-- **Timeline (D-43):** 6 days from today (2026-12-05) to 2026-12-11. Priority: Phase 3b + slim deploy first (sign-ups
+- **Timeline (D-43):** 6 days from today (2026-12-05) to 2026-12-11, then moved to 2026-12-15. Priority: Phase 3b + slim deploy first (sign-ups
   start collecting), then as many of Phases 3–8 as get accepted, each deployed on acceptance. The invitation goes out
-  on 2026-12-11 with whatever is live then. The per-phase acceptance gate (CLAUDE.md §11) still applies.
+  on 2026-12-15 with whatever is live then. The per-phase acceptance gate (CLAUDE.md §11) still applies.
 - The design uses the same token in the confirm and unsubscribe links (mock data). The implementation uses two
   separate tokens.
 
@@ -1011,9 +1011,9 @@ All decisions below are resolved unless marked ⏸ (postponed).
   addresses are kept until the end of the configured launch date (`EARLY_ACCESS_LAUNCH_DATE`, `Europe/Warsaw`), then
   deleted by a daily job. Uninvited confirmed addresses are not deleted until the invitation run (daily `WARN`).
   Unsubscribe = immediate hard delete.
-- **D-43 Launch date** ✅ (2026-12-11) Public opening on **Friday 2026-12-11** (people shop at the weekend). The
+- **D-43 Launch date** ✅ (2026-12-11) Public opening on **Tuesday 2026-12-15** (moved on 2026-12-11 from Friday 2026-12-11). The
   "przed świętami" copy stays. Until then: deploy as much as possible and collect early-access sign-ups (Phase 3b
-  first, before Phase 3). From 2026-12-11 the features open to users.
+  first, before Phase 3). From 2026-12-15 the features open to users.
 - **D-44 Early-access account flag** ✅ (2026-12-05) `users.early_access = true` for every account created before the
   end of `EARLY_ACCESS_LAUNCH_DATE` (family accounts included), whatever the sign-up list says. Kept for future
   perks (e.g. an "early access" badge, not in MVP).

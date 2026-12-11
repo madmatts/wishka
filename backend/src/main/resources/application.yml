@@ -58,7 +58,7 @@ app:
   early-access:
     # Phase 3b, decisions D-39 ... D-44, procedure in docs/early-access-runbook.md
     enabled: ${EARLY_ACCESS_ENABLED:true}
-    launch-date: ${EARLY_ACCESS_LAUNCH_DATE:2026-12-11}
+    launch-date: ${EARLY_ACCESS_LAUNCH_DATE:2026-12-15}
     zone: Europe/Warsaw
     confirm-validity: PT48H
     invite-rate-per-minute: ${EARLY_ACCESS_INVITE_RATE:60}

@@ -6,7 +6,7 @@ Decisions: `docs/IMPLEMENTATION_PLAN.md` § Decisions, D-39 … D-43.
 > **Status:** implemented in Phase 3b: application settings, invitation command, jobs, and the deployment files in
 > `deploy/` (compose, nginx, backup).
 
-Key dates (D-43): public opening **Friday 2026-12-11**, `Europe/Warsaw`.
+Key dates (D-43): public opening **Tuesday 2026-12-15**, `Europe/Warsaw` (moved from 2026-12-11 on 2026-12-11).
 
 ---
 
@@ -15,7 +15,7 @@ Key dates (D-43): public opening **Friday 2026-12-11**, `Europe/Warsaw`.
 | Variable | Prod value | Meaning |
 |---|---|---|
 | `EARLY_ACCESS_ENABLED` | `true` until launch day | Logged-out visitors to `/` see the early-access page; sign-ups accepted (D-39) |
-| `EARLY_ACCESS_LAUNCH_DATE` | `2026-12-11` | Opening day. Confirmed addresses are deleted after it (D-42). Accounts created until its end get `early_access = true` (D-44). The invitation command refuses to run before it (D-40) |
+| `EARLY_ACCESS_LAUNCH_DATE` | `2026-12-15` | Opening day. Confirmed addresses are deleted after it (D-42). Accounts created until its end get `early_access = true` (D-44). The invitation command refuses to run before it (D-40) |
 | `EARLY_ACCESS_INVITE_RATE` | `60` | Invitations delivered per minute (keep below the email provider's limit) |
 | `CONTACT_EMAIL` | `pomoc@wishka.pl` (E) | Footer address |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare prod widget | Bot protection on the sign-up form |
@@ -109,7 +109,7 @@ All commands run in `/opt/wishka/deploy` on the server. `dc` below means `docker
 1. `cp .env.example .env && chmod 600 .env`, then fill in: `APP_VERSION`, `DB_PASSWORD` (`openssl rand -base64 33`),
    `MAIL_HOST=ssl0.ovh.net` / `MAIL_USERNAME` / `MAIL_PASSWORD` of the OVH `no-reply@` account (`MAIL_PORT=587` is
    preset), `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`. Or copy the `deploy/.env` prepared locally (§2.0).
-   The rest already has the production values (`pomoc@wishka.pl`, launch date 2026-12-11, Google off).
+   The rest already has the production values (`pomoc@wishka.pl`, launch date 2026-12-15, Google off).
 2. Registry login with the **read-only** token (D-28):
    `echo "$TOKEN" | docker login ghcr.io -u madmatts --password-stdin`, then `dc pull`.
 3. First certificate (once):
@@ -156,7 +156,7 @@ people can simply sign up again.
 
 ## 4. Launch day — sending the invitations (D-40)
 
-On **2026-12-11** (the command refuses to run earlier).
+On **2026-12-15** (the command refuses to run earlier).
 
 1. **Check the release.** The version live on the VPS is the one invitees should see. Registration works
    (`/register?src=early` opens the form).
@@ -204,6 +204,6 @@ picks up only what wasn't queued.
   `delete from outbox_events where type like 'EARLY_ACCESS_%' and created_at < now() - interval '30 days';`
 - Unsubscribe links in sent emails keep working after the deletion (they always show "Wypisaliśmy Cię").
 - From 2026-12-12 (Warsaw time) new accounts get `early_access = false`. Accounts created until the end of
-  2026-12-11 keep `true` for good (D-44). Count them:
+  2026-12-15 keep `true` for good (D-44). Count them:
   `select count(*) from users where early_access;`
 - Don't change `EARLY_ACCESS_LAUNCH_DATE` after launch: it decides which new accounts get the flag.
