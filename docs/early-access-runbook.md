@@ -31,6 +31,52 @@ Changing a variable: edit `.env` on the VPS, then `docker compose -f deploy/dock
 Goal: `https://wishka.pl` serves the current app with the early-access page on, sends real email, and is backed up.
 Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond the basics, full runbook) stays in Phase 8.
 
+### 2.0 First production deploy: checklist
+
+Tick these off in order; details are in the subsections. Status as of 2026-12-11.
+
+**Accounts and external services**
+- [ ] VPS at mikr.us with its own public IPv4, ports 80/443 open (A, §2.2).
+- [ ] Mailbox `no-reply@wishka.pl` created in OVH as its **own account**, not an alias of `pomoc@` (C). Until then the
+      prepared `deploy/.env` logs in as `pomoc@wishka.pl`: replace `MAIL_USERNAME` / `MAIL_PASSWORD` with the
+      `no-reply@` credentials. OVH also tends to refuse a `From` that differs from the login account.
+- [ ] Mailbox `pomoc@wishka.pl` exists (E).
+- [ ] Turnstile widget for `wishka.pl` (Managed), site key + secret key copied (F).
+- [ ] Read-only GHCR token (`read:packages`) for `docker login` (D-28).
+- [ ] Privacy policy approved, data controller filled in (D).
+
+**DNS and email (§2.3)**
+- [ ] `A`/`AAAA` for `wishka.pl` and `www.wishka.pl` → VPS IP.
+- [ ] DKIM on in OVH, exactly one SPF with `include:mx.ovh.com`, DMARC `p=none`.
+
+**Configuration: `deploy/.env`**
+- [ ] Prepared locally (git-ignored, `chmod 600`) from `deploy/.env.example`; mail values already filled in from the
+      local `.env.prod`. Note: nothing in the app reads `.env.prod`; it is only a local place for the credentials.
+      Dev reads `/.env.dev`, prod reads `deploy/.env` on the server.
+- [ ] Mail: `MAIL_HOST=ssl0.ovh.net`, `MAIL_PORT=587` (STARTTLS, set in `application-prod.yml`). The OVH panel lists only
+      465 (SSL/TLS), but 587 works too (both answered `220` on 2026-12-11). Don't use 465 without switching the prod
+      config to `mail.smtp.ssl.enable=true`: plain SMTP on 465 fails with `Got bad greeting ... [EOF]`.
+- [ ] Still empty, required before start:
+  - `APP_VERSION`: TeamCity build number (compose refuses to start without it);
+  - `DB_PASSWORD`: `openssl rand -base64 33` (compose refuses to start without it);
+  - `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`: the backend refuses to start in prod with an empty secret.
+- [ ] `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` stay empty (H).
+- [ ] `EARLY_ACCESS_INVITE_RATE` well below the OVH hourly sending limit (the example has `3`).
+- [ ] Copy to the server: `scp deploy/.env <user>@<vps>:/opt/wishka/deploy/.env`, then `chmod 600` there.
+
+**On the server**
+- [ ] `nc -vz ssl0.ovh.net 587` succeeds from the VPS (C).
+- [ ] Registry login, `dc pull` (§2.4.2).
+- [ ] First certificate with `NGINX_CONFIG=bootstrap`, then back to `tls` (§2.4.3).
+- [ ] `dc up -d`, `dc ps` shows `backend` and `postgres` healthy (§2.4.4–5).
+- [ ] Smoke test passed, incl. `dkim=pass`/`spf=pass`/`dmarc=pass` and mail-tester ≥ 9/10 (§2.5).
+- [ ] First backup file present the next day (`docs/backup-runbook.md`).
+
+**Local dev stays on Mailpit**: `/.env.dev` keeps `MAIL_HOST=localhost`, `MAIL_PORT=1025`, no credentials. For a one-off
+real-delivery test from dev, put the OVH values in `.env.dev` with `MAIL_PORT=587` and
+`spring.mail.properties.mail.smtp.{auth,starttls.enable,starttls.required}=true`, then switch back (real recipients,
+counts against the OVH limit).
+
 ### 2.1 Decisions (made 2026-12-06)
 
 | # | Decision | Chosen | Still to do |
@@ -61,7 +107,8 @@ Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond th
 ### 2.4 Configure and start
 All commands run in `/opt/wishka/deploy` on the server. `dc` below means `docker compose -f docker-compose.prod.yml`.
 1. `cp .env.example .env && chmod 600 .env`, then fill in: `APP_VERSION`, `DB_PASSWORD` (`openssl rand -base64 33`),
-   `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` of the OVH `no-reply@` account, `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`.
+   `MAIL_HOST=ssl0.ovh.net` / `MAIL_USERNAME` / `MAIL_PASSWORD` of the OVH `no-reply@` account (`MAIL_PORT=587` is
+   preset), `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`. Or copy the `deploy/.env` prepared locally (§2.0).
    The rest already has the production values (`pomoc@wishka.pl`, launch date 2026-12-11, Google off).
 2. Registry login with the **read-only** token (D-28):
    `echo "$TOKEN" | docker login ghcr.io -u madmatts --password-stdin`, then `dc pull`.
