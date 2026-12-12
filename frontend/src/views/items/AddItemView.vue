@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { itemsApi } from '@/api/items'
+import { wishlistsApi } from '@/api/wishlists'
 import { ApiError } from '@/api/problem'
 import ItemForm from '@/components/items/ItemForm.vue'
 import ItemLimitSheet from '@/components/items/ItemLimitSheet.vue'
@@ -37,6 +38,11 @@ const isDesktop = useMediaQuery(DESKTOP_QUERY)
 
 const manual = ref(route.query.manual === '1')
 const fromShare = route.query.source === 'share'
+/** Opened from a list's "New item": the saved item is added to that list. */
+const listId =
+  typeof route.query.list === 'string' && /^\d+$/.test(route.query.list)
+    ? Number(route.query.list)
+    : null
 const phase = ref<Phase>(manual.value ? 'form' : 'enter')
 const urlText = ref(typeof route.query.url === 'string' ? route.query.url : '')
 const urlError = ref<string | null>(null)
@@ -141,6 +147,16 @@ async function save(request: ItemRequest): Promise<void> {
   try {
     const created = await itemsApi.create(request)
     toast.show('success', 'items.toast.added', { name: created.name })
+    if (listId !== null) {
+      // "New item" from a list (design P3 list): the item also goes on that list.
+      try {
+        await wishlistsApi.addItem(listId, created.id)
+      } catch (error) {
+        showError(error)
+      }
+      await router.push({ name: 'list', params: { id: listId } })
+      return
+    }
     await router.push({ name: 'items' })
   } catch (error) {
     if (error instanceof ApiError && error.code === 'ITEM_LIMIT_REACHED') {

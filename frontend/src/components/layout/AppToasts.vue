@@ -3,7 +3,7 @@ import { CircleAlert, CircleCheck, Info, X } from '@lucide/vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 
-import { useToastStore, type ToastKind } from '@/stores/toast'
+import { type Toast, useToastStore, type ToastKind } from '@/stores/toast'
 
 withDefaults(defineProps<{ aboveBottomNav?: boolean }>(), { aboveBottomNav: false })
 
@@ -15,6 +15,14 @@ const ICONS = { success: CircleCheck, info: Info, error: CircleAlert } satisfies
   ToastKind,
   unknown
 >
+
+/** Plural messages (`a | b | c`) pick their form from a numeric `count` param. */
+function message(toast: Toast): string {
+  const count = toast.params.count
+  return typeof count === 'number'
+    ? t(toast.messageKey, toast.params, count)
+    : t(toast.messageKey, toast.params)
+}
 </script>
 
 <template>
@@ -33,7 +41,7 @@ const ICONS = { success: CircleCheck, info: Info, error: CircleAlert } satisfies
       :role="toast.kind === 'error' ? 'alert' : 'status'"
     >
       <component :is="ICONS[toast.kind]" class="icon" aria-hidden="true" />
-      <span class="flex-1">{{ t(toast.messageKey, toast.params) }}</span>
+      <span class="flex-1">{{ message(toast) }}</span>
       <button
         v-if="toast.action"
         type="button"

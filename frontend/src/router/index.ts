@@ -142,8 +142,28 @@ const router = createRouter({
         {
           path: 'lists',
           name: 'lists',
-          component: () => import('@/views/app/ComingSoonView.vue'),
+          component: () => import('@/views/lists/ListsView.vue'),
           meta: { titleKey: 'nav.lists' },
+        },
+        {
+          path: 'lists/new',
+          name: 'list-new',
+          component: () => import('@/views/lists/ListFormView.vue'),
+          meta: { titleKey: 'lists.form.titleNew', parent: 'lists' },
+        },
+        {
+          path: 'lists/:id(\\d+)',
+          name: 'list',
+          component: () => import('@/views/lists/ListDetailView.vue'),
+          props: (route) => ({ id: Number(route.params.id) }),
+          meta: { titleKey: 'lists.detail.title', parent: 'lists' },
+        },
+        {
+          path: 'lists/:id(\\d+)/edit',
+          name: 'list-edit',
+          component: () => import('@/views/lists/ListFormView.vue'),
+          props: (route) => ({ id: Number(route.params.id) }),
+          meta: { titleKey: 'lists.form.titleEdit', parent: 'lists' },
         },
         {
           path: 'circles',

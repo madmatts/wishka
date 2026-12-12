@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   ChevronDown,
+  ListMinus,
   EllipsisVertical,
   Gift,
   Pencil,
@@ -20,10 +21,21 @@ import type { ItemStatus, OwnerItem } from '@/types/api'
  * a bottom sheet on mobile (design P2 item-status).
  */
 const props = withDefaults(
-  defineProps<{ item: OwnerItem; withEdit?: boolean; variant?: 'icon' | 'button' }>(),
-  { withEdit: false, variant: 'icon' },
+  defineProps<{
+    item: OwnerItem
+    withEdit?: boolean
+    /** On a list view: offers "Remove from list" (the item stays in the pool). */
+    withRemoveFromList?: boolean
+    variant?: 'icon' | 'button'
+  }>(),
+  { withEdit: false, withRemoveFromList: false, variant: 'icon' },
 )
-const emit = defineEmits<{ edit: []; status: [status: ItemStatus]; delete: [] }>()
+const emit = defineEmits<{
+  edit: []
+  status: [status: ItemStatus]
+  delete: []
+  removeFromList: []
+}>()
 
 const { t } = useI18n()
 const isDesktop = useMediaQuery(DESKTOP_QUERY)
@@ -47,6 +59,14 @@ const actions = computed<Action[]>(() => {
       labelKey: 'items.actions.edit',
       icon: Pencil,
       run: () => emit('edit'),
+    })
+  }
+  if (props.withRemoveFromList) {
+    list.push({
+      key: 'remove-from-list',
+      labelKey: 'lists.remove.action',
+      icon: ListMinus,
+      run: () => emit('removeFromList'),
     })
   }
   if (props.item.status === 'ACTIVE') {

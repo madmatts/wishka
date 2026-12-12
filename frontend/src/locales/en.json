@@ -506,6 +506,134 @@
       "ok": "Got it"
     }
   },
+  "lists": {
+    "overview": {
+      "new": "New list",
+      "loading": "Loading lists…",
+      "errorTitle": "We couldn't load your lists",
+      "errorText": "Check your internet connection.",
+      "retry": "Try again",
+      "emptyTitle": "Make your first list",
+      "emptyText": "A list is a selection of your items for one occasion, like a birthday or Christmas. Then you share it with the people close to you.",
+      "itemCount": "{count} item | {count} items",
+      "private": "Private",
+      "publicLink": "Public link"
+    },
+    "occasion": {
+      "BIRTHDAY": "Birthday",
+      "NAME_DAY": "Name day",
+      "CHRISTMAS": "Christmas",
+      "WEDDING": "Wedding",
+      "BABY": "New baby",
+      "OTHER": "Other",
+      "none": "No occasion"
+    },
+    "days": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "in": "in {count} day | in {count} days",
+      "past": "date passed"
+    },
+    "form": {
+      "titleNew": "New list",
+      "titleEdit": "Edit list",
+      "name": "List name *",
+      "occasion": "Occasion",
+      "label": "Custom label",
+      "labelHint": "Shown instead of the occasion, e.g. “Housewarming”.",
+      "date": "Date",
+      "dateHint": "We'll show how many days are left. It's also the default reservation deadline.",
+      "optional": "(optional)",
+      "create": "Create list",
+      "save": "Save changes",
+      "delete": "Delete list",
+      "deleteHint": "The items stay in My items.",
+      "nameRequired": "Give the list a name, e.g. “Anna's birthday”.",
+      "fixName": "Add a name"
+    },
+    "delete": {
+      "title": "Delete this list?",
+      "text": "The list “{name}” will be deleted. Its items stay in My items.",
+      "confirm": "Delete list"
+    },
+    "detail": {
+      "title": "List",
+      "meta": "{days} · {items}",
+      "fromItems": "From my items",
+      "newItem": "New item",
+      "items": "Items",
+      "reorder": "Reorder",
+      "options": "List options",
+      "edit": "Edit list",
+      "share": "Share list",
+      "whoSees": "Who can see this list",
+      "publicLink": "Public link",
+      "linkOn": "On",
+      "linkOff": "Off",
+      "private": "Private",
+      "publicShared": "Shared by link",
+      "sharedLinkOn": "Public link on",
+      "sharedLinkOff": "Public link off",
+      "emptyTitle": "This list is empty",
+      "emptyText": "Add items you already have in My items, or a new item from a link.",
+      "addFromItems": "Add from my items",
+      "errorTitle": "We couldn't load this list"
+    },
+    "picker": {
+      "title": "Add from my items",
+      "search": "Search",
+      "searchPlaceholder": "Search my items",
+      "alreadyOn": "Already on this list",
+      "noPrice": "no price",
+      "add": "Add {count} item | Add {count} items",
+      "addNone": "Select items to add",
+      "empty": "You don't have any items yet. Add the first one from a link.",
+      "noResults": "Nothing found."
+    },
+    "remove": {
+      "action": "Remove from list",
+      "title": "Remove from the list?",
+      "text": "“{item}” will be removed from “{list}” but stays in My items.",
+      "confirm": "Remove from list",
+      "done": "Removed from the list. The item is still in My items."
+    },
+    "reorder": {
+      "title": "Reorder",
+      "done": "Done",
+      "hint": "Drag by the handle or use the arrows. People will see the items in this order.",
+      "up": "Move up: {name}",
+      "down": "Move down: {name}",
+      "moved": "“{name}”: position {position} of {total}."
+    },
+    "share": {
+      "title": "Share list",
+      "publicLink": "Public link",
+      "noLinkText": "Anyone with the link can see the list and reserve a gift, even without an account.",
+      "linkText": "Anyone with the link can see the list and reserve a gift.",
+      "create": "Create link",
+      "linkLabel": "Link to the list",
+      "copy": "Copy",
+      "regenerate": "New link",
+      "revoke": "Turn off link",
+      "regenerateTitle": "Create a new link?",
+      "regenerateWarningTitle": "The old link will stop working",
+      "regenerateWarningText": "People who have it won't be able to open the list. You'll need to send the new link again.",
+      "regenerateConfirm": "Create new link",
+      "revokeTitle": "Turn off the link?",
+      "revokeText": "No one outside your circles will be able to open this list. Reservations stay. You can turn the link on again; it will be a new one.",
+      "revokeConfirm": "Turn off link",
+      "created": "The link is ready.",
+      "regenerated": "We created a new link. The old one no longer works.",
+      "revoked": "Link turned off."
+    },
+    "toast": {
+      "created": "List “{name}” created.",
+      "saved": "Changes saved.",
+      "deleted": "List “{name}” deleted.",
+      "added": "Added {count} item to the list. | Added {count} items to the list.",
+      "orderSaved": "Order saved."
+    }
+  },
   "earlyAccess": {
     "pageTitle": "Early access",
     "badge": "Early access",
