@@ -1,16 +1,12 @@
-package pl.wishka.item.web;
+package pl.wishka.item.api;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
-import pl.wishka.item.api.ItemPriority;
-import pl.wishka.item.api.ItemStatus;
-import pl.wishka.item.application.ImageService;
-import pl.wishka.item.application.OwnerItem;
 
 /**
- * Owner view of an item ({@code /api/me/**}). Never carries reservation data, not even a flag (golden rule 1): the
- * giver view is a separate type (Phase 5). {@code OwnerItemSpoilerIT} checks every field name.
+ * Owner view of an item ({@code /api/me/**}), also embedded in the owner's list views. Never carries reservation data,
+ * not even a flag (golden rule 1): the giver view is a separate type (Phase 5). The spoiler tests check every field name.
  */
 public record OwnerItemResponse(
         long id,
@@ -25,22 +21,4 @@ public record OwnerItemResponse(
         ItemStatus status,
         Instant statusChangedAt,
         Instant createdAt,
-        Instant updatedAt) {
-
-    static OwnerItemResponse from(OwnerItem item) {
-        return new OwnerItemResponse(
-                item.id(),
-                item.name(),
-                item.url(),
-                item.imageId() == null ? null : ImageService.publicUrl(item.imageId()),
-                item.description(),
-                item.price(),
-                item.currency(),
-                item.priority(),
-                item.note(),
-                item.status(),
-                item.statusChangedAt(),
-                item.createdAt(),
-                item.updatedAt());
-    }
-}
+        Instant updatedAt) {}

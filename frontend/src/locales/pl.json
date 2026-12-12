@@ -334,6 +334,9 @@
     "URL_NOT_ALLOWED": "Tego linku nie możemy otworzyć. Wklej adres strony produktu, który zaczyna się od https://",
     "IMAGE_INVALID": "Ten plik nie jest obsługiwanym zdjęciem. Wybierz JPG, PNG, WebP lub GIF.",
     "IMAGE_TOO_LARGE": "Zdjęcie jest za duże. Maksymalnie {maxMb} MB.",
+    "ITEM_NOT_ACTIVE": "Ta rzecz jest w archiwum. Przywróć ją, żeby dodać ją do listy.",
+    "WISHLIST_NOT_FOUND": "Nie znaleźliśmy tej listy.",
+    "WISHLIST_LIMIT_REACHED": "Masz już {max} list. Potwierdź adres e-mail, żeby utworzyć więcej.",
     "CAPTCHA_FAILED": "Nie udało się potwierdzić, że nie jesteś robotem. Odśwież stronę i spróbuj ponownie."
   },
   "validation": {

@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import pl.wishka.item.api.ItemPriority;
 import pl.wishka.item.api.ItemStatus;
+import pl.wishka.item.api.OwnerItemResponse;
 import pl.wishka.item.domain.Item;
 
 /**
@@ -42,5 +43,23 @@ public record OwnerItem(
                 item.getStatusChangedAt(),
                 item.getCreatedAt(),
                 item.getUpdatedAt());
+    }
+
+    /** The JSON shape the owner gets: the photo as its public URL instead of the image id. */
+    public OwnerItemResponse toResponse() {
+        return new OwnerItemResponse(
+                id,
+                name,
+                url,
+                imageId == null ? null : ImageService.publicUrl(imageId),
+                description,
+                price,
+                currency,
+                priority,
+                note,
+                status,
+                statusChangedAt,
+                createdAt,
+                updatedAt);
     }
 }

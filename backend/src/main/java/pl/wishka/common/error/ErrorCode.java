@@ -39,6 +39,11 @@ public enum ErrorCode {
     URL_NOT_ALLOWED(HttpStatus.BAD_REQUEST),
     IMAGE_INVALID(HttpStatus.BAD_REQUEST),
     IMAGE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE),
+    ITEM_NOT_ACTIVE(HttpStatus.CONFLICT),
+
+    // Wishlists (Phase 3)
+    WISHLIST_NOT_FOUND(HttpStatus.NOT_FOUND),
+    WISHLIST_LIMIT_REACHED(HttpStatus.FORBIDDEN),
 
     // Public forms (Phase 3b, reused by guest reservations in Phase 6)
     CAPTCHA_FAILED(HttpStatus.BAD_REQUEST);
