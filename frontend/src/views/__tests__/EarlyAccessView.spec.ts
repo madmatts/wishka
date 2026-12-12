@@ -97,6 +97,17 @@ describe('EarlyAccessView', () => {
     expect(preview.findAll('.gift-item')).toHaveLength(3)
   })
 
+  it('shows sample gifts without brand names, each with a decorative photo', () => {
+    const wrapper = mount(EarlyAccessView, { global: { plugins: plugins() } })
+
+    const preview = wrapper.get('[data-testid="app-preview"]')
+    expect(preview.text()).toContain('Czytnik e-booków 6 cali, 16 GB')
+    expect(preview.text()).not.toMatch(/kindle|sony|trefl|paperwhite/i)
+    const photos = preview.findAll('.gift-item img')
+    expect(photos).toHaveLength(3)
+    photos.forEach((photo) => expect(photo.attributes('alt')).toBe(''))
+  })
+
   it('keeps the app preview next to "check your inbox"', async () => {
     vi.mocked(earlyAccessApi.signUp).mockResolvedValue(undefined)
     const wrapper = mount(EarlyAccessView, { global: { plugins: plugins('en') } })

@@ -457,7 +457,7 @@
     },
     "form": {
       "name": "Name *",
-      "namePlaceholder": "e.g. LEGO Ideas 21348",
+      "namePlaceholder": "e.g. Building blocks — tree house",
       "price": "Price",
       "pricePlaceholder": "0.00",
       "currency": "Currency",
@@ -692,9 +692,9 @@
       "privacy": "Privacy policy"
     },
     "preview": {
-      "item1": "Kindle Paperwhite e-reader, 16 GB",
-      "item2": "Sony WH-1000XM5 headphones, black",
-      "item3": "Trefl 1000-piece puzzle — Kraków at night",
+      "item1": "6-inch e-reader, 16 GB",
+      "item2": "Wireless noise-cancelling headphones, black",
+      "item3": "1000-piece puzzle — Kraków at night",
       "note1": "“Ideally with a green case.”",
       "mustHave": "Must have",
       "available": "Available",

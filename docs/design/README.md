@@ -55,3 +55,8 @@ over, or remove the line here once the canvas matches.
   have `min-w-0`, so the long badge no longer pushes the third card's title past the card edge.
 - The icon-only "open in shop" buttons in the mockup carry no `aria-label` (the canvas has one): the mockup is hidden
   from assistive technology, and the label text would need i18n keys nobody hears.
+- Gift names in the mockup carry no brands, and the thumbnails are CC0 sample photos (not the canvas's image icons),
+  so the preview advertises no company: "Czytnik e-booków 6 cali, 16 GB", "Słuchawki bezprzewodowe z redukcją szumów,
+  czarne", "Puzzle 1000 elementów — Kraków nocą" (EN alike). Sources and crops: `frontend/src/assets/earlyaccess/SOURCES.md`.
+- `items.form.namePlaceholder` no longer names a brand: "np. Klocki konstrukcyjne — domek na drzewie" /
+  "e.g. Building blocks — tree house".

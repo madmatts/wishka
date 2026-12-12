@@ -457,7 +457,7 @@
     },
     "form": {
       "name": "Nazwa *",
-      "namePlaceholder": "np. Klocki LEGO Ideas 21348",
+      "namePlaceholder": "np. Klocki konstrukcyjne — domek na drzewie",
       "price": "Cena",
       "pricePlaceholder": "0,00",
       "currency": "Waluta",
@@ -692,9 +692,9 @@
       "privacy": "Polityka prywatności"
     },
     "preview": {
-      "item1": "Czytnik e-booków Kindle Paperwhite 16 GB",
-      "item2": "Słuchawki Sony WH-1000XM5, czarne",
-      "item3": "Puzzle Trefl 1000 elementów — Kraków nocą",
+      "item1": "Czytnik e-booków 6 cali, 16 GB",
+      "item2": "Słuchawki bezprzewodowe z redukcją szumów, czarne",
+      "item3": "Puzzle 1000 elementów — Kraków nocą",
       "note1": "„Najchętniej w zielonym etui.”",
       "mustHave": "Muszę mieć",
       "available": "Dostępne",
