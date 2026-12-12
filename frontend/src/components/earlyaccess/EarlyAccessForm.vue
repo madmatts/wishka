@@ -129,7 +129,7 @@ async function submit(): Promise<void> {
           </template>
         </i18n-t>
       </label>
-      <span v-if="fieldErrors.consent" id="early-access-consent-error" class="error-text ml-[34px]">
+      <span v-if="fieldErrors.consent" id="early-access-consent-error" class="error-text ms-[calc(1.375rem+--spacing(3))]">
         {{ t(fieldErrors.consent) }}
       </span>
     </div>

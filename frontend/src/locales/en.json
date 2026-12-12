@@ -183,7 +183,7 @@
         "weak": "Too short or too simple — add a few characters.",
         "medium": "Add another word or a number.",
         "good": "Good to go.",
-        "veryGood": "Great!"
+        "veryGood": "Hard to guess."
       }
     },
     "validation": {
@@ -197,7 +197,7 @@
     },
     "login": {
       "title": "Log in",
-      "subtitle": "Welcome back! Your lists are waiting.",
+      "subtitle": "Your lists are waiting.",
       "forgot": "Forgot your password?",
       "submit": "Log in",
       "submitting": "Logging in…",
@@ -231,7 +231,7 @@
       "pageTitle": "Email confirmation",
       "verifying": "Confirming your address…",
       "successTitle": "Address confirmed",
-      "successText": "Thank you! You can now share lists, invite your family and friends, and reserve gifts.",
+      "successText": "Thank you. You can now share lists, invite your family and friends, and reserve gifts.",
       "start": "Let's start",
       "expiredTitle": "This link has expired",
       "expiredText": "Confirmation links are valid for 24 hours. We'll send you a new one — it only takes a moment.",
@@ -539,7 +539,7 @@
     "confirm": {
       "pageTitle": "Sign-up confirmation",
       "confirming": "Confirming your sign-up…",
-      "title": "You’re on the list!",
+      "title": "You’re on the list",
       "text": "We’ll send your invitation as soon as we open the doors. Definitely before Christmas.",
       "familyHint": "Does your family want a list too? Send them the link — signing up takes 10 seconds.",
       "share": "Recommend @:app.name to your family"

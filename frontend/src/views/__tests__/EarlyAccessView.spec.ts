@@ -101,7 +101,7 @@ describe('EarlyAccessConfirmView', () => {
     const wrapper = await mountWithToken()
 
     expect(earlyAccessApi.confirm).toHaveBeenCalledWith('abc')
-    expect(wrapper.text()).toContain('Jesteś na liście!')
+    expect(wrapper.text()).toContain('Jesteś na liście')
   })
 
   it('offers a new sign-up when the link expired', async () => {

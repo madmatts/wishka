@@ -1023,5 +1023,6 @@ All decisions below are resolved unless marked ⏸ (postponed).
   Hand-off format in `docs/design/README.md`. Prompts for the designer are in
   `docs/design/designer-prompts.md` (shared brief + Packages 1–8). The app shell and design tokens come with Package 1
   (Phase 1). Phase order unchanged.
+  Deliberate differences from the canvas are listed in `docs/design/README.md` (§ Deviations from the canvas).
 - **D-17 Web Push library** ✅ `nl.martijndwars:web-push` (you've used it successfully before).
 - **D-18 Ports for scraping** ✅ Only 80/443. Other ports are rejected as `URL_NOT_ALLOWED`.
