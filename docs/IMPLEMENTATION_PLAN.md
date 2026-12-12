@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: Phases 0, 1, 2 and 3b done. **Phase 3 implemented on `feature/phase-3`, awaiting acceptance.**
+Status: Phases 0, 1, 2, 3 and 3b done (`0.4.0` on `main`). **Next: Phase 4 (circles and invitations).**
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
