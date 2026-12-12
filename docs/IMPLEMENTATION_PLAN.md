@@ -8,6 +8,10 @@ This plan only orders the work; when the two disagree, CLAUDE.md wins and this p
 (Package N ↔ Phase N). The frontend part of a phase starts only once its design package is available. If it isn't, I'll
 stop and ask rather than invent UI.
 
+**Design views (Claude Design):** https://claude.ai/artifact/BKtrXHFfLMcvHwjvz3LzzL#page-d6d2d7123fd5. This link is the
+Claude Design canvas with the screens of the app (one canvas page per package/phase). Read it before starting a phase's
+frontend.
+
 Each phase ends with: green `./mvnw verify` + `npm run lint && npm run type-check && npm run test:unit && npm run build`,
 updated `.env.example`, updated docs, conventional commits, a summary, and **a "go" from you before the next phase**.
 
