@@ -74,7 +74,8 @@ is set to `error`.
 **Versioning:** backend (`backend/pom.xml`) and frontend (`frontend/package.json` + lock, via
 `npm version <x.y.z> --no-git-tag-version`) share the same number, one minor step per phase in execution order
 (Phase 2 → `0.2.0`, Phase 3b → `0.3.0`, then +1 per phase). The phase branch starts with backend `<next>-SNAPSHOT` and
-frontend `<next>` (npm has no snapshots); on acceptance the backend drops `-SNAPSHOT`. Docker images are tagged with the
+frontend `<next>` (npm has no snapshots). **Every pull request to `main` carries a fixed version**: the backend drops
+`-SNAPSHOT` in the PR itself, before the merge, so `main` never holds a SNAPSHOT. Docker images are tagged with the
 TeamCity build number, not this version.
 
 **Migration naming:** `V{n}__{phase}_{description}.sql`, e.g. `V3__p1_users.sql`. Applied migrations are never edited.
