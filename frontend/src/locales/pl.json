@@ -703,7 +703,11 @@
       "ask": "Zapytaj rezerwującego",
       "reservedByYou": "Zarezerwowane przez Ciebie",
       "due": "Kupisz do {date}",
-      "manage": "Zarządzaj"
+      "manage": "Zarządzaj",
+      "listTitle": "Urodziny Ani",
+      "listInitials": "AN",
+      "listMeta": "{date} · {count} rzecz | {date} · {count} rzeczy | {date} · {count} rzeczy",
+      "caption": "Podgląd aplikacji"
     }
   }
 }

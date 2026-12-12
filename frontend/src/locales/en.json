@@ -703,7 +703,11 @@
       "ask": "Ask the reserver",
       "reservedByYou": "Reserved by you",
       "due": "Buy by {date}",
-      "manage": "Manage"
+      "manage": "Manage",
+      "listTitle": "Ann’s birthday",
+      "listInitials": "AN",
+      "listMeta": "{date} · {count} item | {date} · {count} items",
+      "caption": "App preview"
     }
   }
 }

@@ -83,6 +83,30 @@ describe('EarlyAccessView', () => {
 
     expect(wrapper.get('[data-testid="form-error"]').text()).toContain('nie jesteś robotem')
   })
+
+  it('shows the app preview in a phone mockup hidden from assistive technology', () => {
+    const wrapper = mount(EarlyAccessView, { global: { plugins: plugins() } })
+
+    const preview = wrapper.get('[data-testid="app-preview"]')
+    expect(preview.element.tagName).toBe('FIGURE')
+    expect(preview.attributes('aria-hidden')).toBe('true')
+    expect(preview.attributes('inert')).toBeDefined()
+    expect(preview.get('figcaption').text()).toBe('Podgląd aplikacji')
+    expect(preview.text()).toContain('Urodziny Ani')
+    expect(preview.text()).toContain('14.03.2027 · 8 rzeczy')
+    expect(preview.findAll('.gift-item')).toHaveLength(3)
+  })
+
+  it('keeps the app preview next to "check your inbox"', async () => {
+    vi.mocked(earlyAccessApi.signUp).mockResolvedValue(undefined)
+    const wrapper = mount(EarlyAccessView, { global: { plugins: plugins('en') } })
+
+    await fillAndSubmit(wrapper, 'krystyna@example.com', true)
+
+    const preview = wrapper.get('[data-testid="app-preview"]')
+    expect(preview.get('figcaption').text()).toBe('App preview')
+    expect(preview.text()).toContain('3/14/2027 · 8 items')
+  })
 })
 
 describe('EarlyAccessConfirmView', () => {
