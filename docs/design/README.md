@@ -27,3 +27,22 @@ implementation would have to guess.
 ## Note
 Standalone claude.ai/design closes on **2026-12-14**. Claude Design now lives inside Claude. Create new designs there,
 or export anything made in the standalone app before that date.
+
+## Deviations from the canvas
+Deliberate differences between the implementation and the Claude Design canvas. When the canvas is updated, carry these
+over, or remove the line here once the canvas matches.
+
+**UI polish pass (2026-12-12, branch `chore/ui-polish`)**
+- Weights in `frontend/src/assets/design/components.css`: `.t-display` 800 → 600; `.t-h1`, `.t-h2`, `.topbar-title`,
+  `.t-price`, `.badge`, `.avatar`, `.nav-dot` and the selected `.cal-day` 700 → 600; `.cal-dow` and
+  `.side-item .count` 700 → 500. The 404 heading (`NotFoundView.vue`) uses 600 instead of 700. The `.wordmark` keeps
+  800, because it is the logo.
+- `.t-overline` (the label above the preview in "Add item"): sentence case, weight 500 and no tracking, instead of
+  uppercase, 700 and 0.06em.
+- `.t-h2`: no negative tracking (it stays on `.t-display` and `.t-h1`).
+- Copy without exclamation marks (PL / EN):
+  - `auth.login.subtitle`: "Twoje listy czekają." / "Your lists are waiting." (the "Witaj ponownie!" / "Welcome back!"
+    greeting is dropped);
+  - `auth.password.strengthHint.veryGood`: "Trudne do odgadnięcia." / "Hard to guess." (was "Świetnie!" / "Great!");
+  - `auth.verify.successText`: "Dziękujemy. Teraz…" / "Thank you. You can…";
+  - `earlyAccess.confirm.title`: "Jesteś na liście" / "You’re on the list".

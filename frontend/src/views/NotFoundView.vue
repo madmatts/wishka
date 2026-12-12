@@ -21,7 +21,7 @@ const { t } = useI18n()
 }
 
 .not-found-title {
-  @apply text-2xl font-bold;
+  @apply text-2xl font-semibold;
 }
 
 .not-found-link {

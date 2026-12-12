@@ -183,7 +183,7 @@
         "weak": "Za krótkie lub zbyt proste — dodaj kilka znaków.",
         "medium": "Dodaj kolejne słowo albo cyfrę.",
         "good": "Możesz go używać.",
-        "veryGood": "Świetnie!"
+        "veryGood": "Trudne do odgadnięcia."
       }
     },
     "validation": {
@@ -197,7 +197,7 @@
     },
     "login": {
       "title": "Zaloguj się",
-      "subtitle": "Witaj ponownie! Twoje listy czekają.",
+      "subtitle": "Twoje listy czekają.",
       "forgot": "Nie pamiętasz hasła?",
       "submit": "Zaloguj się",
       "submitting": "Loguję…",
@@ -231,7 +231,7 @@
       "pageTitle": "Potwierdzenie adresu",
       "verifying": "Potwierdzam adres…",
       "successTitle": "Adres potwierdzony",
-      "successText": "Dziękujemy! Teraz możesz udostępniać listy, zapraszać bliskich i rezerwować prezenty.",
+      "successText": "Dziękujemy. Teraz możesz udostępniać listy, zapraszać bliskich i rezerwować prezenty.",
       "start": "Zaczynamy",
       "expiredTitle": "Ten link już wygasł",
       "expiredText": "Linki do potwierdzenia działają 24 godziny. Wyślemy Ci nowy — zajmie to chwilę.",
@@ -539,7 +539,7 @@
     "confirm": {
       "pageTitle": "Potwierdzenie zapisu",
       "confirming": "Potwierdzam zapis…",
-      "title": "Jesteś na liście!",
+      "title": "Jesteś na liście",
       "text": "Zaproszenie wyślemy, gdy tylko otworzymy drzwi. Na pewno przed świętami.",
       "familyHint": "Rodzina też chce listę? Wyślij im link — zapis zajmuje 10 sekund.",
       "share": "Poleć @:app.name rodzinie"
