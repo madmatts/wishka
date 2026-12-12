@@ -13,8 +13,16 @@ import PriorityBadge from './PriorityBadge.vue'
  * The owner's item card (design P2 items). Deliberately has no place for reservation data (golden rule 1).
  * `row` = mobile list row, `grid` = desktop card.
  */
-const props = defineProps<{ item: OwnerItem; layout: 'row' | 'grid' }>()
-const emit = defineEmits<{ edit: []; status: [status: ItemStatus]; delete: [] }>()
+const props = withDefaults(
+  defineProps<{ item: OwnerItem; layout: 'row' | 'grid'; removableFromList?: boolean }>(),
+  { removableFromList: false },
+)
+const emit = defineEmits<{
+  edit: []
+  status: [status: ItemStatus]
+  delete: []
+  removeFromList: []
+}>()
 
 const { t, locale } = useI18n()
 const shop = computed(() => shopHost(props.item.url))
@@ -47,7 +55,9 @@ const price = computed(() =>
           class="relative z-10 -mt-2.5 -mr-2.5"
           :item="item"
           with-edit
+          :with-remove-from-list="removableFromList"
           @edit="emit('edit')"
+          @remove-from-list="emit('removeFromList')"
           @status="(s) => emit('status', s)"
           @delete="emit('delete')"
         />
@@ -67,7 +77,9 @@ const price = computed(() =>
       class="relative z-10 -mt-2 -mr-2"
       :item="item"
       with-edit
+      :with-remove-from-list="removableFromList"
       @edit="emit('edit')"
+      @remove-from-list="emit('removeFromList')"
       @status="(s) => emit('status', s)"
       @delete="emit('delete')"
     />

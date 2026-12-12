@@ -334,6 +334,9 @@
     "URL_NOT_ALLOWED": "Tego linku nie możemy otworzyć. Wklej adres strony produktu, który zaczyna się od https://",
     "IMAGE_INVALID": "Ten plik nie jest obsługiwanym zdjęciem. Wybierz JPG, PNG, WebP lub GIF.",
     "IMAGE_TOO_LARGE": "Zdjęcie jest za duże. Maksymalnie {maxMb} MB.",
+    "ITEM_NOT_ACTIVE": "Ta rzecz jest w archiwum. Przywróć ją, żeby dodać ją do listy.",
+    "WISHLIST_NOT_FOUND": "Nie znaleźliśmy tej listy.",
+    "WISHLIST_LIMIT_REACHED": "Masz już {max} list. Potwierdź adres e-mail, żeby utworzyć więcej.",
     "CAPTCHA_FAILED": "Nie udało się potwierdzić, że nie jesteś robotem. Odśwież stronę i spróbuj ponownie."
   },
   "validation": {
@@ -501,6 +504,134 @@
       "waiting": "Link czeka na {email}",
       "resend": "Wyślij link ponownie",
       "ok": "Rozumiem"
+    }
+  },
+  "lists": {
+    "overview": {
+      "new": "Nowa lista",
+      "loading": "Wczytuję listy…",
+      "errorTitle": "Nie udało się wczytać list",
+      "errorText": "Sprawdź połączenie z internetem.",
+      "retry": "Spróbuj ponownie",
+      "emptyTitle": "Zrób pierwszą listę",
+      "emptyText": "Lista to wybór Twoich rzeczy na jedną okazję — np. urodziny albo Gwiazdkę. Potem udostępnisz ją bliskim.",
+      "itemCount": "{count} rzecz | {count} rzeczy | {count} rzeczy",
+      "private": "Prywatna",
+      "publicLink": "Link publiczny"
+    },
+    "occasion": {
+      "BIRTHDAY": "Urodziny",
+      "NAME_DAY": "Imieniny",
+      "CHRISTMAS": "Boże Narodzenie",
+      "WEDDING": "Ślub",
+      "BABY": "Narodziny dziecka",
+      "OTHER": "Inna",
+      "none": "Bez okazji"
+    },
+    "days": {
+      "today": "dziś",
+      "tomorrow": "jutro",
+      "in": "za {count} dzień | za {count} dni | za {count} dni",
+      "past": "po terminie"
+    },
+    "form": {
+      "titleNew": "Nowa lista",
+      "titleEdit": "Edytuj listę",
+      "name": "Nazwa listy *",
+      "occasion": "Okazja",
+      "label": "Własna etykieta",
+      "labelHint": "Zamiast nazwy okazji, np. „Parapetówka”.",
+      "date": "Data",
+      "dateHint": "Pokażemy, ile dni zostało. Domyślnie to też termin rezerwacji.",
+      "optional": "(opcjonalnie)",
+      "create": "Utwórz listę",
+      "save": "Zapisz zmiany",
+      "delete": "Usuń listę",
+      "deleteHint": "Rzeczy zostaną w Moich rzeczach.",
+      "nameRequired": "Nadaj liście nazwę, np. „Urodziny Ani”.",
+      "fixName": "Uzupełnij nazwę"
+    },
+    "delete": {
+      "title": "Usunąć listę?",
+      "text": "Lista „{name}” zniknie. Rzeczy zostaną w Moich rzeczach.",
+      "confirm": "Usuń listę"
+    },
+    "detail": {
+      "title": "Lista",
+      "meta": "{days} · {items}",
+      "fromItems": "Z moich rzeczy",
+      "newItem": "Nowa rzecz",
+      "items": "Rzeczy",
+      "reorder": "Zmień kolejność",
+      "options": "Opcje listy",
+      "edit": "Edytuj listę",
+      "share": "Udostępnij listę",
+      "whoSees": "Kto widzi tę listę",
+      "publicLink": "Link publiczny",
+      "linkOn": "Włączony",
+      "linkOff": "Wyłączony",
+      "private": "Prywatna",
+      "publicShared": "Udostępniona linkiem",
+      "sharedLinkOn": "Link publiczny włączony",
+      "sharedLinkOff": "Link publiczny wyłączony",
+      "emptyTitle": "Lista jest pusta",
+      "emptyText": "Dodaj rzeczy, które już masz w Moich rzeczach, albo nową rzecz z linku.",
+      "addFromItems": "Dodaj z moich rzeczy",
+      "errorTitle": "Nie udało się wczytać listy"
+    },
+    "picker": {
+      "title": "Dodaj z moich rzeczy",
+      "search": "Szukaj",
+      "searchPlaceholder": "Szukaj w moich rzeczach",
+      "alreadyOn": "Już na tej liście",
+      "noPrice": "bez ceny",
+      "add": "Dodaj {count} rzecz | Dodaj {count} rzeczy | Dodaj {count} rzeczy",
+      "addNone": "Zaznacz rzeczy do dodania",
+      "empty": "Nie masz jeszcze żadnych rzeczy. Dodaj pierwszą z linku.",
+      "noResults": "Nic nie znaleźliśmy."
+    },
+    "remove": {
+      "action": "Usuń z listy",
+      "title": "Usunąć z listy?",
+      "text": "„{item}” zniknie z listy „{list}”, ale zostanie w Moich rzeczach.",
+      "confirm": "Usuń z listy",
+      "done": "Usunięto z listy. Rzecz jest nadal w Moich rzeczach."
+    },
+    "reorder": {
+      "title": "Zmień kolejność",
+      "done": "Gotowe",
+      "hint": "Przeciągnij za uchwyt albo użyj strzałek. Bliscy zobaczą rzeczy w tej kolejności.",
+      "up": "Przesuń wyżej: {name}",
+      "down": "Przesuń niżej: {name}",
+      "moved": "„{name}”: pozycja {position} z {total}."
+    },
+    "share": {
+      "title": "Udostępnij listę",
+      "publicLink": "Link publiczny",
+      "noLinkText": "Każdy, kto ma link, zobaczy listę i może zarezerwować prezent — także bez konta.",
+      "linkText": "Każdy, kto ma link, zobaczy listę i może zarezerwować prezent.",
+      "create": "Utwórz link",
+      "linkLabel": "Link do listy",
+      "copy": "Kopiuj",
+      "regenerate": "Nowy link",
+      "revoke": "Wyłącz link",
+      "regenerateTitle": "Utworzyć nowy link?",
+      "regenerateWarningTitle": "Stary link przestanie działać",
+      "regenerateWarningText": "Osoby, które go mają, nie otworzą już listy. Nowy link musisz wysłać ponownie.",
+      "regenerateConfirm": "Utwórz nowy link",
+      "revokeTitle": "Wyłączyć link?",
+      "revokeText": "Nikt spoza Twoich kręgów nie otworzy już tej listy. Rezerwacje zostaną. Link możesz włączyć ponownie — będzie nowy.",
+      "revokeConfirm": "Wyłącz link",
+      "created": "Link jest gotowy.",
+      "regenerated": "Utworzyliśmy nowy link. Stary już nie działa.",
+      "revoked": "Link wyłączony."
+    },
+    "toast": {
+      "created": "Utworzono listę „{name}”.",
+      "saved": "Zapisano zmiany.",
+      "deleted": "Usunięto listę „{name}”.",
+      "added": "Dodano {count} rzecz do listy. | Dodano {count} rzeczy do listy. | Dodano {count} rzeczy do listy.",
+      "orderSaved": "Zapisano kolejność."
     }
   },
   "earlyAccess": {

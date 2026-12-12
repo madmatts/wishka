@@ -1,12 +1,16 @@
 # Implementation Plan — Wishka MVP
 
-Status: **All decisions resolved. Awaiting your approval and "go" for Phase 0.**
+Status: Phases 0, 1, 2 and 3b done. **Phase 3 implemented on `feature/phase-3`, awaiting acceptance.**
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
 **Design (D-19):** UI follows the Claude Design designs you provide (format: see `docs/design/README.md`), produced from `docs/design/designer-prompts.md`
 (Package N ↔ Phase N). The frontend part of a phase starts only once its design package is available. If it isn't, I'll
 stop and ask rather than invent UI.
+
+**Design views (Claude Design):** https://claude.ai/artifact/BKtrXHFfLMcvHwjvz3LzzL#page-d6d2d7123fd5. This link is the
+Claude Design canvas with the screens of the app (one canvas page per package/phase). Read it before starting a phase's
+frontend.
 
 Each phase ends with: green `./mvnw verify` + `npm run lint && npm run type-check && npm run test:unit && npm run build`,
 updated `.env.example`, updated docs, conventional commits, a summary, and **a "go" from you before the next phase**.
@@ -388,6 +392,26 @@ statuses and the archive.
 - Ownership/authorization, item on multiple lists, revoke → old token 404 (public endpoint arrives in Phase 5. Tested
   then; here the token rotation is tested at service level).
 - Owner spoiler test registered for every new endpoint.
+
+### Implementation notes (done 2026-12-12)
+- **Design:** canvas page *P3 · Listy* (21 artboards: `P3-lists-*`, `P3-list-*`, `P3-listform-*`, `P3-share-*`).
+  The "share with circles" placeholder and the circles row of "Who can see this list" are left out until Phase 5;
+  the item cards on the list don't show the badges of the other lists an item is on (needs a membership API, later).
+- **Module boundary:** `wishlist` reads items only through `item.api.OwnerItems` (+ `OwnerItemResponse`, moved to
+  `item.api`, the same JSON as `/api/me/items`). No SQL join across modules.
+- **`PUT /api/me/wishlists/{id}/items`** sets the visible selection *and* its order in one call (missing items are
+  added, visible items left out are removed); the picker and reorder both use it. `POST`/`DELETE …/items/{itemId}`
+  are idempotent. Adding an archived item → `ITEM_NOT_ACTIVE` (409); someone else's item → `ITEM_NOT_FOUND`.
+- **Archived items (D-8):** their `wishlist_items` row stays, they are hidden from list views and counts, and come back
+  on the list when restored (after the visible items if the list was reordered meanwhile).
+- **D-6:** unverified accounts may have at most 5 lists (`app.wishlists.max-lists-unverified`,
+  `WISHLIST_LIMIT_REACHED`) and can't create a public link (`EMAIL_NOT_VERIFIED`).
+- **Share link:** `APP_BASE_URL/l/{token}` (the public page itself comes in Phase 5). Regenerate = new token, the old
+  one is gone at once. Revoke is idempotent.
+- **Overview order:** newest list first. Countdown "za N dni" from the local calendar date; past dates say so.
+- **UI:** desktop creates/edits a list in a modal, mobile on its own page (`/lists/new`, `/lists/:id/edit`). "New item"
+  on a list opens the add-item flow with `?list=<id>` and puts the saved item on that list.
+- No new environment variables.
 
 ### Acceptance criteria (manual)
 1. Create "Birthday 2027" with a date, add 3 items from the pool, reorder them.

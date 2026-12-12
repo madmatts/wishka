@@ -22,11 +22,13 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import pl.wishka.common.security.CurrentUserId;
 import pl.wishka.item.api.ItemStatus;
+import pl.wishka.item.api.OwnerItemResponse;
 import pl.wishka.item.application.ImageService;
 import pl.wishka.item.application.ItemPreviewService;
 import pl.wishka.item.application.ItemPreviewService.Field;
 import pl.wishka.item.application.ItemPreviewService.ItemPreview;
 import pl.wishka.item.application.ItemService;
+import pl.wishka.item.application.OwnerItem;
 import pl.wishka.scraping.api.ScrapeResult.Outcome;
 
 /** The owner's item pool. Owner-facing: no reservation data anywhere (golden rule 1). */
@@ -78,38 +80,38 @@ public class ItemController {
     public ItemListResponse list(
             @CurrentUserId long userId, @RequestParam(defaultValue = "ACTIVE") ItemService.View view) {
         List<OwnerItemResponse> list =
-                items.list(userId, view).stream().map(OwnerItemResponse::from).toList();
+                items.list(userId, view).stream().map(OwnerItem::toResponse).toList();
         ItemService.Counts counts = items.counts(userId);
         return new ItemListResponse(list, counts.active(), counts.archive());
     }
 
     @GetMapping("/{id}")
     public OwnerItemResponse get(@CurrentUserId long userId, @PathVariable long id) {
-        return OwnerItemResponse.from(items.get(userId, id));
+        return items.get(userId, id).toResponse();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OwnerItemResponse create(@CurrentUserId long userId, @Valid @RequestBody ItemRequest request) {
-        return OwnerItemResponse.from(items.create(userId, request.toDetails()));
+        return items.create(userId, request.toDetails()).toResponse();
     }
 
     @PutMapping("/{id}")
     public OwnerItemResponse update(
             @CurrentUserId long userId, @PathVariable long id, @Valid @RequestBody ItemRequest request) {
-        return OwnerItemResponse.from(items.update(userId, id, request.toDetails()));
+        return items.update(userId, id, request.toDetails()).toResponse();
     }
 
     @PatchMapping("/{id}/status")
     public OwnerItemResponse changeStatus(
             @CurrentUserId long userId, @PathVariable long id, @Valid @RequestBody StatusRequest request) {
-        return OwnerItemResponse.from(items.changeStatus(userId, id, request.status()));
+        return items.changeStatus(userId, id, request.status()).toResponse();
     }
 
     /** Soft delete: the item moves to the archive as {@code DELETED} and can be restored. */
     @DeleteMapping("/{id}")
     public OwnerItemResponse delete(@CurrentUserId long userId, @PathVariable long id) {
-        return OwnerItemResponse.from(items.changeStatus(userId, id, ItemStatus.DELETED));
+        return items.changeStatus(userId, id, ItemStatus.DELETED).toResponse();
     }
 
     /** Reads the shop page behind {@code url} and returns pre-filled data. Always 200 unless the URL is refused. */

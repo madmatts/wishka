@@ -88,6 +88,8 @@ app:
     image-max-upload: 10MB
     image-max-pixels: 40000000
     orphan-image-ttl: PT24H
+  wishlists:
+    max-lists-unverified: 5 # D-6
   notifications:
     dispatch-interval: ${NOTIFICATIONS_DISPATCH_INTERVAL:PT2S}
     batch-size: 50

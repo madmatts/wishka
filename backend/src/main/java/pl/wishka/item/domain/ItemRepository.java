@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import pl.wishka.item.api.ItemStatus;
 
 public interface ItemRepository extends JpaRepository<Item, Long> {
@@ -12,6 +13,11 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
     Optional<Item> findByIdAndOwnerId(long id, long ownerId);
 
     List<Item> findByOwnerIdAndStatusInOrderByStatusChangedAtDescIdDesc(long ownerId, Collection<ItemStatus> statuses);
+
+    List<Item> findByOwnerIdAndIdIn(long ownerId, Collection<Long> ids);
+
+    @Query("select i.id from Item i where i.ownerId = :ownerId and i.status = :status")
+    List<Long> findIdsByOwnerIdAndStatus(long ownerId, ItemStatus status);
 
     long countByOwnerIdAndStatusIn(long ownerId, Collection<ItemStatus> statuses);
 }

@@ -87,6 +87,54 @@ export interface ItemRequest {
   note: string | null
 }
 
+export type Occasion = 'BIRTHDAY' | 'NAME_DAY' | 'CHRISTMAS' | 'WEDDING' | 'BABY' | 'OTHER'
+
+/** The list's public link; the owner can copy it again at any time (D-12). */
+export interface ShareLink {
+  token: string
+  url: string
+  createdAt: string
+}
+
+/** A list on the owner's overview (`/api/me/wishlists`). Never carries reservation data (golden rule 1). */
+export interface WishlistSummary {
+  id: number
+  name: string
+  occasion: Occasion | null
+  occasionLabel: string | null
+  /** ISO date (`2027-03-14`) */
+  occasionDate: string | null
+  /** Active items only; archived ones are hidden (D-8). */
+  itemCount: number
+  shareLink: ShareLink | null
+  createdAt: string
+  updatedAt: string
+}
+
+/** One list as its owner sees it: its active items in the owner's order. */
+export interface WishlistDetail {
+  id: number
+  name: string
+  occasion: Occasion | null
+  occasionLabel: string | null
+  occasionDate: string | null
+  items: OwnerItem[]
+  shareLink: ShareLink | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WishlistList {
+  wishlists: WishlistSummary[]
+}
+
+export interface WishlistRequest {
+  name: string
+  occasion: Occasion | null
+  occasionLabel: string | null
+  occasionDate: string | null
+}
+
 export type PreviewOutcome = 'FOUND' | 'PARTIAL' | 'NOT_FOUND' | 'BLOCKED' | 'UNAVAILABLE'
 export type PreviewField = 'NAME' | 'PRICE' | 'IMAGE' | 'DESCRIPTION'
 

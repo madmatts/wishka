@@ -23,6 +23,10 @@ export function testRouter(): Router {
       { path: '/items/new', name: 'item-new', component: stub },
       { path: '/items/:id', name: 'item', component: stub },
       { path: '/items/:id/edit', name: 'item-edit', component: stub },
+      { path: '/lists', name: 'lists', component: stub },
+      { path: '/lists/new', name: 'list-new', component: stub },
+      { path: '/lists/:id', name: 'list', component: stub },
+      { path: '/lists/:id/edit', name: 'list-edit', component: stub },
     ],
   })
 }

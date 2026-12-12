@@ -10,6 +10,7 @@ import { useApiErrorToast } from '@/composables/useApiErrorToast'
 import { DESKTOP_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import { useAuthStore } from '@/stores/auth'
 import { useItemsStore } from '@/stores/items'
+import { useListsStore } from '@/stores/lists'
 import { usePageStore } from '@/stores/page'
 import AccountMenu from './AccountMenu.vue'
 import AppBottomNav from './AppBottomNav.vue'
@@ -26,6 +27,7 @@ const auth = useAuthStore()
 const { user } = storeToRefs(auth)
 const { title: pageTitle } = storeToRefs(usePageStore())
 const items = useItemsStore()
+const lists = useListsStore()
 const { showError } = useApiErrorToast()
 const moreOpen = ref(false)
 const isDesktop = useMediaQuery(DESKTOP_QUERY)
@@ -51,6 +53,7 @@ async function logout(): Promise<void> {
     showError(error)
   }
   items.clear()
+  lists.clear()
   await router.push({ name: 'login' })
 }
 </script>
