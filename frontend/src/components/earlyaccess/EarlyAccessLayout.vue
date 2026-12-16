@@ -24,7 +24,7 @@ const SEPARATOR = '·'
     </header>
     <main
       id="main"
-      class="flex flex-1 flex-col gap-5 px-5 pt-3 pb-7 lg:grid lg:grid-cols-[minmax(0,560px)_minmax(0,420px)] lg:items-center lg:justify-center lg:gap-24 lg:px-20 lg:pb-16"
+      class="flex flex-1 flex-col gap-5 px-5 pt-3 pb-7 lg:grid lg:grid-cols-[minmax(0,560px)_360px] lg:items-center lg:justify-center lg:gap-24 lg:px-20 lg:pb-16"
     >
       <div class="flex flex-col gap-5 lg:gap-6">
         <slot />

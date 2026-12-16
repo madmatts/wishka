@@ -46,3 +46,17 @@ over, or remove the line here once the canvas matches.
   - `auth.password.strengthHint.veryGood`: "Trudne do odgadnięcia." / "Hard to guess." (was "Świetnie!" / "Great!");
   - `auth.verify.successText`: "Dziękujemy. Teraz…" / "Thank you. You can…";
   - `earlyAccess.confirm.title`: "Jesteś na liście" / "You’re on the list".
+
+**Early-access phone mockup (2026-12-12, branch `fix/p3b-phone-mockup`)**
+- `P3b-earlyaccess-{default,sent}-desktop`: the whole `<figure>` (phone and its "Podgląd aplikacji" caption) is
+  `aria-hidden` and `inert`, not only the phone, because a caption under a picture that screen readers skip says
+  nothing to them. The caption stays visible.
+- The "Zarezerwowane przez Ciebie" badge inside the mockup may wrap (`whitespace-normal`) and the card text columns
+  have `min-w-0`, so the long badge no longer pushes the third card's title past the card edge.
+- The icon-only "open in shop" buttons in the mockup carry no `aria-label` (the canvas has one): the mockup is hidden
+  from assistive technology, and the label text would need i18n keys nobody hears.
+- Gift names in the mockup carry no brands, and the thumbnails are CC0 sample photos (not the canvas's image icons),
+  so the preview advertises no company: "Czytnik e-booków 6 cali, 16 GB", "Słuchawki bezprzewodowe z redukcją szumów,
+  czarne", "Puzzle 1000 elementów — Kraków nocą" (EN alike). Sources and crops: `frontend/src/assets/earlyaccess/SOURCES.md`.
+- `items.form.namePlaceholder` no longer names a brand: "np. Klocki konstrukcyjne — domek na drzewie" /
+  "e.g. Building blocks — tree house".

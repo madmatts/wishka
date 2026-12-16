@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: Phases 0, 1, 2, 3 and 3b done (`0.4.0` on `main`). **Next: Phase 4 (circles and invitations).**
+Status: Phases 0, 1, 2, 3 and 3b done (`0.4.1` on `main`). **Next: Phase 4 (circles and invitations).**
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
@@ -505,7 +505,9 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
 - "Poleć Wishka rodzinie": Web Share API with the landing URL (`APP_BASE_URL`), falling back to copy-to-clipboard
   with a toast. No referral tracking.
 - The language switch changes the UI locale and is sent as the sign-up locale (emails go out in that language).
-- The decorative item cards on desktop reuse the Phase 2/5 `gift-item` card styles (static, `aria-hidden`).
+- Desktop aside: a decorative phone mockup with a giver's view of a list (list header + three item cards on the
+  Phase 2/5 `gift-item` styles) and the caption "Podgląd aplikacji". Static, `inert` and `aria-hidden` (fix `0.4.1`,
+  after the canvas replaced the loose cards with the mockup).
 - Footer contact address from config (backend `CONTACT_EMAIL`, served by the early-access config endpoint), not a literal.
 
 **Slim deploy (D-41, pulled forward from Phase 8)**
