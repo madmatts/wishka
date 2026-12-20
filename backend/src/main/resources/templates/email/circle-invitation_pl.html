@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Design P4-email-invite: invitation to a circle. Sent to an address that may have no account yet. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='pl', preheader=|${inviterName} chce dzielić się z Tobą listami prezentów.|,
+        heading=|${inviterName} zaprasza Cię do kręgu „${circleName}”|,
+        content=~{::content}, actionLabel='Dołącz do kręgu', why=~{::why},
+        footerNote='Wiadomość wysłana automatycznie — nie odpowiadaj na nią.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><span th:text="${inviterName}">Anna</span> używa <span th:text="${appName}">Wishka</span> do list prezentów. Po dołączeniu zobaczysz listy, które udostępni temu kręgowi, i zarezerwujesz prezent tak, żeby nikt go nie zdublował — a <span th:text="${inviterName}">Anna</span> nie dowie się, co kupujesz.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Zaproszenie jest ważne do <span th:text="${expiresOn}">04.12.2026</span>.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Dlaczego dostajesz tę wiadomość?</strong> <span th:text="${inviterName}">Anna</span> wpisał(a) ten adres, zapraszając Cię do swojego kręgu. Jeśli nie znasz tej osoby, zignoruj wiadomość.</th:block>
+</body>
+</html>

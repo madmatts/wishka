@@ -12,7 +12,7 @@
 
     <groupId>pl.wishka</groupId>
     <artifactId>wishka-backend</artifactId>
-    <version>0.4.1</version>
+    <version>0.5.0-SNAPSHOT</version>
     <name>wishka-backend</name>
     <description>Wishka backend: wishlists shared with circles, spoiler-safe gift reservations</description>
 

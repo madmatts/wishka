@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--/* Design P4-email-accepted: to the circle owner. "otherAddress" = joined with another address than invited (D-3). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='en', preheader=|${memberName} is now in your ${circleName} circle.|,
+        heading=|${memberName} joined your “${circleName}” circle|,
+        content=~{::content}, actionLabel='View the circle', why=~{::why},
+        footerNote='This message was sent automatically — please don’t reply.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17" th:if="${otherAddress == 'true'}">The invitation you sent to <span th:text="${invitedEmail}">tata@onet.pl</span> was accepted. <span th:text="${memberName}">Tadeusz</span> joined with the address <span th:text="${memberEmail}">tata.firma@gmail.com</span>.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17" th:unless="${otherAddress == 'true'}">The invitation you sent to <span th:text="${invitedEmail}">tata@onet.pl</span> was accepted.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">From now on, <span th:text="${memberName}">Tadeusz</span> sees the lists you share with the “<span th:text="${circleName}">Family</span>” circle.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Why am I getting this email?</strong> This person accepted an invitation sent from your <span th:text="${appName}">Wishka</span> account.</th:block>
+</body>
+</html>

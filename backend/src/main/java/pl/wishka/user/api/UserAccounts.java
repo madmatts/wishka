@@ -1,5 +1,7 @@
 package pl.wishka.user.api;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
@@ -10,6 +12,9 @@ import org.jspecify.annotations.Nullable;
 public interface UserAccounts {
 
     Optional<UserAccount> findById(long userId);
+
+    /** The accounts that exist among {@code userIds}, in no particular order. */
+    List<UserAccount> findAllById(Collection<Long> userIds);
 
     Optional<UserAccount> findByEmail(String email);
 

@@ -2,7 +2,9 @@ package pl.wishka.user.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -36,6 +38,16 @@ public class UserAccountService implements UserAccounts {
     @Override
     public Optional<UserAccount> findById(long userId) {
         return users.findById(userId).map(UserAccountService::toAccount);
+    }
+
+    @Override
+    public List<UserAccount> findAllById(Collection<Long> userIds) {
+        if (userIds.isEmpty()) {
+            return List.of();
+        }
+        return users.findAllById(userIds).stream()
+                .map(UserAccountService::toAccount)
+                .toList();
     }
 
     @Override

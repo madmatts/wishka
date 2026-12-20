@@ -2,6 +2,7 @@ package pl.wishka.auth.application;
 
 import java.time.Clock;
 import java.util.Locale;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,9 +33,14 @@ public class RegistrationService {
         this.clock = clock;
     }
 
-    /** Creates the account and queues the verification email; both commit together or not at all. */
+    /**
+     * Creates the account and queues the verification email; both commit together or not at all.
+     *
+     * @param returnPath frontend path the verification link returns to (an invitation page), or {@code null}
+     */
     @Transactional
-    public UserAccount register(String email, String password, String displayName, Locale locale) {
+    public UserAccount register(
+            String email, String password, String displayName, Locale locale, @Nullable String returnPath) {
         UserAccount account = userAccounts.create(new NewUser(
                 email,
                 displayName,
@@ -43,7 +49,7 @@ public class RegistrationService {
                 false,
                 true,
                 earlyAccessPeriod.includes(clock.instant())));
-        verification.sendVerification(account);
+        verification.sendVerification(account, returnPath);
         return account;
     }
 }

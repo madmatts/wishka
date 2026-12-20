@@ -45,6 +45,15 @@ public enum ErrorCode {
     WISHLIST_NOT_FOUND(HttpStatus.NOT_FOUND),
     WISHLIST_LIMIT_REACHED(HttpStatus.FORBIDDEN),
 
+    // Circles and invitations (Phase 4)
+    CIRCLE_NOT_FOUND(HttpStatus.NOT_FOUND),
+    CIRCLE_LIMIT_REACHED(HttpStatus.FORBIDDEN),
+    ALREADY_MEMBER(HttpStatus.CONFLICT),
+    CANNOT_JOIN_OWN_CIRCLE(HttpStatus.CONFLICT),
+    INVITATION_INVALID(HttpStatus.NOT_FOUND),
+    INVITATION_EXPIRED(HttpStatus.GONE),
+    INVITATION_USED(HttpStatus.CONFLICT),
+
     // Public forms (Phase 3b, reused by guest reservations in Phase 6)
     CAPTCHA_FAILED(HttpStatus.BAD_REQUEST);
 
