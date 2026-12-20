@@ -9,6 +9,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useApiErrorToast } from '@/composables/useApiErrorToast'
 import { DESKTOP_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import { useAuthStore } from '@/stores/auth'
+import { useCirclesStore } from '@/stores/circles'
 import { useItemsStore } from '@/stores/items'
 import { useListsStore } from '@/stores/lists'
 import { usePageStore } from '@/stores/page'
@@ -28,6 +29,7 @@ const { user } = storeToRefs(auth)
 const { title: pageTitle } = storeToRefs(usePageStore())
 const items = useItemsStore()
 const lists = useListsStore()
+const circles = useCirclesStore()
 const { showError } = useApiErrorToast()
 const moreOpen = ref(false)
 const isDesktop = useMediaQuery(DESKTOP_QUERY)
@@ -54,6 +56,7 @@ async function logout(): Promise<void> {
   }
   items.clear()
   lists.clear()
+  circles.clear()
   await router.push({ name: 'login' })
 }
 </script>

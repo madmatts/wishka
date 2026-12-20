@@ -39,6 +39,8 @@ export interface RegisterRequest {
   displayName: string
   acceptPrivacyPolicy: boolean
   locale: 'pl' | 'en'
+  /** An invitation page (`/invite/<token>`) the verification link brings the user back to (Phase 4). */
+  returnPath?: string
 }
 
 export interface UpdateMeRequest {
@@ -172,4 +174,88 @@ export interface EarlyAccessSignUpRequest {
   consent: boolean
   locale: 'pl' | 'en'
   turnstileToken: string
+}
+
+// --- Circles and invitations (Phase 4) -----------------------------------------------------------------------------
+
+/** One of my circles in the overview. Owner view (`/api/me/circles`). */
+export interface OwnerCircleSummary {
+  id: number
+  name: string
+  memberCount: number
+  pendingInvitationCount: number
+  /** Display names of the first few members, for the avatar stack. */
+  memberPreview: string[]
+  createdAt: string
+}
+
+export interface OwnerCircleList {
+  circles: OwnerCircleSummary[]
+  /** Circles one person may have (5). */
+  max: number
+}
+
+export interface OwnerMember {
+  userId: number
+  displayName: string
+  email: string
+  /** Where the invitation went, when the person joined with another address (D-3). */
+  invitedEmail: string | null
+  joinedAt: string
+}
+
+export type OwnerInvitationStatus = 'PENDING' | 'EXPIRED'
+
+export interface OwnerInvitation {
+  id: number
+  email: string
+  status: OwnerInvitationStatus
+  expiresAt: string
+  sentAt: string
+}
+
+export interface OwnerCircleDetail {
+  id: number
+  name: string
+  members: OwnerMember[]
+  invitations: OwnerInvitation[]
+  createdAt: string
+  updatedAt: string
+}
+
+/** Fellow members are shown by display name only. */
+export interface CirclePerson {
+  displayName: string
+}
+
+/** A circle I'm a member of (`/api/shared/circles`). `otherMembers` excludes me and the owner. */
+export interface MemberCircleSummary {
+  id: number
+  name: string
+  owner: CirclePerson
+  otherMembers: CirclePerson[]
+  joinedAt: string
+}
+
+export interface MemberCircleList {
+  circles: MemberCircleSummary[]
+}
+
+export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'EXPIRED'
+
+/** The invitation landing page (`/api/public/invitations/{token}`). */
+export interface InvitationView {
+  circleName: string
+  inviterName: string
+  invitedEmail: string
+  status: InvitationStatus
+  expiresAt: string
+  /** Present when someone is logged in. */
+  viewer: { ownCircle: boolean; alreadyMember: boolean } | null
+}
+
+export interface AcceptedInvitation {
+  circleId: number
+  circleName: string
+  ownerName: string
 }
