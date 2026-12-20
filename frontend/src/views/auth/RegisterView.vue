@@ -2,7 +2,7 @@
 import { CircleAlert } from '@lucide/vue'
 import { computed, nextTick, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import FormAlert from '@/components/ui/FormAlert.vue'
@@ -14,17 +14,27 @@ import { useAuthConfig } from '@/composables/useAuthConfig'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useLocale } from '@/composables/useLocale'
 import { PASSWORD_MIN_LENGTH } from '@/composables/usePasswordStrength'
+import { invitationPath, safeRedirect } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const { locale } = useLocale()
 const { config } = useAuthConfig()
 
-const form = reactive({ displayName: '', email: '', password: '', acceptPrivacyPolicy: false })
+/** Coming from an invitation (Phase 4): back there after registering, and the verification link returns there too. */
+const redirect = safeRedirect(route.query.redirect)
+const returnPath = invitationPath(redirect)
+const form = reactive({
+  displayName: '',
+  email: typeof route.query.email === 'string' ? route.query.email : '',
+  password: '',
+  acceptPrivacyPolicy: false,
+})
 const submitting = ref(false)
 const { fieldErrors, formError, errorCount, setField, reset, applyApiError } = useFormErrors([
   'displayName',
@@ -76,8 +86,9 @@ async function submit(): Promise<void> {
       password: form.password,
       acceptPrivacyPolicy: form.acceptPrivacyPolicy,
       locale: locale.value,
+      ...(returnPath ? { returnPath } : {}),
     })
-    await router.replace({ name: 'check-inbox' })
+    await router.replace(returnPath ?? { name: 'check-inbox' })
   } catch (error) {
     const code = applyApiError(error, {
       'password.Size': 'auth.validation.passwordTooShort',
@@ -111,7 +122,7 @@ async function focusAlert(): Promise<void> {
     />
 
     <template v-if="config?.googleEnabled">
-      <GoogleButton />
+      <GoogleButton :return-to="redirect" />
       <OrDivider />
     </template>
 
@@ -172,7 +183,9 @@ async function focusAlert(): Promise<void> {
 
     <p class="t-body text-center">
       {{ t('auth.register.haveAccount') }}
-      <RouterLink :to="{ name: 'login' }">{{ t('auth.login.submit') }}</RouterLink>
+      <RouterLink :to="{ name: 'login', query: redirect ? { redirect } : {} }">{{
+        t('auth.login.submit')
+      }}</RouterLink>
     </p>
   </AuthLayout>
 </template>

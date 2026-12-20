@@ -123,7 +123,13 @@ async function submit(): Promise<void> {
 
     <p class="t-body text-center">
       {{ t('auth.login.noAccount') }}
-      <RouterLink :to="{ name: 'register' }">{{ t('auth.login.createAccount') }}</RouterLink>
+      <RouterLink
+        :to="{
+          name: 'register',
+          query: safeRedirect(route.query.redirect) ? { redirect: route.query.redirect } : {},
+        }"
+        >{{ t('auth.login.createAccount') }}</RouterLink
+      >
     </p>
   </AuthLayout>
 </template>

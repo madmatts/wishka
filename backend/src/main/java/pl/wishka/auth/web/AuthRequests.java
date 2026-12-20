@@ -23,7 +23,14 @@ public final class AuthRequests {
 
             @NotBlank @Size(max = 100) String displayName,
             @AssertTrue boolean acceptPrivacyPolicy,
-            @Nullable @Pattern(regexp = "pl|en") String locale) {}
+            @Nullable @Pattern(regexp = "pl|en") String locale,
+            @Nullable @Pattern(regexp = RETURN_PATH) String returnPath) {}
+
+    /**
+     * Where the verification link brings the user back after confirming. Only an invitation page is allowed (Phase 4:
+     * "register from the invitation, after verifying you return to accept"), so it can't become an open redirect.
+     */
+    static final String RETURN_PATH = "/invite/[A-Za-z0-9_-]{20,100}";
 
     public record LoginRequest(
             @NotBlank @Email @Size(max = 254) String email,

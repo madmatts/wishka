@@ -1,0 +1,16 @@
+[(${inviterName})] invites you to the “[(${circleName})]” circle
+
+[(${inviterName})] uses [(${appName})] for gift lists. Once you join, you'll
+see the lists they share with this circle and can reserve a gift so nobody
+doubles it — and [(${inviterName})] won't find out what you're buying.
+
+Join the circle:
+[(${actionUrl})]
+
+The invitation is valid until [(${expiresOn})].
+
+—
+Why am I getting this email? [(${inviterName})] entered this address to
+invite you to their circle. If you don't know this person, just ignore
+this message.
+[(${appName})] · [(${appUrl})]

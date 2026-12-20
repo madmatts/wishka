@@ -1,8 +1,8 @@
 package pl.wishka.notification.api;
 
 /**
- * Every kind of notification Wishka sends. Phase 1 has the account emails, Phase 3b the early-access emails; later
- * phases add circle, reservation and list events (CLAUDE.md §3).
+ * Every kind of notification Wishka sends. Phase 1 has the account emails, Phase 3b the early-access emails, Phase 4
+ * the circle emails; later phases add reservation and list events (CLAUDE.md §3).
  */
 public enum NotificationType {
     ACCOUNT_VERIFY_EMAIL("verify-email", true, true),
@@ -10,7 +10,11 @@ public enum NotificationType {
     /** Double opt-in link for the early-access list (Phase 3b). The recipient has no account. */
     EARLY_ACCESS_CONFIRMATION("early-access-confirm", true, true),
     /** The launch-day invitation, sent once per confirmed address (D-40). Carries a one-click unsubscribe link. */
-    EARLY_ACCESS_INVITATION("early-access-invite", true, true);
+    EARLY_ACCESS_INVITATION("early-access-invite", true, true),
+    /** Invitation to a circle (Phase 4), sent to an address that may have no account yet. Holds the invite link. */
+    CIRCLE_INVITATION_RECEIVED("circle-invitation", true, true),
+    /** To the circle owner: someone accepted their invitation (Phase 4). Opt-out comes with preferences (Phase 7). */
+    CIRCLE_INVITATION_ACCEPTED("circle-invitation-accepted", false, false);
 
     private final String template;
     private final boolean mandatory;

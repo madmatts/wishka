@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: Phases 0, 1, 2, 3 and 3b done (`0.4.1` on `main`). **Next: Phase 4 (circles and invitations).**
+Status: Phases 0, 1, 2, 3 and 3b done (`0.4.1` on `main`). **Phase 4 (circles and invitations) built on `feature/phase-4` (`0.5.0`), awaiting acceptance.**
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
@@ -628,6 +628,36 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
   `/api/me/**` resources. Invitation token single-use/expiry. Register-from-invitation flow end-to-end.
 - Outbox: invitation email in invitee locale (PL/EN), accepted email to owner.
 
+### Implementation notes (2026-12-20, awaiting acceptance)
+- **Module `circle`** (`domain`, `application`, `web`), talks to `user.api` and `notification.api` only. `UserAccounts`
+  gained `findAllById` for member names.
+- **Limit of 5:** checked in `CircleService` (friendly `CIRCLE_LIMIT_REACHED`, 403, `params.max`), guaranteed by the
+  `circles_enforce_limit` trigger in `V8` (advisory lock per owner, SQLSTATE `WK001` mapped back to the same error). Test:
+  8 parallel creates at 4 circles → exactly one succeeds.
+- **Invitations:** token hashed (D-12), 7 days (D-4), link `APP_BASE_URL/invite/{token}`. Up to 10 addresses per request,
+  all or nothing (`ALREADY_MEMBER` with `params.email`, `CANNOT_JOIN_OWN_CIRCLE` for the owner's own address). Re-inviting
+  an address with an open invitation (pending, expired or declined) refreshes that row: new link, new 7 days. Resend =
+  new link, the old one stops working. Revoke deletes the row, so the link reads as `INVITATION_INVALID` (404). Accepted
+  and declined links answer `INVITATION_USED` (409), expired ones `INVITATION_EXPIRED` (410). Accept locks the row, so a
+  link can't be used twice by parallel requests.
+- **Limit on invitation emails:** 30 per owner per day (`circle-invitations`, counted in `email_rate_limits`), then
+  `TOO_MANY_REQUESTS`. Invitation emails need a confirmed address (D-6: `EMAIL_NOT_VERIFIED`).
+- **Accepting needs a confirmed email address** (read from "after verification, auto-return to the accept screen");
+  declining doesn't. Registration takes an optional `returnPath` (only `/invite/<token>` is accepted), the verification
+  link carries it as `next=`, and the verify page offers "Back to the invitation".
+- **Owner view:** members with email and, when they joined with another address, "invited x, joined as y" (D-3).
+  Pending and expired invitations are listed; **declined ones aren't shown** to the owner (open question below).
+- **Member view (`/api/shared/circles`):** display names only, never emails. Non-members get 404.
+- **Silent actions (D-4):** removing a member, leaving, deleting a circle, declining: nobody is notified.
+- **Emails:** `CIRCLE_INVITATION_RECEIVED` (invitee's account locale if the address is registered, else the inviter's),
+  `CIRCLE_INVITATION_ACCEPTED` to the owner (marked non-mandatory, so it follows preferences once Phase 7 adds them).
+- **Job:** hourly, pending invitations past expiry → `EXPIRED`; declined/expired invitations are deleted 30 days after
+  their expiry (they hold a non-user's address, §10).
+- **UI:** "Circles" with two tabs (`/circles`, `/circles?tab=member`), circle detail `/circles/:id`, invitation page
+  `/invite/:token` (public). Member row: a direct "remove from circle" button instead of the design's options menu,
+  since it is the only action. The design's "Shared: <lists>" line comes with list shares in Phase 5.
+- No new environment variables.
+
 ### Acceptance criteria (manual)
 1. Create 5 circles. The 6th shows a translated limit error.
 2. Invite an email with no account → Mailpit shows the invitation → register from it → after verifying, you're a member.
@@ -637,6 +667,8 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
 ### Risks / open questions
 - A forwarded invitation link lets whoever opens it first join (accepted trade-off of D-3). Mitigated by single use, 7-day
   expiry, the owner seeing "invited X, joined as Y" plus an "accepted" notification, and member removal.
+- ❓ Should the owner see declined invitations (e.g. "declined" badge)? Built: hidden, the address can be invited again.
+- ❓ Accepting requires a confirmed email address (Google accounts already are). Confirm this is wanted.
 
 ---
 

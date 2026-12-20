@@ -81,7 +81,8 @@ public class AuthController {
             HttpServletResponse response) {
         ipLimiter.consume(AuthLimits.REGISTER_PER_IP, ClientIp.of(request));
         Locale locale = body.locale() != null ? Locale.of(body.locale()) : SupportedLocales.normalize(requestLocale);
-        UserAccount account = registration.register(body.email(), body.password(), body.displayName(), locale);
+        UserAccount account =
+                registration.register(body.email(), body.password(), body.displayName(), locale, body.returnPath());
         Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
                 new WishkaUserPrincipal(account.id(), null), null, WishkaUserPrincipal.authorities());
         loginSession.establish(authentication, request, response);

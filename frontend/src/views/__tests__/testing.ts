@@ -19,6 +19,7 @@ export function testRouter(): Router {
         'profile',
         'notifications',
         'early-access',
+        'shared',
       ].map((name) => ({ path: `/${name}`, name, component: stub })),
       { path: '/items/new', name: 'item-new', component: stub },
       { path: '/items/:id', name: 'item', component: stub },
@@ -27,6 +28,10 @@ export function testRouter(): Router {
       { path: '/lists/new', name: 'list-new', component: stub },
       { path: '/lists/:id', name: 'list', component: stub },
       { path: '/lists/:id/edit', name: 'list-edit', component: stub },
+      { path: '/', name: 'home', component: stub },
+      { path: '/circles', name: 'circles', component: stub },
+      { path: '/circles/:id', name: 'circle', component: stub },
+      { path: '/invite/:token', name: 'invitation', component: stub },
     ],
   })
 }

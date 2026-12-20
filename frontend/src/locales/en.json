@@ -244,7 +244,8 @@
       "bannerRegion": "Email confirmation",
       "bannerTitle": "Confirm your email address",
       "bannerText": "Click the link we sent to {email}. Until then you can add 5 items — sharing and reservations unlock once you confirm.",
-      "bannerDismiss": "Hide until next login"
+      "bannerDismiss": "Hide until next login",
+      "continueInvitation": "Back to the invitation"
     },
     "forgot": {
       "title": "Forgot your password?",
@@ -337,7 +338,14 @@
     "ITEM_NOT_ACTIVE": "This item is in your archive. Restore it to add it to a list.",
     "WISHLIST_NOT_FOUND": "We couldn't find this list.",
     "WISHLIST_LIMIT_REACHED": "You already have {max} lists. Confirm your email address to create more.",
-    "CAPTCHA_FAILED": "We couldn’t confirm you’re not a robot. Refresh the page and try again."
+    "CAPTCHA_FAILED": "We couldn’t confirm you’re not a robot. Refresh the page and try again.",
+    "CIRCLE_NOT_FOUND": "We couldn't find this circle.",
+    "CIRCLE_LIMIT_REACHED": "You already have {max} circles. Delete one to add a new one.",
+    "ALREADY_MEMBER": "{email} is already in this circle.",
+    "CANNOT_JOIN_OWN_CIRCLE": "This is your own circle. You can't invite yourself or join it.",
+    "INVITATION_INVALID": "This invitation doesn't work. It may have been withdrawn, or the link is incomplete.",
+    "INVITATION_EXPIRED": "This invitation has expired. Ask for it to be sent again.",
+    "INVITATION_USED": "This invitation has already been used."
   },
   "validation": {
     "NotBlank": "This field is required.",
@@ -632,6 +640,151 @@
       "deleted": "List “{name}” deleted.",
       "added": "Added {count} item to the list. | Added {count} items to the list.",
       "orderSaved": "Order saved."
+    }
+  },
+  "circles": {
+    "tabs": {
+      "mine": "My circles",
+      "member": "Circles I'm in"
+    },
+    "overview": {
+      "new": "New circle",
+      "errorTitle": "Couldn't load your circles",
+      "emptyTitle": "Create your first circle",
+      "emptyText": "For example “Family” or “Friends”. Invite your loved ones, then share lists with them in one go.",
+      "used": "Circles used",
+      "usedOf": "{count} of {max} circles",
+      "people": "{count} person | {count} people",
+      "limit": "You already have {max} circles — enough for every occasion. To add a new one, delete one of the existing circles.",
+      "about": "A circle is your private audience for lists. Members don't see your other circles."
+    },
+    "memberOf": {
+      "emptyTitle": "You're not in any circle yet",
+      "emptyText": "When someone invites you, you'll get an email. Once you join, their lists show up in “Shared with me”.",
+      "ownedBy": "{name}'s circle",
+      "noOthers": "No other members yet.",
+      "others": "Other members: {names}",
+      "othersMore": "Other members: {names} and {count} other person | Other members: {names} and {count} other people",
+      "seeLists": "See lists",
+      "leave": "Leave",
+      "leaveTitle": "Leave the “{name}” circle?",
+      "leaveText": "You'll stop seeing the lists {name} shares with this circle. Your reservations stay. You can only come back with a new invitation.",
+      "leaveConfirm": "Leave circle",
+      "left": "You left the “{name}” circle."
+    },
+    "form": {
+      "titleNew": "New circle",
+      "create": "Create circle",
+      "titleRename": "Rename circle",
+      "save": "Save",
+      "name": "Circle name",
+      "nameHint": "For example “Family” or “Friends”. People you invite can see it.",
+      "nameRequired": "Enter a name for the circle."
+    },
+    "toast": {
+      "created": "Circle “{name}” created.",
+      "renamed": "New name saved."
+    },
+    "invite": {
+      "title": "Invite to the “{name}” circle",
+      "label": "Email addresses",
+      "placeholder": "e.g. jane.doe{'@'}mail.com",
+      "placeholderMore": "add another address",
+      "hint": "Enter one or more addresses, separated by commas or Enter.",
+      "invalid": "“{email}” isn't a complete address. Fix it or remove it.",
+      "tooMany": "You can invite at most {max} people at once.",
+      "removeEmail": "Remove {email}",
+      "whatTitle": "What will the invited person see?",
+      "whatText": "The lists you share with the “{name}” circle and who else is in it. They won't see your other circles or private items.",
+      "send": "Send {count} invitation | Send {count} invitations",
+      "sendPlain": "Send invitations",
+      "sent": "We sent {count} invitation. Valid for 7 days. | We sent {count} invitations. Valid for 7 days.",
+      "refused": {
+        "ALREADY_MEMBER": "{email} is already in this circle. Remove this address.",
+        "CANNOT_JOIN_OWN_CIRCLE": "That's your own address. Remove it from the list."
+      }
+    },
+    "detail": {
+      "title": "Circle",
+      "errorTitle": "Couldn't load this circle",
+      "members": "{count} member | {count} members",
+      "invitations": "{count} invitation | {count} invitations",
+      "options": "Circle options: rename, delete",
+      "invite": "Invite people",
+      "rename": "Rename",
+      "delete": "Delete circle",
+      "emptyTitle": "Invite the first people",
+      "emptyText": "We'll email them an invitation. Once they join, they'll see the lists you share with this circle.",
+      "membersTitle": "Members",
+      "pendingTitle": "Pending invitations",
+      "joinedAs": "invited: {invited} · joined as: {name} ({email})",
+      "expired": "Expired",
+      "expiresToday": "expires today",
+      "expiresIn": "expires in {count} day | expires in {count} days",
+      "resend": "Resend",
+      "revoke": "Withdraw",
+      "resent": "We sent the invitation to {email} again. Valid for 7 days.",
+      "revoked": "Invitation for {email} withdrawn."
+    },
+    "removeMember": {
+      "action": "Remove from circle: {name}",
+      "title": "Remove {name} from the circle?",
+      "text": "{name} will stop seeing the lists shared with the “{circle}” circle. They won't be notified. Their reservations stay.",
+      "confirm": "Remove from circle",
+      "done": "{name} was removed from the circle."
+    },
+    "delete": {
+      "title": "Delete the “{name}” circle?",
+      "text": "{count} person will lose access to the lists shared with this circle. Lists and items stay. Members won't be notified. | {count} people will lose access to the lists shared with this circle. Lists and items stay. Members won't be notified.",
+      "confirm": "Delete circle",
+      "done": "Circle “{name}” deleted."
+    }
+  },
+  "invitations": {
+    "pageTitle": "Circle invitation",
+    "title": "{name} invites you to the {circle} circle",
+    "text": "You'll see the gift lists {name} shares with this circle and can reserve what you'd like to give.",
+    "register": "Create an account and join",
+    "login": "I have an account — log in",
+    "sentTo": "The invitation was sent to {email}. You can join with another address.",
+    "joinAs": "You'll join as {name}",
+    "accept": "Join the circle",
+    "decline": "Decline",
+    "goToApp": "Go to @:app.name",
+    "unverified": {
+      "title": "Confirm your email address first",
+      "text": "Click the link we sent to {email}. Then come back here and join the circle."
+    },
+    "accepted": {
+      "title": "You're in the {name} circle",
+      "text": "You'll find the lists {name} shares in “Shared with me”.",
+      "seeLists": "See {name}'s lists"
+    },
+    "declined": {
+      "title": "Invitation declined",
+      "text": "You won't join this circle. The person who invited you won't be notified."
+    },
+    "expired": {
+      "title": "This invitation has expired",
+      "text": "Invitations are valid for 7 days. Ask {name} to send it again.",
+      "textNoName": "Invitations are valid for 7 days. Ask for it to be sent again."
+    },
+    "used": {
+      "title": "This invitation has already been used",
+      "text": "If it was you who joined, you'll find the circle under Circles.",
+      "toCircles": "Go to circles"
+    },
+    "invalid": {
+      "title": "This invitation doesn't work",
+      "text": "It may have been withdrawn, or the link is incomplete. Ask for a new invitation."
+    },
+    "own": {
+      "title": "This is your own circle",
+      "text": "You're opening an invitation you sent yourself. Pass the link on to the person you're inviting.",
+      "toCircle": "Go to the {name} circle"
+    },
+    "member": {
+      "title": "You're already in the {name} circle"
     }
   },
   "earlyAccess": {

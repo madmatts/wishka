@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.wishka.auth.domain.EmailVerificationToken;
@@ -51,6 +52,12 @@ public class EmailVerificationService {
     /** Issues a fresh link (older ones stop working) and queues the email in the same transaction. */
     @Transactional
     public void sendVerification(UserAccount account) {
+        sendVerification(account, null);
+    }
+
+    /** As {@link #sendVerification(UserAccount)}; the link also carries {@code returnPath} (validated by the caller). */
+    @Transactional
+    public void sendVerification(UserAccount account, @Nullable String returnPath) {
         Instant now = clock.instant();
         tokens.invalidateAll(account.id(), now);
         TokenHasher.Token token = TokenHasher.generate();
@@ -58,7 +65,7 @@ public class EmailVerificationService {
         notifications.publish(NotificationEvent.of(
                 NotificationType.ACCOUNT_VERIFY_EMAIL,
                 Recipient.user(account.id()),
-                Map.of("actionUrl", links.verifyEmail(token.raw()))));
+                Map.of("actionUrl", links.verifyEmail(token.raw(), returnPath))));
     }
 
     /** "Resend" from the banner: at most once a minute; a no-op for an already verified account. */

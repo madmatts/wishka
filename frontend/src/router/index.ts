@@ -104,6 +104,14 @@ const router = createRouter({
       meta: { titleKey: 'privacy.title' },
     },
     {
+      // The circle invitation link from the email (Phase 4). Public: logged-out visitors register or log in here.
+      path: '/invite/:token',
+      name: 'invitation',
+      component: () => import('@/views/invite/InvitationView.vue'),
+      props: (route) => ({ token: String(route.params.token) }),
+      meta: { titleKey: 'invitations.pageTitle' },
+    },
+    {
       path: '/auth/complete',
       name: 'oauth-complete',
       component: () => import('@/views/auth/OAuthCompleteView.vue'),
@@ -168,8 +176,15 @@ const router = createRouter({
         {
           path: 'circles',
           name: 'circles',
-          component: () => import('@/views/app/ComingSoonView.vue'),
+          component: () => import('@/views/circles/CirclesView.vue'),
           meta: { titleKey: 'nav.circles' },
+        },
+        {
+          path: 'circles/:id(\\d+)',
+          name: 'circle',
+          component: () => import('@/views/circles/CircleDetailView.vue'),
+          props: (route) => ({ id: Number(route.params.id) }),
+          meta: { titleKey: 'circles.detail.title', parent: 'circles' },
         },
         {
           path: 'shared',
@@ -209,6 +224,13 @@ const router = createRouter({
 /** Where to send a visitor after login: only same-app paths, never an absolute URL (open redirect). */
 export function safeRedirect(value: unknown): string | undefined {
   return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//')
+    ? value
+    : undefined
+}
+
+/** Invitation pages are the only place a verification link may bring the user back to (backend: RETURN_PATH). */
+export function invitationPath(value: unknown): string | undefined {
+  return typeof value === 'string' && /^\/invite\/[A-Za-z0-9_-]{20,100}$/.test(value)
     ? value
     : undefined
 }

@@ -1,0 +1,15 @@
+[(${memberName})] joined your “[(${circleName})]” circle
+
+[# th:if="${otherAddress == 'true'}"]The invitation you sent to [(${invitedEmail})] was accepted.
+[(${memberName})] joined with the address [(${memberEmail})].[/][# th:unless="${otherAddress == 'true'}"]The invitation you sent to [(${invitedEmail})] was accepted.[/]
+
+From now on, [(${memberName})] sees the lists you share with the
+“[(${circleName})]” circle.
+
+View the circle:
+[(${actionUrl})]
+
+—
+Why am I getting this email? This person accepted an invitation sent from
+your [(${appName})] account.
+[(${appName})] · [(${appUrl})]

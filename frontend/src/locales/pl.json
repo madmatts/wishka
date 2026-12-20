@@ -244,7 +244,8 @@
       "bannerRegion": "Potwierdzenie adresu e-mail",
       "bannerTitle": "Potwierdź swój adres e-mail",
       "bannerText": "Kliknij link, który wysłaliśmy na {email}. Do tego czasu możesz dodać 5 rzeczy — udostępnianie i rezerwacje odblokują się po potwierdzeniu.",
-      "bannerDismiss": "Ukryj do następnego logowania"
+      "bannerDismiss": "Ukryj do następnego logowania",
+      "continueInvitation": "Wróć do zaproszenia"
     },
     "forgot": {
       "title": "Nie pamiętasz hasła?",
@@ -337,7 +338,14 @@
     "ITEM_NOT_ACTIVE": "Ta rzecz jest w archiwum. Przywróć ją, żeby dodać ją do listy.",
     "WISHLIST_NOT_FOUND": "Nie znaleźliśmy tej listy.",
     "WISHLIST_LIMIT_REACHED": "Masz już {max} list. Potwierdź adres e-mail, żeby utworzyć więcej.",
-    "CAPTCHA_FAILED": "Nie udało się potwierdzić, że nie jesteś robotem. Odśwież stronę i spróbuj ponownie."
+    "CAPTCHA_FAILED": "Nie udało się potwierdzić, że nie jesteś robotem. Odśwież stronę i spróbuj ponownie.",
+    "CIRCLE_NOT_FOUND": "Nie znaleźliśmy tego kręgu.",
+    "CIRCLE_LIMIT_REACHED": "Masz już {max} kręgów. Żeby dodać nowy, usuń jeden z istniejących.",
+    "ALREADY_MEMBER": "{email} już należy do tego kręgu.",
+    "CANNOT_JOIN_OWN_CIRCLE": "To Twój własny krąg. Nie możesz zaprosić do niego siebie ani do niego dołączyć.",
+    "INVITATION_INVALID": "To zaproszenie nie działa. Mogło zostać cofnięte albo link jest niepełny.",
+    "INVITATION_EXPIRED": "To zaproszenie wygasło. Poproś o wysłanie go jeszcze raz.",
+    "INVITATION_USED": "To zaproszenie zostało już użyte."
   },
   "validation": {
     "NotBlank": "To pole jest wymagane.",
@@ -632,6 +640,151 @@
       "deleted": "Usunięto listę „{name}”.",
       "added": "Dodano {count} rzecz do listy. | Dodano {count} rzeczy do listy. | Dodano {count} rzeczy do listy.",
       "orderSaved": "Zapisano kolejność."
+    }
+  },
+  "circles": {
+    "tabs": {
+      "mine": "Moje kręgi",
+      "member": "Kręgi, do których należę"
+    },
+    "overview": {
+      "new": "Nowy krąg",
+      "errorTitle": "Nie udało się wczytać kręgów",
+      "emptyTitle": "Załóż pierwszy krąg",
+      "emptyText": "Na przykład „Rodzina” albo „Przyjaciele”. Zaprosisz do niego bliskich, a potem jednym ruchem udostępnisz im listy.",
+      "used": "Wykorzystane kręgi",
+      "usedOf": "{count} z {max} kręgów",
+      "people": "{count} osoba | {count} osoby | {count} osób",
+      "limit": "Masz już {max} kręgów — tyle wystarczy na wszystkie okazje. Żeby dodać nowy, usuń jeden z istniejących.",
+      "about": "Krąg to Twoja prywatna grupa odbiorców list. Członkowie nie widzą Twoich innych kręgów."
+    },
+    "memberOf": {
+      "emptyTitle": "Nie należysz jeszcze do żadnego kręgu",
+      "emptyText": "Gdy ktoś Cię zaprosi, dostaniesz e-mail. Po dołączeniu jego listy pojawią się w „Udostępnione mi”.",
+      "ownedBy": "Krąg osoby: {name}",
+      "noOthers": "Na razie nie ma tu innych członków.",
+      "others": "Inni członkowie: {names}",
+      "othersMore": "Inni członkowie: {names} i {count} inna osoba | Inni członkowie: {names} i {count} inne osoby | Inni członkowie: {names} i {count} innych osób",
+      "seeLists": "Zobacz listy",
+      "leave": "Opuść",
+      "leaveTitle": "Opuścić krąg „{name}”?",
+      "leaveText": "Przestaniesz widzieć listy, które {name} udostępnia temu kręgowi. Twoje rezerwacje zostaną. Wrócić możesz tylko na nowe zaproszenie.",
+      "leaveConfirm": "Opuść krąg",
+      "left": "Opuściłeś(-aś) krąg „{name}”."
+    },
+    "form": {
+      "titleNew": "Nowy krąg",
+      "create": "Utwórz krąg",
+      "titleRename": "Zmień nazwę kręgu",
+      "save": "Zapisz",
+      "name": "Nazwa kręgu",
+      "nameHint": "Na przykład „Rodzina” albo „Przyjaciele”. Widzą ją zaproszone osoby.",
+      "nameRequired": "Wpisz nazwę kręgu."
+    },
+    "toast": {
+      "created": "Utworzono krąg „{name}”.",
+      "renamed": "Zapisano nową nazwę."
+    },
+    "invite": {
+      "title": "Zaproś do kręgu „{name}”",
+      "label": "Adresy e-mail",
+      "placeholder": "np. imie.nazwisko{'@'}poczta.pl",
+      "placeholderMore": "dodaj kolejny adres",
+      "hint": "Wpisz jeden lub kilka adresów, oddziel je przecinkiem lub Enterem.",
+      "invalid": "„{email}” to niepełny adres. Popraw go albo usuń.",
+      "tooMany": "Naraz możesz zaprosić najwyżej {max} osób.",
+      "removeEmail": "Usuń {email}",
+      "whatTitle": "Co zobaczy zaproszona osoba?",
+      "whatText": "Listy, które udostępnisz kręgowi „{name}”, i kto jeszcze do niego należy. Nie zobaczy Twoich innych kręgów ani prywatnych rzeczy.",
+      "send": "Wyślij {count} zaproszenie | Wyślij {count} zaproszenia | Wyślij {count} zaproszeń",
+      "sendPlain": "Wyślij zaproszenia",
+      "sent": "Wysłaliśmy {count} zaproszenie. Ważne 7 dni. | Wysłaliśmy {count} zaproszenia. Ważne 7 dni. | Wysłaliśmy {count} zaproszeń. Ważne 7 dni.",
+      "refused": {
+        "ALREADY_MEMBER": "{email} już należy do tego kręgu. Usuń ten adres.",
+        "CANNOT_JOIN_OWN_CIRCLE": "To Twój własny adres. Usuń go z listy."
+      }
+    },
+    "detail": {
+      "title": "Krąg",
+      "errorTitle": "Nie udało się wczytać kręgu",
+      "members": "{count} członek | {count} członków | {count} członków",
+      "invitations": "{count} zaproszenie | {count} zaproszenia | {count} zaproszeń",
+      "options": "Opcje kręgu: zmień nazwę, usuń",
+      "invite": "Zaproś osoby",
+      "rename": "Zmień nazwę",
+      "delete": "Usuń krąg",
+      "emptyTitle": "Zaproś pierwsze osoby",
+      "emptyText": "Wyślemy im e-mail z zaproszeniem. Po dołączeniu zobaczą listy, które udostępnisz temu kręgowi.",
+      "membersTitle": "Członkowie",
+      "pendingTitle": "Oczekujące zaproszenia",
+      "joinedAs": "zaproszono: {invited} · dołączył(a) jako: {name} ({email})",
+      "expired": "Wygasło",
+      "expiresToday": "wygasa dziś",
+      "expiresIn": "wygasa za {count} dzień | wygasa za {count} dni | wygasa za {count} dni",
+      "resend": "Wyślij ponownie",
+      "revoke": "Cofnij",
+      "resent": "Wysłaliśmy zaproszenie ponownie na {email}. Ważne 7 dni.",
+      "revoked": "Cofnięto zaproszenie dla {email}."
+    },
+    "removeMember": {
+      "action": "Usuń z kręgu: {name}",
+      "title": "Usunąć osobę {name} z kręgu?",
+      "text": "{name} przestanie widzieć listy udostępnione kręgowi „{circle}”. Nie dostanie o tym powiadomienia. Jej rezerwacje zostaną.",
+      "confirm": "Usuń z kręgu",
+      "done": "Usunięto osobę {name} z kręgu."
+    },
+    "delete": {
+      "title": "Usunąć krąg „{name}”?",
+      "text": "{count} osoba straci dostęp do list udostępnionych temu kręgowi. Listy i rzeczy zostaną. Członkowie nie dostaną powiadomienia. | {count} osoby stracą dostęp do list udostępnionych temu kręgowi. Listy i rzeczy zostaną. Członkowie nie dostaną powiadomienia. | {count} osób straci dostęp do list udostępnionych temu kręgowi. Listy i rzeczy zostaną. Członkowie nie dostaną powiadomienia.",
+      "confirm": "Usuń krąg",
+      "done": "Usunięto krąg „{name}”."
+    }
+  },
+  "invitations": {
+    "pageTitle": "Zaproszenie do kręgu",
+    "title": "{name} zaprasza Cię do kręgu {circle}",
+    "text": "Zobaczysz listy prezentów, które {name} udostępni temu kręgowi, i zarezerwujesz to, co chcesz podarować.",
+    "register": "Załóż konto i dołącz",
+    "login": "Mam konto — zaloguj się",
+    "sentTo": "Zaproszenie wysłano na {email}. Możesz dołączyć z innym adresem.",
+    "joinAs": "Dołączysz jako {name}",
+    "accept": "Dołącz do kręgu",
+    "decline": "Odrzuć",
+    "goToApp": "Przejdź do @:app.name",
+    "unverified": {
+      "title": "Najpierw potwierdź adres e-mail",
+      "text": "Kliknij link, który wysłaliśmy na {email}. Potem wróć tutaj i dołącz do kręgu."
+    },
+    "accepted": {
+      "title": "Jesteś w kręgu {name}",
+      "text": "Listy, które udostępni {name}, znajdziesz w „Udostępnione mi”.",
+      "seeLists": "Zobacz listy: {name}"
+    },
+    "declined": {
+      "title": "Zaproszenie odrzucone",
+      "text": "Nie dołączysz do tego kręgu. Zaproszający nie dostanie o tym powiadomienia."
+    },
+    "expired": {
+      "title": "To zaproszenie wygasło",
+      "text": "Zaproszenia są ważne 7 dni. Poproś osobę {name}, żeby wysłała je jeszcze raz.",
+      "textNoName": "Zaproszenia są ważne 7 dni. Poproś o wysłanie go jeszcze raz."
+    },
+    "used": {
+      "title": "To zaproszenie zostało już użyte",
+      "text": "Jeśli to Ty dołączyłeś(-aś), krąg znajdziesz w zakładce Kręgi.",
+      "toCircles": "Przejdź do kręgów"
+    },
+    "invalid": {
+      "title": "To zaproszenie nie działa",
+      "text": "Mogło zostać cofnięte albo link jest niepełny. Poproś o nowe zaproszenie."
+    },
+    "own": {
+      "title": "To Twój własny krąg",
+      "text": "Otwierasz zaproszenie, które sam(a) wysłałeś(-aś). Przekaż link osobie, którą zapraszasz.",
+      "toCircle": "Przejdź do kręgu {name}"
+    },
+    "member": {
+      "title": "Już należysz do kręgu {name}"
     }
   },
   "earlyAccess": {

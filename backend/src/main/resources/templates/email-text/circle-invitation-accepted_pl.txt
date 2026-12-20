@@ -1,0 +1,14 @@
+[(${memberName})] dołączył(a) do kręgu „[(${circleName})]”
+
+[# th:if="${otherAddress == 'true'}"]Zaproszenie wysłane na [(${invitedEmail})] zostało przyjęte.
+[(${memberName})] dołączył(a) z adresem [(${memberEmail})].[/][# th:unless="${otherAddress == 'true'}"]Zaproszenie wysłane na [(${invitedEmail})] zostało przyjęte.[/]
+
+Od teraz [(${memberName})] widzi listy udostępnione kręgowi „[(${circleName})]”.
+
+Zobacz krąg:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Ta osoba przyjęła zaproszenie wysłane
+z Twojego konta [(${appName})].
+[(${appName})] · [(${appUrl})]
