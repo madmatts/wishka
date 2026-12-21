@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: Phases 0, 1, 2, 3, 3b and 4 done (`0.5.0` on `main`). **Phase 4b (account required: full circle membership after email confirmation, D-45) built on `feature/phase-4b` (`0.6.0`), awaiting acceptance.** Next: Phase 5.
+Status: Phases 0, 1, 2, 3, 3b, 4 and 4b done (`0.6.0` on `main`). **Phase 5 (sharing and giver views) built on `feature/phase-5` (`0.7.0`), awaiting acceptance.** Next: Phase 6.
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
@@ -723,7 +723,7 @@ invitation links. Decided 2026-12-21 (D-45), Phase 4 was already on `main` (`0.5
 - `POST /api/invitations/{token}/accept`: response gains `pendingVerification`.
 - `GET /api/me/circles/{id}`: invitations gain `claimedByName` (null when not claimed).
 
-### Implementation notes (2026-12-21, awaiting acceptance)
+### Implementation notes (2026-12-21, merged as `0.6.0`)
 - All 7 steps above done. `EmailVerified` is a plain Spring application event: `UserAccountService.markEmailVerified`
   publishes it only on the unconfirmed → confirmed transition, and `CircleInvitationService.onEmailVerified`
   (`@EventListener`, same transaction) locks the user's pending claims and turns the valid ones into memberships. If
@@ -774,7 +774,7 @@ separation becomes a hard rule here.
   `reservation..` or any `*Giver*`/`*Public*` DTO.
 
 ### Flyway migrations
-- `V9__p5_list_shares.sql`
+- `V10__p5_list_shares.sql` (V9 went to Phase 4b)
 
 ### API endpoints
 - `PUT /api/me/wishlists/{id}/shares` `{circleIds[]}`, `GET /api/me/wishlists/{id}/shares`
@@ -782,7 +782,7 @@ separation becomes a hard rule here.
 - `GET /api/public/lists/{token}`
 
 ### i18n keys
-- `sharing.*`, `giver.*`, `public.*`, `errors.LIST_NOT_FOUND` (also used for "not shared with you", so nothing leaks).
+- `sharing.*`, `giver.*`, `public.*`, `errors.WISHLIST_NOT_FOUND` (from Phase 3; also used for "not shared with you", so nothing leaks).
 
 ### Tests
 - Access matrix (owner / circle member / member of other circle / random user / anonymous) × (shared/unshared,
@@ -791,6 +791,29 @@ separation becomes a hard rule here.
 - Removing a circle share / removing a member revokes access immediately.
 - Spoiler harness (see §Spoiler protection) gets wired here. It runs with the reservation table empty until Phase 6.
 
+### Implementation notes (2026-12-21, awaiting acceptance)
+- Module `sharing` talks to the others only through new `api` types: `wishlist.api.Wishlists`, `item.api.GiftItems`
+  (active items only, no private note), `circle.api.Circles`. The reverse need (the owner's list views say "shared with:
+  Family") goes through `wishlist.api.WishlistAudience`, declared by `wishlist` and implemented by `sharing`: no cycle.
+- `OwnerWishlistSummary` / `OwnerWishlistDetail` got `sharedWith: [{id, name}]`.
+- `GET/PUT /api/me/wishlists/{id}/shares` returns every circle of the owner with a `shared` flag. PUT replaces the whole
+  set. Sharing needs a confirmed email (D-6), taking shares away doesn't.
+- Access is resolved on every request through `circle_members`, so removing a share, a member or a circle works at once.
+  Deleting a list or a circle removes its shares (cascade).
+- Public link: sealed `LinkView` = `OwnerLinkView {viewerIsOwner: true, list}` (built by the same code as
+  `/api/me/wishlists/{id}`) or `PublicListView {viewerIsOwner: false, ...}`. The frontend sends the owner to
+  `/lists/{id}?from=link`, the normal owner page with the hint.
+- D-31 question ("Is this your list?"): no item is rendered until it is answered; Escape and the backdrop don't close it.
+- `returnPath` accepts `/invite/<token>` and `/l/<token>`.
+- Reservation states are in the DTOs and in the UI (`GiftCard`, `ReservationBadge`, "Available" filter), but everything
+  is `AVAILABLE` until Phase 6. The filter shows up only when something is reserved.
+- Spoiler protection wired: ArchUnit (owner controllers and, transitively, owner DTOs must not reach `reservation..`,
+  `*Giver*` or `*Public*`), ESLint `app/owner-giver-separation`, and `SpoilerProtectionIT`. The latter reads the endpoint
+  list from Spring and fails on an owner-readable GET that is neither checked nor excused. **Phase 6 fills in
+  `everythingGiversCanDo`.**
+- Fixed on the way: `@:app.name.` (followed by a full stop) rendered as "app.name."; such texts now use
+  `@:{'app.name'}`. This also affected the early-access consent text.
+
 ### Acceptance criteria (manual)
 1. Share a list with "Family". A family member sees it under "Shared with me". A non-member gets "not found".
 2. Open the public link in a private window: items visible, language switchable, no login needed.
@@ -798,7 +821,9 @@ separation becomes a hard rule here.
 4. Unshare → the member loses access on refresh.
 
 ### Risks / open questions
-- None open (D-7 resolved: no reserver identity in any giver/public view).
+- D-7 resolved: no reserver identity in any giver/public view.
+- Until Phase 6 is on `main`, the public page asks visitors to create an account to reserve, but reserving doesn't exist
+  yet. Best released together with Phase 6, or with a short gap.
 
 ---
 
