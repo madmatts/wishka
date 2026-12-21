@@ -17,6 +17,8 @@ vi.mock('@/api/wishlists', () => ({
     createShareLink: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
     revokeShareLink: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
     update: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+    shares: vi.fn<(...args: unknown[]) => Promise<unknown>>().mockResolvedValue({ circles: [] }),
+    setShares: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
   },
 }))
 vi.mock('@/api/items', () => ({
@@ -31,11 +33,11 @@ const kubek = ownerItem({ id: 1, name: 'Kubek' })
 const sweter = ownerItem({ id: 2, name: 'Sweter', url: null, price: null })
 const lampka = ownerItem({ id: 3, name: 'Lampka' })
 
-async function mountView() {
+async function mountView(fromPublicLink = false) {
   const router = testRouter()
   await router.push('/lists/7')
   const wrapper = mount(ListDetailView, {
-    props: { id: 7 },
+    props: { id: 7, fromPublicLink },
     attachTo: document.body,
     global: { plugins: plugins('pl', router), stubs: { teleport: true } },
   })
@@ -148,6 +150,70 @@ describe('ListDetailView', () => {
     expect(wishlistsApi.createShareLink).toHaveBeenCalledWith(7)
     expect((document.querySelector('[data-testid="share-url"]') as HTMLInputElement).value).toBe(
       'https://wishka.pl/l/abc',
+    )
+  })
+
+  it('shares the list with a circle as soon as the switch is flipped', async () => {
+    const family = { id: 3, name: 'Rodzina', memberCount: 6, shared: false }
+    const work = { id: 4, name: 'Praca', memberCount: 3, shared: true }
+    vi.mocked(wishlistsApi.get).mockResolvedValue(
+      detail({ items: [kubek], sharedWith: [{ id: 4, name: 'Praca' }] }),
+    )
+    vi.mocked(wishlistsApi.shares).mockResolvedValueOnce({ circles: [family, work] })
+    vi.mocked(wishlistsApi.setShares).mockResolvedValue({
+      circles: [{ ...family, shared: true }, work],
+    })
+
+    const { wrapper } = await mountView()
+    expect(wrapper.get('[data-testid="share-status"]').text()).toBe('Udostępniona: Praca')
+    buttonWithText('Udostępnij listę').click()
+    await flushPromises()
+    const rows = document.querySelectorAll('[data-testid="share-circle"]')
+    expect(rows[0]!.textContent).toContain('6 osób')
+    rows[0]!.querySelector('input')!.click()
+    await flushPromises()
+
+    expect(wishlistsApi.setShares).toHaveBeenCalledWith(7, [3, 4])
+    expect(wrapper.get('[data-testid="share-status"]').text()).toBe('Udostępniona: Rodzina, Praca')
+  })
+
+  it('puts the switch back when sharing fails', async () => {
+    vi.mocked(wishlistsApi.get).mockResolvedValue(detail({ items: [kubek] }))
+    vi.mocked(wishlistsApi.shares).mockResolvedValueOnce({
+      circles: [{ id: 3, name: 'Rodzina', memberCount: 1, shared: false }],
+    })
+    vi.mocked(wishlistsApi.setShares).mockRejectedValue(new Error('offline'))
+
+    await mountView()
+    buttonWithText('Udostępnij listę').click()
+    await flushPromises()
+    const input = document.querySelector<HTMLInputElement>('[data-testid="share-circle"] input')!
+    input.click()
+    await flushPromises()
+
+    expect(input.checked).toBe(false)
+    expect(input.disabled).toBe(false)
+  })
+
+  it('suggests creating a circle when there are none', async () => {
+    vi.mocked(wishlistsApi.get).mockResolvedValue(detail({ items: [kubek] }))
+
+    await mountView()
+    buttonWithText('Udostępnij listę').click()
+    await flushPromises()
+
+    expect(document.querySelector('[data-testid="share-no-circles"]')!.textContent).toContain(
+      'Załóż krąg',
+    )
+  })
+
+  it('explains the owner view when it was opened from the own public link', async () => {
+    vi.mocked(wishlistsApi.get).mockResolvedValue(detail({ items: [kubek] }))
+
+    const { wrapper } = await mountView(true)
+
+    expect(wrapper.get('[data-testid="own-link-hint"]').text()).toContain(
+      'Tak widzą Twoją listę inni',
     )
   })
 })

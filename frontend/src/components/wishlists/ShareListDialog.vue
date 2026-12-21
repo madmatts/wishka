@@ -5,14 +5,21 @@ import { useI18n } from 'vue-i18n'
 
 import BaseDialog from '@/components/ui/BaseDialog.vue'
 import { useToastStore } from '@/stores/toast'
-import type { ShareLink } from '@/types/api'
+import type { ShareLink, SharedCircle } from '@/types/api'
+import CircleShares from './CircleShares.vue'
 
 /**
- * "Share list" (design P3 share): the public link (create, copy, regenerate with a warning, turn off). Sharing with
- * circles joins this panel in Phase 5. Regenerate and turn off ask first, in the same dialog.
+ * "Share list" (design P3 share): the public link (create, copy, regenerate with a warning, turn off). Above it,
+ * one switch per circle (design P5 share-circles). Regenerate and turn off ask first, in the same dialog.
  */
-const props = defineProps<{ shareLink: ShareLink | null; busy?: boolean }>()
-const emit = defineEmits<{ close: []; create: []; regenerate: []; revoke: [] }>()
+const props = defineProps<{ wishlistId: number; shareLink: ShareLink | null; busy?: boolean }>()
+const emit = defineEmits<{
+  close: []
+  create: []
+  regenerate: []
+  revoke: []
+  circles: [sharedWith: SharedCircle[]]
+}>()
 
 const { t } = useI18n()
 const toast = useToastStore()
@@ -88,6 +95,8 @@ function confirm(): void {
     </div>
   </BaseDialog>
   <BaseDialog v-else :title="t('lists.share.title')" @close="emit('close')">
+    <CircleShares :wishlist-id="wishlistId" @changed="emit('circles', $event)" />
+    <hr class="border-border m-0 w-full border-t" />
     <section class="flex flex-col gap-3">
       <h3 class="t-label flex items-center gap-2">
         <Link class="icon" aria-hidden="true" />{{ t('lists.share.publicLink') }}

@@ -245,7 +245,8 @@
       "bannerTitle": "Confirm your email address",
       "bannerText": "Click the link we sent to {email}. Until then you can add 5 items — sharing and reservations unlock once you confirm.",
       "bannerDismiss": "Hide until next login",
-      "continueInvitation": "Back to the invitation"
+      "continueInvitation": "Back to the invitation",
+      "continueList": "Back to the list"
     },
     "forgot": {
       "title": "Forgot your password?",
@@ -585,7 +586,8 @@
       "emptyTitle": "This list is empty",
       "emptyText": "Add items you already have in My items, or a new item from a link.",
       "addFromItems": "Add from my items",
-      "errorTitle": "We couldn't load this list"
+      "errorTitle": "We couldn't load this list",
+      "sharedWith": "Shared with: {names}"
     },
     "picker": {
       "title": "Add from my items",
@@ -616,8 +618,8 @@
     "share": {
       "title": "Share list",
       "publicLink": "Public link",
-      "noLinkText": "Anyone with the link can see the list and reserve a gift, even without an account.",
-      "linkText": "Anyone with the link can see the list and reserve a gift.",
+      "noLinkText": "Anyone with the link can see the list, even without an account. Reserving a gift needs an account.",
+      "linkText": "Anyone with the link can see the list. Reserving a gift needs an account.",
       "create": "Create link",
       "linkLabel": "Link to the list",
       "copy": "Copy",
@@ -632,7 +634,12 @@
       "revokeConfirm": "Turn off link",
       "created": "The link is ready.",
       "regenerated": "We created a new link. The old one no longer works.",
-      "revoked": "Link turned off."
+      "revoked": "Link turned off.",
+      "circles": "Share with circles",
+      "withCircle": "Share with circle {name}",
+      "circlesHint": "Changes are saved right away.",
+      "noCirclesText": "You don’t have any circles yet. A circle is, for example, “Family”: you invite people once, then share lists with them with a single switch.",
+      "newCircle": "Create a circle"
     },
     "toast": {
       "created": "List “{name}” created.",
@@ -640,6 +647,10 @@
       "deleted": "List “{name}” deleted.",
       "added": "Added {count} item to the list. | Added {count} items to the list.",
       "orderSaved": "Order saved."
+    },
+    "ownLink": {
+      "title": "This is how others see your list",
+      "text": "Reservation information is hidden from you."
     }
   },
   "circles": {
@@ -806,7 +817,7 @@
     "form": {
       "email": "Email address",
       "emailInvalid": "Enter a full address, e.g. john{'@'}mail.com",
-      "consent": "Send me an email invitation to @:app.name. I can unsubscribe at any time. {policy}",
+      "consent": "Send me an email invitation to @:{'app.name'}. I can unsubscribe at any time. {policy}",
       "policyLink": "Privacy policy",
       "consentRequired": "Tick the box so we can send you the invitation.",
       "submit": "Sign me up",
@@ -867,6 +878,60 @@
       "listInitials": "AN",
       "listMeta": "{date} · {count} item | {date} · {count} items",
       "caption": "App preview"
+    }
+  },
+  "giver": {
+    "overview": {
+      "errorTitle": "We couldn’t load the lists shared with you",
+      "emptyTitle": "No one has shared a list with you yet",
+      "emptyText": "When someone adds you to their circle and shares a list, you’ll see it here. Lists from a link open without that.",
+      "circles": "circle “{names}” | circles: {names}"
+    },
+    "list": {
+      "ownedBy": "{name}’s list",
+      "empty": "There’s nothing on this list yet. Check back later.",
+      "unavailableTitle": "This list is no longer available to you",
+      "unavailableText": "The owner may have stopped sharing it or removed you from the circle.",
+      "backToShared": "Back to shared lists"
+    },
+    "filter": {
+      "label": "Show",
+      "all": "All ({count})",
+      "available": "Available ({count})"
+    },
+    "status": {
+      "AVAILABLE": "Available",
+      "RESERVED": "Reserved",
+      "RESERVED_BY_YOU": "Reserved by you",
+      "due": "Buy by {date}"
+    },
+    "item": {
+      "openShop": "Open in {shop}",
+      "openShopFor": "Open in {shop}: {name}",
+      "description": "{name}’s description",
+      "goneTitle": "This item is no longer on the list",
+      "goneText": "The owner may have removed it or already has it.",
+      "backToList": "Back to the list"
+    }
+  },
+  "public": {
+    "goToApp": "Go to @:app.name",
+    "invalid": {
+      "title": "This link no longer works",
+      "text": "The list’s owner may have turned it off or changed it. Ask the person who sent it to you for a new one.",
+      "about": "What is @:{'app.name'}?"
+    },
+    "ask": {
+      "title": "Is this your list?",
+      "text": "If it is, log in so you don’t spoil the surprise. We’ll hide what people have reserved.",
+      "notMine": "Not my list, continue",
+      "once": "We won’t ask again on this device."
+    },
+    "account": {
+      "title": "Want to give something from this list?",
+      "text": "Reserving needs a @:app.name account. Once you confirm your email address, you’ll come back to this list.",
+      "register": "Create an account to reserve",
+      "login": "I have an account"
     }
   }
 }

@@ -245,7 +245,8 @@
       "bannerTitle": "Potwierdź swój adres e-mail",
       "bannerText": "Kliknij link, który wysłaliśmy na {email}. Do tego czasu możesz dodać 5 rzeczy — udostępnianie i rezerwacje odblokują się po potwierdzeniu.",
       "bannerDismiss": "Ukryj do następnego logowania",
-      "continueInvitation": "Wróć do zaproszenia"
+      "continueInvitation": "Wróć do zaproszenia",
+      "continueList": "Wróć do listy"
     },
     "forgot": {
       "title": "Nie pamiętasz hasła?",
@@ -585,7 +586,8 @@
       "emptyTitle": "Lista jest pusta",
       "emptyText": "Dodaj rzeczy, które już masz w Moich rzeczach, albo nową rzecz z linku.",
       "addFromItems": "Dodaj z moich rzeczy",
-      "errorTitle": "Nie udało się wczytać listy"
+      "errorTitle": "Nie udało się wczytać listy",
+      "sharedWith": "Udostępniona: {names}"
     },
     "picker": {
       "title": "Dodaj z moich rzeczy",
@@ -616,8 +618,8 @@
     "share": {
       "title": "Udostępnij listę",
       "publicLink": "Link publiczny",
-      "noLinkText": "Każdy, kto ma link, zobaczy listę i może zarezerwować prezent — także bez konta.",
-      "linkText": "Każdy, kto ma link, zobaczy listę i może zarezerwować prezent.",
+      "noLinkText": "Każdy, kto ma link, zobaczy listę, także bez konta. Do rezerwacji prezentu potrzebne jest konto.",
+      "linkText": "Każdy, kto ma link, zobaczy listę. Do rezerwacji prezentu potrzebne jest konto.",
       "create": "Utwórz link",
       "linkLabel": "Link do listy",
       "copy": "Kopiuj",
@@ -632,7 +634,12 @@
       "revokeConfirm": "Wyłącz link",
       "created": "Link jest gotowy.",
       "regenerated": "Utworzyliśmy nowy link. Stary już nie działa.",
-      "revoked": "Link wyłączony."
+      "revoked": "Link wyłączony.",
+      "circles": "Udostępnij kręgom",
+      "withCircle": "Udostępnij kręgowi {name}",
+      "circlesHint": "Zmiany zapisują się od razu.",
+      "noCirclesText": "Nie masz jeszcze kręgów. Krąg to np. „Rodzina” — zapraszasz bliskich raz, a potem udostępniasz im listy jednym przełącznikiem.",
+      "newCircle": "Załóż krąg"
     },
     "toast": {
       "created": "Utworzono listę „{name}”.",
@@ -640,6 +647,10 @@
       "deleted": "Usunięto listę „{name}”.",
       "added": "Dodano {count} rzecz do listy. | Dodano {count} rzeczy do listy. | Dodano {count} rzeczy do listy.",
       "orderSaved": "Zapisano kolejność."
+    },
+    "ownLink": {
+      "title": "Tak widzą Twoją listę inni",
+      "text": "Informacje o rezerwacjach są przed Tobą ukryte."
     }
   },
   "circles": {
@@ -806,7 +817,7 @@
     "form": {
       "email": "Adres e-mail",
       "emailInvalid": "Wpisz pełny adres, np. jan{'@'}poczta.pl",
-      "consent": "Chcę dostać e-mail z zaproszeniem do @:app.name. Mogę się wypisać w każdej chwili. {policy}",
+      "consent": "Chcę dostać e-mail z zaproszeniem do @:{'app.name'}. Mogę się wypisać w każdej chwili. {policy}",
       "policyLink": "Polityka prywatności",
       "consentRequired": "Zaznacz zgodę, żebyśmy mogli wysłać zaproszenie.",
       "submit": "Zapisz mnie",
@@ -867,6 +878,60 @@
       "listInitials": "AN",
       "listMeta": "{date} · {count} rzecz | {date} · {count} rzeczy | {date} · {count} rzeczy",
       "caption": "Podgląd aplikacji"
+    }
+  },
+  "giver": {
+    "overview": {
+      "errorTitle": "Nie udało się wczytać udostępnionych list",
+      "emptyTitle": "Nikt jeszcze nie udostępnił Ci listy",
+      "emptyText": "Gdy ktoś doda Cię do swojego kręgu i udostępni listę, zobaczysz ją tutaj. Listę z linku otworzysz bez tego.",
+      "circles": "krąg „{names}” | kręgi: {names} | kręgi: {names}"
+    },
+    "list": {
+      "ownedBy": "Lista osoby: {name}",
+      "empty": "Na tej liście nie ma jeszcze żadnych rzeczy. Zajrzyj tu później.",
+      "unavailableTitle": "Ta lista nie jest już dla Ciebie dostępna",
+      "unavailableText": "Właściciel mógł przestać ją udostępniać albo usunąć Cię z kręgu.",
+      "backToShared": "Wróć do udostępnionych"
+    },
+    "filter": {
+      "label": "Pokaż",
+      "all": "Wszystkie ({count})",
+      "available": "Dostępne ({count})"
+    },
+    "status": {
+      "AVAILABLE": "Dostępne",
+      "RESERVED": "Zarezerwowane",
+      "RESERVED_BY_YOU": "Zarezerwowane przez Ciebie",
+      "due": "Kupisz do {date}"
+    },
+    "item": {
+      "openShop": "Otwórz w {shop}",
+      "openShopFor": "Otwórz w {shop}: {name}",
+      "description": "Opis od: {name}",
+      "goneTitle": "Tej rzeczy nie ma już na liście",
+      "goneText": "Właściciel mógł ją usunąć albo już ją ma.",
+      "backToList": "Wróć do listy"
+    }
+  },
+  "public": {
+    "goToApp": "Przejdź do @:app.name",
+    "invalid": {
+      "title": "Ten link już nie działa",
+      "text": "Właściciel listy mógł go wyłączyć albo zmienić. Poproś o nowy link osobę, która Ci go wysłała.",
+      "about": "Czym jest @:{'app.name'}?"
+    },
+    "ask": {
+      "title": "Czy to Twoja lista?",
+      "text": "Jeśli tak, zaloguj się, żeby nie zepsuć sobie niespodzianki — nie pokażemy Ci wtedy, co ktoś zarezerwował.",
+      "notMine": "To nie moja lista — dalej",
+      "once": "Nie zapytamy ponownie na tym urządzeniu."
+    },
+    "account": {
+      "title": "Chcesz podarować coś z tej listy?",
+      "text": "Do rezerwacji potrzebne jest konto w @:{'app.name'}. Po potwierdzeniu adresu e-mail wrócisz do tej listy.",
+      "register": "Załóż konto, żeby zarezerwować",
+      "login": "Mam już konto"
     }
   }
 }

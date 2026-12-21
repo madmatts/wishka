@@ -14,7 +14,7 @@ import { useAuthConfig } from '@/composables/useAuthConfig'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useLocale } from '@/composables/useLocale'
 import { PASSWORD_MIN_LENGTH } from '@/composables/usePasswordStrength'
-import { invitationPath, safeRedirect } from '@/router'
+import { verificationReturnPath, safeRedirect } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -26,9 +26,9 @@ const auth = useAuthStore()
 const { locale } = useLocale()
 const { config } = useAuthConfig()
 
-/** Coming from an invitation (Phase 4): back there after registering, and the verification link returns there too. */
+/** Coming from an invitation or a public list: back there after registering, and the verification link returns there too. */
 const redirect = safeRedirect(route.query.redirect)
-const returnPath = invitationPath(redirect)
+const returnPath = verificationReturnPath(redirect)
 const form = reactive({
   displayName: '',
   email: typeof route.query.email === 'string' ? route.query.email : '',

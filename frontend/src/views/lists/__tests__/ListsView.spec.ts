@@ -63,6 +63,25 @@ describe('ListsView', () => {
     expect(cards[2]!.text()).not.toContain('Inna')
   })
 
+  it('names the circles a list is shared with instead of calling it private', async () => {
+    vi.mocked(wishlistsApi.list).mockResolvedValue({
+      wishlists: [
+        summary({
+          sharedWith: [
+            { id: 1, name: 'Rodzina' },
+            { id: 2, name: 'Praca' },
+          ],
+        }),
+      ],
+    })
+
+    const { wrapper } = await mountView()
+
+    const card = wrapper.get('[data-testid="list-card"]').text()
+    expect(card).toContain('Rodzina, Praca')
+    expect(card).not.toContain('Prywatna')
+  })
+
   it('never shows anything about reservations on the owner view (golden rule 1)', async () => {
     vi.mocked(wishlistsApi.list).mockResolvedValue({ wishlists: [summary()] })
 

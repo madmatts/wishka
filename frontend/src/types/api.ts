@@ -39,7 +39,7 @@ export interface RegisterRequest {
   displayName: string
   acceptPrivacyPolicy: boolean
   locale: 'pl' | 'en'
-  /** An invitation page (`/invite/<token>`) the verification link brings the user back to (Phase 4). */
+  /** An invitation (`/invite/<token>`) or public list (`/l/<token>`) the verification link brings the user back to. */
   returnPath?: string
 }
 
@@ -98,6 +98,21 @@ export interface ShareLink {
   createdAt: string
 }
 
+export interface SharedCircle {
+  id: number
+  name: string
+}
+
+/** One of my circles and whether it sees the list (`/api/me/wishlists/{id}/shares`). */
+export interface CircleShare extends SharedCircle {
+  memberCount: number
+  shared: boolean
+}
+
+export interface ListShares {
+  circles: CircleShare[]
+}
+
 /** A list on the owner's overview (`/api/me/wishlists`). Never carries reservation data (golden rule 1). */
 export interface WishlistSummary {
   id: number
@@ -109,6 +124,8 @@ export interface WishlistSummary {
   /** Active items only; archived ones are hidden (D-8). */
   itemCount: number
   shareLink: ShareLink | null
+  /** The owner's circles that see the list (Phase 5). */
+  sharedWith: SharedCircle[]
   createdAt: string
   updatedAt: string
 }
@@ -122,6 +139,8 @@ export interface WishlistDetail {
   occasionDate: string | null
   items: OwnerItem[]
   shareLink: ShareLink | null
+  /** The owner's circles that see the list (Phase 5). */
+  sharedWith: SharedCircle[]
   createdAt: string
   updatedAt: string
 }

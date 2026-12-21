@@ -3,6 +3,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  EyeOff,
   GripVertical,
   Link,
   ListPlus,
@@ -12,6 +13,7 @@ import {
   RefreshCw,
   Share2,
   TriangleAlert,
+  Users,
 } from '@lucide/vue'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -37,7 +39,11 @@ import type { OwnerItem, WishlistDetail, WishlistRequest } from '@/types/api'
  * One list, owner view (design P3 list): its items in order, add from the pool, new item, remove, reorder, edit and
  * share. Owner view: no reservation data anywhere (golden rule 1).
  */
-const props = defineProps<{ id: number }>()
+const props = defineProps<{
+  id: number
+  /** The owner opened their own public link (D-31, golden rule 1): say that others see it differently. */
+  fromPublicLink?: boolean
+}>()
 
 const { t } = useI18n()
 const router = useRouter()
@@ -83,6 +89,9 @@ onBeforeUnmount(() => page.setTitle(null))
 // Item menu actions (edit, bought, received, delete) work as in "My items"; archived items drop off the list.
 const { pendingDelete, setStatus, askDelete, confirmDelete } = useItemActions(load)
 
+const sharedNames = computed(() =>
+  (list.value?.sharedWith ?? []).map((circle) => circle.name).join(', '),
+)
 const itemsCaption = computed(() =>
   list.value
     ? t('lists.overview.itemCount', { count: list.value.items.length }, list.value.items.length)
@@ -325,6 +334,14 @@ async function finishReorder(): Promise<void> {
       </button>
     </Teleport>
 
+    <div v-if="fromPublicLink" class="banner banner-info" role="note" data-testid="own-link-hint">
+      <EyeOff class="icon" aria-hidden="true" />
+      <div>
+        <strong>{{ t('lists.ownLink.title') }}</strong>
+        <p>{{ t('lists.ownLink.text') }}</p>
+      </div>
+    </div>
+
     <OccasionBadge
       :occasion="list.occasion"
       :label="list.occasionLabel"
@@ -343,12 +360,19 @@ async function finishReorder(): Promise<void> {
           @click="shareOpen = true"
         >
           <span class="thumb bg-primary-50 text-primary-700 size-10">
-            <Link v-if="list.shareLink" class="icon" aria-hidden="true" />
+            <Users v-if="sharedNames" class="icon" aria-hidden="true" />
+            <Link v-else-if="list.shareLink" class="icon" aria-hidden="true" />
             <Lock v-else class="icon" aria-hidden="true" />
           </span>
-          <span class="flex flex-1 flex-col">
-            <span class="t-label">
-              {{ list.shareLink ? t('lists.detail.publicShared') : t('lists.detail.private') }}
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="t-label" data-testid="share-status">
+              {{
+                sharedNames
+                  ? t('lists.detail.sharedWith', { names: sharedNames })
+                  : list.shareLink
+                    ? t('lists.detail.publicShared')
+                    : t('lists.detail.private')
+              }}
             </span>
             <span class="t-caption">
               {{
@@ -417,10 +441,14 @@ async function finishReorder(): Promise<void> {
         </template>
       </div>
 
-      <!-- Desktop: who can see the list (circles join in Phase 5) -->
+      <!-- Desktop: who can see the list -->
       <aside class="section-card hidden lg:flex">
         <h2 class="t-h3">{{ t('lists.detail.whoSees') }}</h2>
         <div class="rows">
+          <div v-for="circle in list.sharedWith" :key="circle.id" class="row-item">
+            <span class="lead"><Users class="icon" aria-hidden="true" /></span>
+            <span class="t-label min-w-0 flex-1 truncate">{{ circle.name }}</span>
+          </div>
           <div class="row-item">
             <span class="lead"><Link class="icon" aria-hidden="true" /></span>
             <span class="flex flex-1 flex-col">
@@ -453,12 +481,14 @@ async function finishReorder(): Promise<void> {
   />
   <ShareListDialog
     v-if="shareOpen && list"
+    :wishlist-id="list.id"
     :share-link="list.shareLink"
     :busy="busy"
     @close="shareOpen = false"
     @create="share('create')"
     @regenerate="share('regenerate')"
     @revoke="share('revoke')"
+    @circles="list.sharedWith = $event"
   />
   <ListFormDialog
     v-if="editing && list"
