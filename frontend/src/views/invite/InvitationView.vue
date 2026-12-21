@@ -17,8 +17,9 @@ import type { AcceptedInvitation, InvitationView } from '@/types/api'
 
 /**
  * The invitation link from the email (design P4 invite page). Anyone holding the link may join with whatever account
- * they use (D-3); joining needs a confirmed email address. Logged-out visitors register (back here after verifying)
- * or log in.
+ * they use (D-3). Only a confirmed email makes a member (D-45): an unconfirmed account that joins holds the invitation
+ * and becomes a member automatically after confirming. Logged-out visitors see only a masked address and register
+ * (back here after verifying) or log in.
  */
 const props = defineProps<{ token: string }>()
 
@@ -74,14 +75,25 @@ const state = computed(() => {
   if (view.viewer.alreadyMember) {
     return 'member'
   }
+  if (view.viewer.claimedByYou) {
+    return 'claimed'
+  }
   return user.value?.emailVerified ? 'ready' : 'unverified'
 })
 
 async function accept(): Promise<void> {
   busy.value = true
   try {
-    accepted.value = await invitationsApi.accept(props.token)
-    outcome.value = 'accepted'
+    const result = await invitationsApi.accept(props.token)
+    if (result.pendingVerification && invitation.value?.viewer) {
+      invitation.value = {
+        ...invitation.value,
+        viewer: { ...invitation.value.viewer, claimedByYou: true },
+      }
+    } else {
+      accepted.value = result
+      outcome.value = 'accepted'
+    }
   } catch (error) {
     handleAnswerError(error)
   } finally {
@@ -257,6 +269,37 @@ async function resendVerification(): Promise<void> {
       </template>
     </ResultPanel>
 
+    <ResultPanel
+      v-else-if="state === 'claimed' && user"
+      :icon="MailCheck"
+      tone="info"
+      :title="t('invitations.claimed.title')"
+      data-testid="invite-claimed"
+    >
+      <p class="t-body-lg text-text-muted max-w-80">
+        {{ t('invitations.claimed.text', { circle: invitation.circleName, email: user.email }) }}
+      </p>
+      <template #actions>
+        <button
+          type="button"
+          class="btn btn-primary btn-lg btn-block"
+          :disabled="busy"
+          @click="resendVerification"
+        >
+          {{ t('auth.verify.sendNewLink') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-block"
+          :disabled="busy"
+          data-testid="invite-decline"
+          @click="decline"
+        >
+          {{ t('invitations.claimed.decline') }}
+        </button>
+      </template>
+    </ResultPanel>
+
     <!-- A valid invitation: logged out, logged in (verified or not) -->
     <section v-else class="flex flex-col gap-5" data-testid="invitation">
       <div class="flex flex-col items-center gap-3 text-center">
@@ -279,7 +322,7 @@ async function resendVerification(): Promise<void> {
       <template v-if="state === 'loggedOut'">
         <div class="flex flex-col gap-2">
           <RouterLink
-            :to="{ name: 'register', query: { redirect: here, email: invitation.invitedEmail } }"
+            :to="{ name: 'register', query: { redirect: here } }"
             class="btn btn-primary btn-lg btn-block"
             data-testid="invite-register"
           >
@@ -293,7 +336,7 @@ async function resendVerification(): Promise<void> {
           </RouterLink>
         </div>
         <p class="t-caption text-center">
-          {{ t('invitations.sentTo', { email: invitation.invitedEmail }) }}
+          {{ t('invitations.sentTo', { email: invitation.invitedEmailHint }) }}
         </p>
       </template>
 
@@ -332,7 +375,7 @@ async function resendVerification(): Promise<void> {
           <button
             type="button"
             class="btn btn-primary btn-lg btn-block"
-            :disabled="busy || state !== 'ready'"
+            :disabled="busy"
             data-testid="invite-accept"
             @click="accept"
           >
@@ -349,7 +392,7 @@ async function resendVerification(): Promise<void> {
           </button>
         </div>
         <p
-          v-if="invitation.invitedEmail !== user.email.toLowerCase()"
+          v-if="invitation.invitedEmail && invitation.invitedEmail !== user.email.toLowerCase()"
           class="t-caption text-center"
         >
           {{ t('invitations.sentTo', { email: invitation.invitedEmail }) }}

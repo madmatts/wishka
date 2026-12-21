@@ -724,7 +724,8 @@
       "resend": "Wyślij ponownie",
       "revoke": "Cofnij",
       "resent": "Wysłaliśmy zaproszenie ponownie na {email}. Ważne 7 dni.",
-      "revoked": "Cofnięto zaproszenie dla {email}."
+      "revoked": "Cofnięto zaproszenie dla {email}.",
+      "awaiting": "czeka na potwierdzenie konta: {name}"
     },
     "removeMember": {
       "action": "Usuń z kręgu: {name}",
@@ -752,8 +753,13 @@
     "decline": "Odrzuć",
     "goToApp": "Przejdź do @:app.name",
     "unverified": {
-      "title": "Najpierw potwierdź adres e-mail",
-      "text": "Kliknij link, który wysłaliśmy na {email}. Potem wróć tutaj i dołącz do kręgu."
+      "title": "Potwierdź adres e-mail, aby zostać członkiem",
+      "text": "Możesz już kliknąć „Dołącz do kręgu”: zachowamy zaproszenie dla Ciebie. Członkiem kręgu zostaniesz, gdy klikniesz link, który wysłaliśmy na {email}."
+    },
+    "claimed": {
+      "title": "Prawie gotowe: potwierdź adres e-mail",
+      "text": "Zaproszenie do kręgu {circle} czeka na Ciebie i nikt inny już go nie użyje. Kliknij link, który wysłaliśmy na {email}, a dołączysz automatycznie.",
+      "decline": "Rezygnuję z zaproszenia"
     },
     "accepted": {
       "title": "Jesteś w kręgu {name}",

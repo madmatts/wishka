@@ -29,8 +29,17 @@ public final class CircleViews {
             @Nullable String invitedEmail,
             Instant joinedAt) {}
 
-    /** @param status {@code PENDING} or {@code EXPIRED} (declined invitations aren't listed) */
-    public record OwnerInvitation(long id, String email, InvitationStatus status, Instant expiresAt, Instant sentAt) {}
+    /**
+     * @param status {@code PENDING} or {@code EXPIRED} (declined invitations aren't listed)
+     * @param claimedByName who accepted it and still has to confirm their email (D-45), else null
+     */
+    public record OwnerInvitation(
+            long id,
+            String email,
+            InvitationStatus status,
+            Instant expiresAt,
+            Instant sentAt,
+            @Nullable String claimedByName) {}
 
     public record OwnerCircleDetail(
             long id,
@@ -55,20 +64,28 @@ public final class CircleViews {
     public record MemberPerson(String displayName, boolean you) {}
 
     /**
-     * The invitation landing page. Shows only the circle name and who invites (plan, Phase 4) plus the invited address.
+     * The invitation landing page: the circle name and who invites (plan, Phase 4).
      *
-     * @param viewer present when someone is logged in: whether it's their own circle or they're already in it
+     * @param invitedEmail the address it went to, only for a logged-in viewer (D-45), else null
+     * @param invitedEmailHint the address masked ({@code an***@gmail.com}), always present
+     * @param viewer present when someone is logged in: own circle, already a member, or they claimed it (D-45)
      */
     public record InvitationView(
             String circleName,
             String inviterName,
-            String invitedEmail,
+            @Nullable String invitedEmail,
+            String invitedEmailHint,
             InvitationStatus status,
             Instant expiresAt,
             @Nullable Viewer viewer) {}
 
-    public record Viewer(boolean ownCircle, boolean alreadyMember) {}
+    public record Viewer(boolean ownCircle, boolean alreadyMember, boolean claimedByYou) {}
 
-    /** After accepting: where the new member goes next ("Zobacz listy Anny"). */
-    public record AcceptedInvitation(long circleId, String circleName, String ownerName) {}
+    /**
+     * After accepting: where the new member goes next ("Zobacz listy Anny").
+     *
+     * @param pendingVerification the account's email isn't confirmed yet: the invitation is claimed and the membership
+     *     starts once the email is confirmed (D-45)
+     */
+    public record AcceptedInvitation(long circleId, String circleName, String ownerName, boolean pendingVerification) {}
 }

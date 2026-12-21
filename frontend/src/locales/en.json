@@ -724,7 +724,8 @@
       "resend": "Resend",
       "revoke": "Withdraw",
       "resent": "We sent the invitation to {email} again. Valid for 7 days.",
-      "revoked": "Invitation for {email} withdrawn."
+      "revoked": "Invitation for {email} withdrawn.",
+      "awaiting": "awaiting account confirmation: {name}"
     },
     "removeMember": {
       "action": "Remove from circle: {name}",
@@ -752,8 +753,13 @@
     "decline": "Decline",
     "goToApp": "Go to @:app.name",
     "unverified": {
-      "title": "Confirm your email address first",
-      "text": "Click the link we sent to {email}. Then come back here and join the circle."
+      "title": "Confirm your email address to become a member",
+      "text": "You can click “Join the circle” now: we'll hold the invitation for you. You become a member once you click the link we sent to {email}."
+    },
+    "claimed": {
+      "title": "Almost there: confirm your email address",
+      "text": "Your invitation to the {circle} circle is waiting for you and nobody else can use it now. Click the link we sent to {email} and you'll join automatically.",
+      "decline": "I don't want to join"
     },
     "accepted": {
       "title": "You're in the {name} circle",

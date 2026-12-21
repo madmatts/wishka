@@ -28,6 +28,7 @@ public interface UserAccounts {
     /** Removes the password. Throws {@code LAST_LOGIN_METHOD} if it is the only way to log in. */
     void removePassword(long userId);
 
+    /** Confirms the email; on the actual transition publishes {@link EmailVerified} in the same transaction. */
     void markEmailVerified(long userId);
 
     /** Links an external login. Throws {@code PROVIDER_ALREADY_LINKED} if it belongs to another user. */

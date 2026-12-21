@@ -60,3 +60,7 @@ over, or remove the line here once the canvas matches.
   czarne", "Puzzle 1000 elementów — Kraków nocą" (EN alike). Sources and crops: `frontend/src/assets/earlyaccess/SOURCES.md`.
 - `items.form.namePlaceholder` no longer names a brand: "np. Klocki konstrukcyjne — domek na drzewie" /
   "e.g. Building blocks — tree house".
+
+**Phase 4b: account required (2026-12-21, D-45)**
+- No deviation: the canvas has the 4b states on page "P4 · Kręgi", row "4b: konto wymagane (D-45)" (mobile only; the
+  desktop invitation page uses the same panels in the centred auth layout).

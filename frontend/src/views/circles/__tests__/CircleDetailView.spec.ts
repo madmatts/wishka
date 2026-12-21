@@ -49,7 +49,11 @@ describe('CircleDetailView', () => {
     )
     const invitations = wrapper.findAll('[data-testid="invitation-row"]')
     expect(invitations[0]!.text()).toContain('wygasa za 5 dni')
+    expect(invitations[0]!.get('[data-testid="invitation-awaiting"]').text()).toBe(
+      'czeka na potwierdzenie konta: Wujek Staszek',
+    )
     expect(invitations[1]!.text()).toContain('Wygasło')
+    expect(invitations[1]!.find('[data-testid="invitation-awaiting"]').exists()).toBe(false)
     expect(wrapper.html().toLowerCase()).not.toMatch(/rezerwacj(a|e|i) .*(tadeusz|krystyna)/)
   })
 

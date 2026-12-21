@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: Phases 0, 1, 2, 3 and 3b done (`0.4.1` on `main`). **Phase 4 (circles and invitations) built on `feature/phase-4` (`0.5.0`), awaiting acceptance.**
+Status: Phases 0, 1, 2, 3, 3b and 4 done (`0.5.0` on `main`). **Phase 4b (account required: full circle membership after email confirmation, D-45) built on `feature/phase-4b` (`0.6.0`), awaiting acceptance.** Next: Phase 5.
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
@@ -58,7 +58,7 @@ The exact versions get pinned in `pom.xml` / `package.json` in Phase 0, and Phas
 | `/api/auth/**` | anonymous / auth flows | no |
 | `/api/me/**` | **owner** (own items, lists, circles, profile, prefs) | **never** |
 | `/api/shared/**` | logged-in giver (lists shared with me via a circle) | yes, giver DTOs |
-| `/api/public/**` | anonymous link visitor and guest reservation flow | "reserved" only, no names |
+| `/api/public/**` | anonymous link visitor (read-only, D-45) | "reserved" only, no names |
 | `/api/reservations/**` | the giver's *own* reservations ("My reservations") | yes, about others' items only |
 | `/api/notifications/**`, `/api/push/**` | recipient's own inbox and devices | only events addressed to the recipient |
 
@@ -466,7 +466,7 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
 - Unsubscribe (`POST /api/public/early-access/unsubscribe` `{token}`): hard-deletes the row. Idempotent: an unknown
   token (row already deleted) still returns success, so the page always says "Wypisaliśmy Cię".
 - Turnstile: server-side verification service in `common/security` (`TURNSTILE_SECRET_KEY`, Cloudflare test keys in
-  dev and tests). Built here and reused by Phase 6 guest reservations.
+  dev and tests). Built here. (Phase 6 guest reservations were dropped by D-45, so early access is its only user for now.)
 - Rate limits (D-10): per IP in memory (`IpRateLimiter`, e.g. 10/h) and per email in the existing `email_rate_limits`
   table (e.g. 3 confirmation emails per 24 h). Over the limit → the same `202`, no email (no enumeration).
 - **Retention (D-42):**
@@ -668,7 +668,84 @@ Decisions for this phase: **D-39 … D-44** (see Decisions). Operations (going p
 - A forwarded invitation link lets whoever opens it first join (accepted trade-off of D-3). Mitigated by single use, 7-day
   expiry, the owner seeing "invited X, joined as Y" plus an "accepted" notification, and member removal.
 - ❓ Should the owner see declined invitations (e.g. "declined" badge)? Built: hidden, the address can be invited again.
-- ❓ Accepting requires a confirmed email address (Google accounts already are). Confirm this is wanted.
+- ✅ Accepting requires a confirmed email address: confirmed 2026-12-21 and extended by D-45 / Phase 4b (an unconfirmed
+  account claims the invitation and joins automatically after confirming).
+
+---
+
+## Phase 4b — Account required: full membership after email confirmation (D-45)
+
+**Goal:** nobody uses Wishka socially without an account. Registering **and** confirming the email is what makes a person
+a full circle member who may later reserve and react. Closes the Phase 4 risks around anonymous viewers and forwarded
+invitation links. Decided 2026-12-21 (D-45), Phase 4 was already on `main` (`0.5.0`).
+
+### Scope
+- **Claim on accept.** `POST /api/invitations/{token}/accept` by a logged-in account with an **unconfirmed** email no
+  longer fails with `EMAIL_NOT_VERIFIED`: it *claims* the invitation for that account (`claimed_by_user_id`,
+  `claimed_at`) and answers `pendingVerification: true`. From then on nobody else can accept or decline the link
+  (`INVITATION_USED`); the claimer can still decline. A confirmed account joins at once, as before.
+- **Automatic join after confirmation.** The `user` module publishes `EmailVerified(userId)` (`user.api`) whenever an
+  account goes from unconfirmed to confirmed (verification link, password reset, Google linking). `circle` listens in
+  the same transaction and turns every still-valid claim of that user into membership, with the usual
+  `CIRCLE_INVITATION_ACCEPTED` email to the owner. A claim doesn't extend the 7 days: an invitation that expires before
+  the email is confirmed expires as usual (the owner can resend; resend and re-invite clear the claim).
+- **Landing page for people without a session.** `GET /api/public/invitations/{token}` returns the circle name, the
+  inviter's name and a masked address hint (`an***@gmail.com`), **never the full address**. The full address is
+  returned only to a logged-in viewer. The page asks to create an account or log in (registration no longer pre-fills
+  the address). A logged-in viewer who claimed it sees "confirm your email and you'll join automatically" with a resend
+  button; anyone else sees a claimed invitation as already used.
+- **Owner view.** A claimed invitation shows "awaiting account confirmation" with the claimer's display name.
+- **Rules recorded for later phases** (no code now, nothing to change yet): public links stay viewable without an
+  account but are read-only (Phase 5, with a "create an account to reserve" call to action); **no guest reservations**,
+  reserving needs a confirmed account (Phase 6); unconfirmed accounts can't reserve (D-6).
+
+### Implementation steps
+1. Docs: CLAUDE.md (no guest reservations, full member = account + confirmed email + accepted invitation) and this plan
+   (D-45, Phases 5–8 adjusted).
+2. `V9__p4b_invitation_claims.sql`: `claimed_by_user_id` (FK users, `ON DELETE SET NULL`), `claimed_at`, partial index on
+   pending claims.
+3. `user.api.EmailVerified` event, published by `UserAccountService.markEmailVerified` only on the actual transition.
+4. `Invitation.claim/isClaimedByOther`, `renew` clears the claim; `CircleInvitationService.accept` claims or joins,
+   `decline` respects the claim, `completeClaims(userId)` on `EmailVerified`, `view` masks the address for anonymous
+   viewers and reports `claimedByYou`; owner view gets `claimedByName`.
+5. Frontend: invitation page states (anonymous with hint, claim → awaiting confirmation with resend, claimed by someone
+   else = used), "awaiting account confirmation" badge in circle detail, i18n PL/EN.
+6. Tests: `CircleIT` (claim → verify → member + owner email, claim blocks others, claimer declines, claim expires,
+   anonymous view without the address, Google/reset paths via the event), Vitest for the new states.
+7. Release `0.6.0` (backend pom without `-SNAPSHOT`, frontend `npm version`).
+
+### Flyway migrations
+- `V9__p4b_invitation_claims.sql`
+
+### API changes
+- `GET /api/public/invitations/{token}`: `invitedEmail` only for a logged-in viewer (else `null`), new
+  `invitedEmailHint`, `viewer.claimedByYou`.
+- `POST /api/invitations/{token}/accept`: response gains `pendingVerification`.
+- `GET /api/me/circles/{id}`: invitations gain `claimedByName` (null when not claimed).
+
+### Implementation notes (2026-12-21, awaiting acceptance)
+- All 7 steps above done. `EmailVerified` is a plain Spring application event: `UserAccountService.markEmailVerified`
+  publishes it only on the unconfirmed → confirmed transition, and `CircleInvitationService.onEmailVerified`
+  (`@EventListener`, same transaction) locks the user's pending claims and turns the valid ones into memberships. If
+  that fails, the confirmation rolls back with it, so a confirmed account never misses its membership.
+- A claim by another account makes the link read as `ACCEPTED` ("already used") to logged-in viewers. Anonymous viewers
+  still see it as pending (we can't tell whether they are the claimer); accepting then answers `INVITATION_USED`.
+- Masking: first 2 characters of the local part (1 if it has ≤ 2), `***`, then the full domain.
+- `CircleIT` +3 tests (17): claim → confirm → member + owner email, claim blocks others, claimer declines, resend
+  clears the claim, expired claim, several claims completed at once. Vitest: claimed and waiting states, masked hint,
+  awaiting caption. Design deviations in `docs/design/README.md`.
+- No new environment variables.
+
+### Acceptance criteria (manual)
+1. Invite an address with no account, open the link in a private window: circle and inviter are shown, the address only
+   masked. Register → "Join" → "confirm your email". Open the confirmation email → you're a member, the owner gets
+   "accepted" in Mailpit, the owner's circle detail shows the member.
+2. Before confirming, open the same link logged in as someone else: it reads as already used.
+3. The owner sees "awaiting account confirmation" next to the claimed invitation; resending it clears the claim.
+
+### Risks / open questions
+- A claim by an unconfirmed account holds the invitation until it expires. If it was the wrong person, the owner
+  resends (new link, claim cleared) or revokes.
 
 ---
 
@@ -690,7 +767,9 @@ separation becomes a hard rule here.
   page with a hint "this is how your list looks… (no reservation info shown)".
 - A giver who is also the owner of a *different* list sees normal giver views. Owner opening `/shared/lists/{ownId}` → 404.
 - Frontend: "Share with circles" panel on the list. "Shared with me" view (lists grouped by owner), giver list view,
-  public list view (no login required, language from browser, switcher).
+  public list view (no login required, language from browser, switcher). The public view is **read-only** (D-45): no
+  reserve button for anonymous visitors, instead "Create an account to reserve" / "Log in", which return to the list
+  (`returnPath` extended to `/l/<token>`).
 - ArchUnit (enabled now): classes in `..web.owner..` and every controller mapped under `/api/me/**` must not depend on
   `reservation..` or any `*Giver*`/`*Public*` DTO.
 
@@ -725,28 +804,25 @@ separation becomes a hard rule here.
 
 ## Phase 6 — Reservations and conflicts
 
-**Goal:** givers reserve items without the owner ever finding out. Guests reserve through a confirmed email flow. Conflicts
-reach only the reserver.
+**Goal:** givers reserve items without the owner ever finding out. Only logged-in accounts with a confirmed email reserve
+(D-45: no guest reservations). Conflicts reach only the reserver.
 
 ### Scope
 **Backend (`reservation` module)**
 - `Reservation` per CLAUDE.md + `fulfilled_at`, `cancelled_reason`. **Partial unique index**
-  `ON reservations(item_id) WHERE status IN ('PENDING','CONFIRMED')`. That guarantees one active reservation per item
+  `ON reservations(item_id) WHERE status = 'CONFIRMED'`. That guarantees one active reservation per item
   across all lists (golden rule 3). Concurrency: the unique-violation → `RESERVATION_TAKEN`.
 - **Reservations never write to the `items` row** (no `updated_at`/`version` bump). This is a spoiler requirement.
-- Logged-in reserve: allowed only through a list the giver can see (circle or token). Owner can't reserve own item
-  (409 is fine here: the owner calling a giver endpoint on their own item is a 404, same as "not visible").
-- Guest reserve (`/api/public/lists/{token}/items/{itemId}/reservation`): name, email, locale, Turnstile token
-  (server-side verify built in Phase 3b, dev uses Cloudflare test keys) → `PENDING`, `expires_at = now + 24h` → outbox
-  `GUEST_RESERVATION_CONFIRMATION_REQUEST` (confirm + cancel links, guest locale). The item is blocked while pending.
-- Confirm / cancel by token (hashed, single-use for confirm. Cancel stays valid until the reservation ends).
-- Rate limiting (D-10: IP in memory, email in DB): per IP and per email on guest endpoints (e.g. 5/h per email, 20/h per IP), plus Turnstile.
-- Expiry job `@Scheduled` every 5 min: `PENDING` & `expires_at < now` → `EXPIRED` + `RESERVATION_EXPIRED` to the reserver.
+- Reserve: logged-in account with a **confirmed email** only (D-6, D-45), allowed only through a list the giver can see
+  (circle or token). Owner can't reserve own item (the owner calling a giver endpoint on their own item is a 404, same
+  as "not visible"). An anonymous link visitor gets the register/login call to action, never a reservation form.
+- ~~Guest reserve~~ dropped by D-45 (2026-12-21): no guest endpoint, no `PENDING` state, no confirm/cancel tokens, no
+  Turnstile on reservations. A per-user rate limit on reserve/cancel stays (D-10, per user id in the DB).
 - **Due date (D-37):** every reservation has `due_at`. Chosen by the reserver. Otherwise the occasion date of the list
   it was reserved through (if set and in the future). Otherwise now + 7 days. The reserver can extend it to a specific date
-  (guests via the manage link in their email). The reserver gets notified of the due date and reminded before it
+  The reserver gets notified of the due date and reminded before it
   (`RESERVATION_DUE_SOON`). No action by `due_at` → reservation ends, the item is released, and the reserver gets
-  `RESERVATION_EXPIRED`. Same job as above.
+  `RESERVATION_EXPIRED`. Job `@Scheduled` every 5 min.
 - Giver cancels own reservation. Giver marks it "Bought" → `FULFILLED` (no expiry, stays blocked). Owner marks item
   `RECEIVED_AS_GIFT` → a `CONFIRMED` reservation silently becomes `FULFILLED` (D-20).
 - Giver/public views show only `available` / `reserved` / `reservedByYou`. **No reserver identity anywhere** (D-7).
@@ -759,37 +835,36 @@ reach only the reserver.
      name, URL, price or a substantial description change. Note/image/priority edits are silent (D-20).
   The conflict-request email shows the requester's display name + email (they consent by sending) with
   `Reply-To` = requester, so the reserver makes the first move (D-7).
-- Guest reserving with the list owner's email → generic `ITEM_NOT_AVAILABLE` (D-35).
-- `My reservations` for givers: `GET /api/reservations` (items reserved by me, across owners). Guests use their links.
+- `My reservations` for givers: `GET /api/reservations` (items reserved by me, across owners).
 - **Outbox recipient guard** (see Spoiler section): every reservation-category event is checked against the item owner
   before it's stored and again before delivery.
 
 **Frontend**
 - Giver list view: Reserve / Cancel / "Already reserved — ask the reserver" button (logged-in givers only, D-21), "reserved" / "reserved by you".
-- Guest reservation modal (name, email, Turnstile widget) → "check your email" state. Confirm and cancel landing pages.
+- Public list view: "Create an account to reserve" instead of a reserve button (D-45). Unconfirmed accounts see "confirm
+  your email to reserve".
 - "My reservations" view with item changes highlighted.
 
 ### Flyway migrations
 - `V10__p6_reservations.sql` (reservations + partial unique index, token hash indexes)
-- `V11__p6_rate_limit.sql` (per-email counters, D-10)
+- `V11__p6_rate_limit.sql` (per-user counters, D-10, only if `email_rate_limits` can't be reused)
 
 ### API endpoints
 - `POST /api/shared/lists/{listId}/items/{itemId}/reservation`, `DELETE` same
 - `POST /api/shared/lists/{listId}/items/{itemId}/conflict-request`
-- `POST /api/public/lists/{token}/items/{itemId}/reservation` (guest) (no guest conflict requests, D-21)
-- `POST /api/public/reservations/confirm` `{token}`, `POST /api/public/reservations/cancel` `{token}`
+- `POST /api/lists/{token}/items/{itemId}/reservation` (logged-in, confirmed account reserving through a public link; no
+  anonymous endpoint, D-45)
 - `GET /api/reservations`, `POST /api/reservations/{id}/fulfilled`, `DELETE /api/reservations/{id}`
 
 ### i18n keys
-- `reservations.*`, `conflicts.*`, `guest.*`, `email.guestConfirm.*`, `email.reservationConfirmed.*`,
+- `reservations.*`, `conflicts.*`, `email.reservationConfirmed.*`,
   `email.reservationCancelled.*`, `email.reservationExpired.*`, `email.conflictRequest.*`, `email.reservedItemChanged.*`,
-  `email.reservedItemBought.*`, `email.reservedItemDeleted.*`, `errors.RESERVATION_TAKEN`, `errors.CAPTCHA_FAILED`,
-  `errors.RESERVATION_TOKEN_INVALID`.
+  `email.reservedItemBought.*`, `email.reservedItemDeleted.*`, `errors.RESERVATION_TAKEN`.
 
 ### Tests
 - Race: 20 parallel reservations of the same item → exactly 1 succeeds. Same item via two lists → second fails.
-- Guest flow: pending blocks others. Confirm works once. Cancel link. Expiry job releases. Turnstile fail/mock.
-  Rate limits hit → 429 with ProblemDetail.
+- Anonymous and unconfirmed accounts can't reserve (401 / `EMAIL_NOT_VERIFIED`), via circle or link. Rate limit hit →
+  429 with ProblemDetail.
 - Identity test: no giver or public response ever contains a reserver's name/email (canary strings), D-7.
 - Conflicts reach the reserver in their locale. **The owner gets nothing.**
 - **Full spoiler regression suite across ALL item-returning endpoints and all notification channels** (see dedicated section).
@@ -798,14 +873,14 @@ reach only the reserver.
 1. As family member B, reserve an item on A's shared list → B sees "reserved by you". C (same circle) sees only "reserved", no name.
 2. As A (owner), open the list, the item, the pool, the archive and your own public link: **no hint anywhere**. In Mailpit
    there's nothing addressed to A.
-3. In a private window via the link: reserve as guest → Mailpit shows a confirmation email in the guest's chosen language
-   with confirm + cancel links → after confirm, the item shows "reserved" (no name).
-4. Leave a guest reservation unconfirmed. After 24 h (or by setting `expires_at` in the DB and waiting ≤5 min), it's released.
+3. In a private window via the link: the list is visible, but reserving asks to create an account. Register, confirm the
+   email, come back to the list and reserve: the item shows "reserved by you", A still sees nothing.
+4. An unconfirmed account can't reserve ("confirm your email").
 5. C clicks "ask the reserver" → B gets an email. A gets nothing.
 6. A edits the price of the reserved item → B gets "item changed". A marks it bought → B gets "owner bought it".
 
 ### Risks / open questions
-- Turnstile site key / secret per environment.
+- None open (Turnstile no longer needed here, D-45).
 
 ---
 
@@ -820,7 +895,7 @@ reach only the reserver.
   with VAPID, payload text resolved in the recipient's locale, deletes subscription on 404/410.
 - `NotificationPreference` (user, event_type, channel, enabled). Defaults: all on. Account emails are mandatory.
 - All MVP event types wired to all 3 channels (`CIRCLE_INVITATION_RECEIVED/ACCEPTED`,
-  `GUEST_RESERVATION_CONFIRMATION_REQUEST` (email-only, guests have no in-app/push), `RESERVATION_CONFIRMED/CANCELLED/
+  `RESERVATION_CONFIRMED/CANCELLED/
   EXPIRED`, `RESERVATION_CONFLICT_REQUEST`, `RESERVED_ITEM_CHANGED/BOUGHT/DELETED`, `SHARED_LIST_ITEM_ADDED` (to circle
   members of lists the item was added to. One notification per list, sent ~15 min after the last addition, D-22).
 **Frontend**
@@ -878,8 +953,7 @@ reach only the reserver.
   user's items/lists/circles/memberships/invitations/push subscriptions/notifications/sessions. Reservations they
   made: anonymised (`user_id` null) and **kept active** (D-25). If the deleted user owned items with active
   reservations, those reservers get a "list no longer exists" notification (D-25).
-- **Guest data cleanup job:** guest_name/email nulled 30 days (D-26) after reservation reaches
-  `EXPIRED/CANCELLED/FULFILLED`. Old outbox rows/deliveries purged (they contain emails) after 30 days.
+- Old outbox rows/deliveries purged (they contain emails) after 30 days. (No guest reservation data to clean up, D-45.)
 - Privacy policy page (PL/EN, static Vue route, text supplied/approved by you). If Phase 3b goes public first (D-41),
   the text must exist then, because the early-access consent links to it.
 - `deploy/docker-compose.prod.yml`: `nginx` (frontend static + `/api` proxy + `/api/images`), `backend`, `postgres:17`,
@@ -940,7 +1014,7 @@ Golden rule 1 is enforced by **four independent layers**. A spoiler leak would h
 `SpoilerProtectionIT` (Testcontainers):
 1. Build a fixture: owner O with items on several lists, shared with circles and with a link. Use a deterministic clock.
 2. **Snapshot** every owner-facing response (headers minus `Date`/`Set-Cookie`, plus body).
-3. Apply every reservation-side mutation: user reservation, guest PENDING, guest CONFIRMED, cancel, expiry, fulfilled,
+3. Apply every reservation-side mutation: user reservation (via circle and via link), cancel, expiry, fulfilled,
    conflict request type 1, and owner edits that trigger type 2. Reserver names/emails are **canary strings**
    (`ZZ_CANARY_RESERVER`, `canary-reserver@example.test`).
 4. Re-run all owner requests. Assert:
@@ -956,8 +1030,7 @@ test **fails the build**. That covers the CLAUDE.md requirement "every endpoint 
 
 ### Layer 3 — Notification guard
 - `OutboxRecipientGuard`: every event of category `RESERVATION` / `CONFLICT` carries `itemId`. On publish **and**
-  again on dispatch, if the resolved recipient is the item owner (by user id **or** by email, which also catches a guest
-  using the owner's email), the event is dropped and logged as a security warning. The test suite configures the guard to throw.
+  again on dispatch, if the resolved recipient is the item owner (by user id), the event is dropped and logged as a security warning. The test suite configures the guard to throw.
 - Tests for each event type × each channel: owner's GreenMail inbox empty, `notifications` table empty for owner,
   WireMock push endpoint received nothing for owner's subscriptions.
 - `SHARED_LIST_ITEM_ADDED` never goes to the owner (they aren't a member of their own circle, and this gets asserted anyway).
@@ -1034,13 +1107,13 @@ All decisions below are resolved unless marked ⏸ (postponed).
 - **D-20 Reservation end states** ✅ Reserver "Bought" → `FULFILLED`. Owner bought/deleted → `CANCELLED` + reserver notified.
   Owner "received as gift" → `CONFIRMED` silently becomes `FULFILLED`. "Item changed" only for name/URL/price/substantial
   description edits.
-- **D-21 Guest conflict requests** ✅ Not in MVP. Only logged-in givers can "Ask the reserver".
+- **D-21 Guest conflict requests** ✅ Not in MVP. Only logged-in givers can "Ask the reserver". (Moot since D-45.)
 - **D-22 New-item notifications** ✅ Bundled: one per list, ~15 min after the last addition.
 - **D-23 PWA manifest** ✅ Single manifest: name/short_name "Wishka", Polish description. Per-locale manifests maybe later.
 - **D-24 iPhone push testing** ✅ Cloudflare Tunnel to the dev machine during Phase 7.
 - **D-25 Account deletion** ✅ (a) Reservations made by a deleted user stay active, anonymised. (b) When an owner deletes
   their account, holders of active reservations on their items are notified that the list no longer exists.
-- **D-26 Guest data retention** ✅ Guest name/email deleted 30 days after the reservation ends.
+- **D-26 Guest data retention** ~~Guest name/email deleted 30 days after the reservation ends.~~ Superseded by D-45 (no guests).
 - **D-27 Offsite backups** ✅ None in MVP: daily `pg_dump` + image archive stay on the VPS only. Accepted risk: losing the VPS
   loses the backups. Revisit before public launch.
   Retention (2026-12-09): 7 daily + 4 weekly, nothing older than 30 days (monthly tier dropped), so deleted personal
@@ -1053,7 +1126,7 @@ All decisions below are resolved unless marked ⏸ (postponed).
 - **D-30 Data export** ✅ Postponed to the GDPR iteration before public launch.
 - **D-31 Owner opening own link logged out** ✅ Public links show an interstitial "If this is your list, log in so you
   don't spoil the surprise" (Log in / Continue), remembered per device after dismissal.
-- **D-35 Owner reserving via link** ✅ Blocked with the generic "item not available" error. No email is sent to the owner.
+- **D-35 Owner reserving via link** ✅ (Now: the owner's own account gets a 404 on a giver endpoint, D-45.) Blocked with the generic "item not available" error. No email is sent to the owner.
 
 **Early access (Phase 3b)** (resolved 2026-12-05; D-41 details open in the runbook)
 - **D-39 Early access vs. the app** ✅ (2026-12-05) Config flag `EARLY_ACCESS_ENABLED`. While it is on, logged-out
@@ -1076,6 +1149,12 @@ All decisions below are resolved unless marked ⏸ (postponed).
 - **D-44 Early-access account flag** ✅ (2026-12-05) `users.early_access = true` for every account created before the
   end of `EARLY_ACCESS_LAUNCH_DATE` (family accounts included), whatever the sign-up list says. Kept for future
   perks (e.g. an "early access" badge, not in MVP).
+
+- **D-45 Account required** ✅ (2026-12-21) Wishka's social features need an account with a confirmed email. Registering
+  and confirming the email is what makes someone a **full circle member** who can reserve and react. (1) No guest
+  reservations: link visitors see the list read-only and are asked to create an account to reserve. (2) An unconfirmed
+  account that accepts an invitation claims it; membership starts automatically once the email is confirmed (Phase 4b).
+  (3) The invitation page shows people without a session only the circle, the inviter and a masked address.
 
 **Plan structure**
 - **D-19 UI from Claude Design** ✅ You provide designs per phase, made in Claude Design (light theme only in MVP).

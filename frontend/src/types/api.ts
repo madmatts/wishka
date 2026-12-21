@@ -212,6 +212,8 @@ export interface OwnerInvitation {
   status: OwnerInvitationStatus
   expiresAt: string
   sentAt: string
+  /** Who accepted it and still has to confirm their email (D-45); null when not claimed. */
+  claimedByName: string | null
 }
 
 export interface OwnerCircleDetail {
@@ -247,15 +249,20 @@ export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'EXPIRED'
 export interface InvitationView {
   circleName: string
   inviterName: string
-  invitedEmail: string
+  /** The address it went to; only for a logged-in viewer (D-45). */
+  invitedEmail: string | null
+  /** The address masked (`an***@gmail.com`), always present. */
+  invitedEmailHint: string
   status: InvitationStatus
   expiresAt: string
-  /** Present when someone is logged in. */
-  viewer: { ownCircle: boolean; alreadyMember: boolean } | null
+  /** Present when someone is logged in. `claimedByYou`: accepted while unconfirmed, joins after confirming (D-45). */
+  viewer: { ownCircle: boolean; alreadyMember: boolean; claimedByYou: boolean } | null
 }
 
 export interface AcceptedInvitation {
   circleId: number
   circleName: string
   ownerName: string
+  /** The email isn't confirmed yet: the invitation is held and membership starts after confirming (D-45). */
+  pendingVerification: boolean
 }

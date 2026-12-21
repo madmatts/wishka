@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +17,7 @@ import pl.wishka.common.error.ApiException;
 import pl.wishka.common.error.ErrorCode;
 import pl.wishka.common.i18n.SupportedLocales;
 import pl.wishka.user.api.AuthProvider;
+import pl.wishka.user.api.EmailVerified;
 import pl.wishka.user.api.LinkedLogin;
 import pl.wishka.user.api.NewUser;
 import pl.wishka.user.api.UserAccount;
@@ -28,10 +30,12 @@ import pl.wishka.user.domain.UserRepository;
 public class UserAccountService implements UserAccounts {
 
     private final UserRepository users;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    public UserAccountService(UserRepository users, Clock clock) {
+    public UserAccountService(UserRepository users, ApplicationEventPublisher events, Clock clock) {
         this.users = users;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -109,7 +113,12 @@ public class UserAccountService implements UserAccounts {
     @Override
     @Transactional
     public void markEmailVerified(long userId) {
-        load(userId).markEmailVerified(clock.instant());
+        User user = load(userId);
+        if (user.emailVerified()) {
+            return;
+        }
+        user.markEmailVerified(clock.instant());
+        events.publishEvent(new EmailVerified(userId));
     }
 
     @Override

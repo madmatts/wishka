@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -168,10 +169,14 @@ public class CircleService {
                 })
                 .toList();
         Instant now = clock.instant();
-        List<OwnerInvitation> invitationViews = invitations
-                .findByCircleIdAndStatusInOrderBySentAtDescIdDesc(
-                        circle.getId(), List.of(InvitationStatus.PENDING, InvitationStatus.EXPIRED))
-                .stream()
+        List<Invitation> open = invitations.findByCircleIdAndStatusInOrderBySentAtDescIdDesc(
+                circle.getId(), List.of(InvitationStatus.PENDING, InvitationStatus.EXPIRED));
+        Map<Long, String> claimers = displayNames(open.stream()
+                .map(Invitation::getClaimedByUserId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList());
+        List<OwnerInvitation> invitationViews = open.stream()
                 .sorted(Comparator.comparing((Invitation invitation) -> invitation.effectiveStatus(now))
                         .thenComparing(Invitation::getSentAt, Comparator.reverseOrder()))
                 .map(invitation -> new OwnerInvitation(
@@ -179,7 +184,8 @@ public class CircleService {
                         invitation.getEmail(),
                         invitation.effectiveStatus(now),
                         invitation.getExpiresAt(),
-                        invitation.getSentAt()))
+                        invitation.getSentAt(),
+                        claimedByName(invitation, claimers, now)))
                 .toList();
         return new OwnerCircleDetail(
                 circle.getId(),
@@ -188,6 +194,15 @@ public class CircleService {
                 invitationViews,
                 circle.getCreatedAt(),
                 circle.getUpdatedAt());
+    }
+
+    /** Who claimed a still-pending invitation and is about to confirm their email (D-45), else null. */
+    private static @Nullable String claimedByName(Invitation invitation, Map<Long, String> claimers, Instant now) {
+        Long claimer = invitation.getClaimedByUserId();
+        if (claimer == null || invitation.effectiveStatus(now) != InvitationStatus.PENDING) {
+            return null;
+        }
+        return claimers.get(claimer);
     }
 
     private Map<Long, String> displayNames(List<Long> userIds) {
