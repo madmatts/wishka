@@ -1,0 +1,13 @@
+Your reservation has expired
+
+The date to buy the gift was [(${dueDate})] and the reservation wasn’t extended: [(${itemName})][# th:if="${listName != ''}"] from the “[(${listName})]” list[/]. The gift is available to others again.
+
+If you still want to buy it, reserve it again — unless someone was faster.
+
+My reservations:
+[(${actionUrl})]
+
+—
+Why am I getting this email? You have a reservation in [(${appName})].
+This message was sent automatically — please don’t reply.
+[(${appName})] · [(${appUrl})]

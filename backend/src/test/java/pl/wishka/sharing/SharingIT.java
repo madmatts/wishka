@@ -256,7 +256,8 @@ class SharingIT extends SharingFixture {
                             "price",
                             "currency",
                             "priority",
-                            "reserved");
+                            "reserved",
+                            "reservedByYou");
             assertThat(json).doesNotContain("PRYWATNA-NOTATKA").doesNotContain(ania.email());
         }
     }

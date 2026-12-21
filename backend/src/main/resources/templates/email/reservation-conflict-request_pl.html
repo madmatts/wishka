@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--/* Design P6-email-ask: to the reserver, never to the item's owner (golden rule 1). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='pl', preheader=|${askerName} pisze w sprawie zarezerwowanego prezentu.|,
+        heading=|${askerName} pyta o Twoją rezerwację|,
+        content=~{::content}, actionLabel='Zarządzaj rezerwacją', why=~{::why},
+        footerNote='Odpowiedź na tę wiadomość trafi do osoby, która pyta.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><span th:text="${askerName}">askerName</span> (<span th:text="${askerEmail}">askerEmail</span>) też chce podarować: <strong><span th:text="${itemName}">itemName</span></strong><th:block th:if="${listName != ''}"> z listy „<span th:text="${listName}">listName</span>”</th:block>.</p>
+  <p style="margin:0 0 16px;padding:12px 16px;border-left:3px solid #AE2A57;background:#F3F0EC;white-space:pre-line;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17" th:if="${message != ''}" th:text="${message}">message</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Możecie kupić prezent razem albo możesz zwolnić rezerwację. Wystarczy odpowiedzieć na tę wiadomość — trafi prosto do tej osoby.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Dlaczego dostajesz tę wiadomość?</strong> Masz rezerwację w <span th:text="${appName}">appName</span>, a inna osoba poprosiła o kontakt. Twoje dane nie zostały jej przekazane. Zobaczy je dopiero, gdy odpowiesz.</th:block>
+</body>
+</html>

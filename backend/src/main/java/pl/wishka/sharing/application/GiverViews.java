@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import pl.wishka.item.api.ItemPriority;
+import pl.wishka.reservation.api.ReservationState;
 import pl.wishka.wishlist.api.Occasion;
 
 /**
@@ -54,11 +55,18 @@ public final class GiverViews {
             ItemPriority priority,
             GiverReservation reservation) {}
 
-    /** @param dueAt only for {@code RESERVED_BY_YOU} */
+    /** @param dueAt only for {@code RESERVED_BY_YOU}, until it's bought */
     public record GiverReservation(
             GiverReservationStatus status, @Nullable Instant dueAt) {
 
-        static final GiverReservation AVAILABLE = new GiverReservation(GiverReservationStatus.AVAILABLE, null);
+        static GiverReservation of(@Nullable ReservationState state) {
+            if (state == null) {
+                return new GiverReservation(GiverReservationStatus.AVAILABLE, null);
+            }
+            return state.yours()
+                    ? new GiverReservation(GiverReservationStatus.RESERVED_BY_YOU, state.dueAt())
+                    : new GiverReservation(GiverReservationStatus.RESERVED, null);
+        }
     }
 
     public enum GiverReservationStatus {

@@ -1,0 +1,15 @@
+Rezerwacja potwierdzona
+
+Rezerwacja: [(${itemName})][# th:if="${listName != ''}"] z listy „[(${listName})]”[/]. Kup prezent do [(${dueDate})].
+
+[(${ownerName})] się nie dowie.
+
+W każdej chwili możesz oznaczyć prezent jako kupiony, zmienić termin albo anulować rezerwację. Jeśli do tego dnia nic nie zrobisz, rezerwacja wygaśnie.
+
+Zarządzaj rezerwacją:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Masz rezerwację w [(${appName})].
+Wiadomość wysłana automatycznie — nie odpowiadaj na nią.
+[(${appName})] · [(${appUrl})]

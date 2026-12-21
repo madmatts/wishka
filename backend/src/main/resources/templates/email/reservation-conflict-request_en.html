@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--/* Design P6-email-ask: to the reserver, never to the item's owner (golden rule 1). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='en', preheader=|${askerName} is writing about the gift you reserved.|,
+        heading=|${askerName} is asking about your reservation|,
+        content=~{::content}, actionLabel='Manage your reservation', why=~{::why},
+        footerNote='A reply to this message goes to the person asking.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><span th:text="${askerName}">askerName</span> (<span th:text="${askerEmail}">askerEmail</span>) would also like to give: <strong><span th:text="${itemName}">itemName</span></strong><th:block th:if="${listName != ''}"> from the “<span th:text="${listName}">listName</span>” list</th:block>.</p>
+  <p style="margin:0 0 16px;padding:12px 16px;border-left:3px solid #AE2A57;background:#F3F0EC;white-space:pre-line;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17" th:if="${message != ''}" th:text="${message}">message</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">You could buy the gift together, or you could release the reservation. Just reply to this message — it goes straight to that person.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Why am I getting this email?</strong> You have a reservation in <span th:text="${appName}">appName</span> and someone asked to get in touch. Your details haven’t been shared with them. They will only see them if you reply.</th:block>
+</body>
+</html>

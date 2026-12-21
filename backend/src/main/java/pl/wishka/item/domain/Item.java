@@ -11,6 +11,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -86,14 +87,14 @@ public class Item {
     /**
      * Replaces the editable fields.
      *
-     * @return {@code true} when a field givers rely on changed: name, link, price or description (D-20)
+     * @return {@code true} when a field givers rely on changed: name, link, price or the words of the description (D-20)
      */
     public boolean update(ItemDetails details, Instant now) {
         boolean significant = !Objects.equals(name, details.name())
                 || !Objects.equals(url, details.url())
                 || !samePrice(price, details.price())
                 || !Objects.equals(currency, details.currency())
-                || !Objects.equals(description, details.description());
+                || !sameWords(description, details.description());
         apply(details, now);
         return significant;
     }
@@ -123,6 +124,19 @@ public class Item {
 
     private static boolean samePrice(@Nullable BigDecimal a, @Nullable BigDecimal b) {
         return a == null ? b == null : b != null && a.compareTo(b) == 0;
+    }
+
+    /** Punctuation, spacing and upper or lower case aren't a substantial change (D-20). */
+    private static boolean sameWords(@Nullable String a, @Nullable String b) {
+        return words(a).equals(words(b));
+    }
+
+    private static String words(@Nullable String text) {
+        return text == null
+                ? ""
+                : text.toLowerCase(Locale.ROOT)
+                        .replaceAll("[^\\p{L}\\p{N}]+", " ")
+                        .strip();
     }
 
     public Long getId() {

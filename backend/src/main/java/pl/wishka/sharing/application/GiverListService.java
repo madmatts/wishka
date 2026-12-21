@@ -5,9 +5,11 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.wishka.circle.api.CircleMembership;
@@ -16,6 +18,8 @@ import pl.wishka.common.error.ApiException;
 import pl.wishka.common.error.ErrorCode;
 import pl.wishka.item.api.GiftItem;
 import pl.wishka.item.api.GiftItems;
+import pl.wishka.reservation.api.ReservationState;
+import pl.wishka.reservation.api.Reservations;
 import pl.wishka.sharing.application.GiverViews.GiverItemView;
 import pl.wishka.sharing.application.GiverViews.GiverListSummary;
 import pl.wishka.sharing.application.GiverViews.GiverListView;
@@ -43,14 +47,21 @@ public class GiverListService {
     private final Circles circles;
     private final GiftItems items;
     private final UserAccounts users;
+    private final Reservations reservations;
 
     public GiverListService(
-            ListShareRepository shares, Wishlists wishlists, Circles circles, GiftItems items, UserAccounts users) {
+            ListShareRepository shares,
+            Wishlists wishlists,
+            Circles circles,
+            GiftItems items,
+            UserAccounts users,
+            Reservations reservations) {
         this.shares = shares;
         this.wishlists = wishlists;
         this.circles = circles;
         this.items = items;
         this.users = users;
+        this.reservations = reservations;
     }
 
     /** Lists shared with the user, grouped by person (by name), newest list first. */
@@ -92,12 +103,10 @@ public class GiverListService {
 
     /** Throws {@code WISHLIST_NOT_FOUND} unless the list is shared with one of the user's circles. */
     public GiverListView get(long userId, long wishlistId) {
-        WishlistInfo list = wishlists
-                .findById(wishlistId)
-                .filter(found -> canView(userId, found))
-                .orElseThrow(() -> new ApiException(ErrorCode.WISHLIST_NOT_FOUND));
+        WishlistInfo list = visibleList(userId, wishlistId);
         UserAccount owner =
                 users.findById(list.ownerId()).orElseThrow(() -> new ApiException(ErrorCode.WISHLIST_NOT_FOUND));
+        Map<Long, ReservationState> reserved = reservations.among(list.itemIds(), OptionalLong.of(userId));
         return new GiverListView(
                 list.id(),
                 list.name(),
@@ -106,8 +115,16 @@ public class GiverListService {
                 list.occasionLabel(),
                 list.occasionDate(),
                 items.findActive(list.itemIds()).stream()
-                        .map(GiverListService::itemView)
+                        .map(item -> itemView(item, reserved.get(item.id())))
                         .toList());
+    }
+
+    /** The list, if one of the user's circles sees it; otherwise {@code WISHLIST_NOT_FOUND}. */
+    WishlistInfo visibleList(long userId, long wishlistId) {
+        return wishlists
+                .findById(wishlistId)
+                .filter(found -> canView(userId, found))
+                .orElseThrow(() -> new ApiException(ErrorCode.WISHLIST_NOT_FOUND));
     }
 
     private boolean canView(long userId, WishlistInfo list) {
@@ -127,8 +144,7 @@ public class GiverListService {
                         list.itemIds().stream().filter(active::contains).count());
     }
 
-    /** Everything is available until reservations exist (Phase 6). */
-    private static GiverItemView itemView(GiftItem item) {
+    private static GiverItemView itemView(GiftItem item, @Nullable ReservationState reservation) {
         return new GiverItemView(
                 item.id(),
                 item.name(),
@@ -138,6 +154,6 @@ public class GiverListService {
                 item.price(),
                 item.currency(),
                 item.priority(),
-                GiverReservation.AVAILABLE);
+                GiverReservation.of(reservation));
     }
 }

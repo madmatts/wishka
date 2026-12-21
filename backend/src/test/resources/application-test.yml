@@ -18,6 +18,8 @@ app:
   notifications:
     # Tests run the dispatcher explicitly; the schedule never fires during a test run.
     dispatch-interval: PT1H
+    # A notification that would spoil a surprise fails the test instead of being dropped (golden rule 1).
+    fail-on-spoiler: true
 
 management:
   health:

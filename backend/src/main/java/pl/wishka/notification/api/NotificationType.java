@@ -2,7 +2,7 @@ package pl.wishka.notification.api;
 
 /**
  * Every kind of notification Wishka sends. Phase 1 has the account emails, Phase 3b the early-access emails, Phase 4
- * the circle emails; later phases add reservation and list events (CLAUDE.md §3).
+ * the circle emails, Phase 6 the reservation emails; list events follow in Phase 7 (CLAUDE.md §3).
  */
 public enum NotificationType {
     ACCOUNT_VERIFY_EMAIL("verify-email", true, true),
@@ -14,16 +14,33 @@ public enum NotificationType {
     /** Invitation to a circle (Phase 4), sent to an address that may have no account yet. Holds the invite link. */
     CIRCLE_INVITATION_RECEIVED("circle-invitation", true, true),
     /** To the circle owner: someone accepted their invitation (Phase 4). Opt-out comes with preferences (Phase 7). */
-    CIRCLE_INVITATION_ACCEPTED("circle-invitation-accepted", false, false);
+    CIRCLE_INVITATION_ACCEPTED("circle-invitation-accepted", false, false),
+
+    // Phase 6. Everything below goes to the reserver only and never to the item's owner (golden rule 1).
+    RESERVATION_CONFIRMED("reservation-confirmed", false, false, true),
+    RESERVATION_CANCELLED("reservation-cancelled", false, false, true),
+    RESERVATION_DUE_SOON("reservation-due-soon", false, false, true),
+    RESERVATION_EXPIRED("reservation-expired", false, false, true),
+    /** Holds the asking person's address and message, so the payload is wiped once delivered. */
+    RESERVATION_CONFLICT_REQUEST("reservation-conflict-request", false, true, true),
+    RESERVED_ITEM_CHANGED("reserved-item-changed", false, false, true),
+    RESERVED_ITEM_BOUGHT("reserved-item-bought", false, false, true),
+    RESERVED_ITEM_DELETED("reserved-item-deleted", false, false, true);
 
     private final String template;
     private final boolean mandatory;
     private final boolean containsSecrets;
+    private final boolean aboutReservation;
 
     NotificationType(String template, boolean mandatory, boolean containsSecrets) {
+        this(template, mandatory, containsSecrets, false);
+    }
+
+    NotificationType(String template, boolean mandatory, boolean containsSecrets, boolean aboutReservation) {
         this.template = template;
         this.mandatory = mandatory;
         this.containsSecrets = containsSecrets;
+        this.aboutReservation = aboutReservation;
     }
 
     /** Template base name: {@code templates/email/<template>_<locale>.html} and {@code email-text/…txt}. */
@@ -36,8 +53,13 @@ public enum NotificationType {
         return mandatory;
     }
 
-    /** The payload holds a one-time link; it's wiped from the outbox once delivered. */
+    /** The payload holds a one-time link or personal data; it's wiped from the outbox once delivered. */
     public boolean containsSecrets() {
         return containsSecrets;
+    }
+
+    /** Says that an item is reserved: must never reach the item's owner (golden rule 1), see the recipient guard. */
+    public boolean aboutReservation() {
+        return aboutReservation;
     }
 }

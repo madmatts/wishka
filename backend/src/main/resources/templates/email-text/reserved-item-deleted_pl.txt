@@ -1,0 +1,15 @@
+Zarezerwowana rzecz została usunięta
+
+[(${ownerName})] nie ma już tej rzeczy na liście życzeń: [(${itemName})][# th:if="${listName != ''}"] z listy „[(${listName})]”[/].
+
+Nie musisz już jej kupować. Jeśli prezent jest już u Ciebie, zachowaj paragon.
+
+[(${ownerName})] nadal nie wie o rezerwacji.
+
+Moje rezerwacje:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Masz rezerwację w [(${appName})].
+Wiadomość wysłana automatycznie — nie odpowiadaj na nią.
+[(${appName})] · [(${appUrl})]

@@ -1,0 +1,25 @@
+Zarezerwowany prezent się zmienił
+
+Zmiana na liście, której właścicielem jest [(${ownerName})]: [(${itemName})][# th:if="${listName != ''}"] z listy „[(${listName})]”[/].
+
+[# th:if="${newName != ''}"]Nowa nazwa: [(${newName})]
+
+[/][# th:if="${priceChanged == 'true' and oldPrice != '' and newPrice != ''}"]Cena: [(${oldPrice})] → [(${newPrice})]
+
+[/][# th:if="${priceChanged == 'true' and oldPrice == ''}"]Dodana cena: [(${newPrice})]
+
+[/][# th:if="${priceChanged == 'true' and newPrice == ''}"]Cena została usunięta.
+
+[/][# th:if="${linkChanged == 'true'}"]Zmienił się link do sklepu.
+
+[/][# th:if="${descriptionChanged == 'true'}"]Zmienił się opis.
+
+[/]Twoja rezerwacja jest nadal ważna.
+
+Zobacz rezerwację:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Masz rezerwację w [(${appName})].
+Wiadomość wysłana automatycznie — nie odpowiadaj na nią.
+[(${appName})] · [(${appUrl})]

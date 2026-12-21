@@ -1,0 +1,15 @@
+Reservation confirmed
+
+Reserved: [(${itemName})][# th:if="${listName != ''}"] from the “[(${listName})]” list[/]. Buy the gift by [(${dueDate})].
+
+[(${ownerName})] won’t find out.
+
+You can mark the gift as bought, change the date or cancel the reservation at any time. If you do nothing by that day, the reservation will expire.
+
+Manage your reservation:
+[(${actionUrl})]
+
+—
+Why am I getting this email? You have a reservation in [(${appName})].
+This message was sent automatically — please don’t reply.
+[(${appName})] · [(${appUrl})]

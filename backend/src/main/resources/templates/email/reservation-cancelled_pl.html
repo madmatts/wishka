@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Design P6-email-cancelled: to the reserver, never to the item's owner (golden rule 1). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='pl', preheader=|Prezent znów jest dostępny dla innych.|,
+        heading='Rezerwacja anulowana',
+        content=~{::content}, actionLabel='Moje rezerwacje', why=~{::why},
+        footerNote='Wiadomość wysłana automatycznie — nie odpowiadaj na nią.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Anulowaliśmy rezerwację: <strong><span th:text="${itemName}">itemName</span></strong><th:block th:if="${listName != ''}"> z listy „<span th:text="${listName}">listName</span>”</th:block>.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Prezent znów mogą zarezerwować inni.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Dlaczego dostajesz tę wiadomość?</strong> Masz rezerwację w <span th:text="${appName}">appName</span>.</th:block>
+</body>
+</html>

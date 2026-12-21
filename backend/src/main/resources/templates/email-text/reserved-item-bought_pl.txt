@@ -1,0 +1,15 @@
+[(${ownerName})] już ma tę rzecz
+
+Właściciel listy oznaczył tę rzecz jako kupioną: [(${itemName})][# th:if="${listName != ''}"] z listy „[(${listName})]”[/].
+
+Nie musisz już jej kupować. Jeśli prezent jest już u Ciebie, zachowaj paragon.
+
+[(${ownerName})] nadal nie wie o rezerwacji.
+
+Moje rezerwacje:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Masz rezerwację w [(${appName})].
+Wiadomość wysłana automatycznie — nie odpowiadaj na nią.
+[(${appName})] · [(${appUrl})]

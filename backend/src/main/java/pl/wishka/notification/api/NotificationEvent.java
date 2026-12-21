@@ -24,6 +24,12 @@ public record NotificationEvent(
      */
     public static final String ONE_CLICK_UNSUBSCRIBE_URL = "oneClickUnsubscribeUrl";
 
+    /** Required for types {@link NotificationType#aboutReservation() about a reservation}: the recipient guard needs it. */
+    public static final String ITEM_ID = "itemId";
+
+    /** Optional parameter: where replies to the email go, instead of nowhere. */
+    public static final String REPLY_TO_EMAIL = "replyToEmail";
+
     public NotificationEvent {
         params = Map.copyOf(params);
     }

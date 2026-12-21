@@ -1,0 +1,13 @@
+Twoja rezerwacja wygasła
+
+Termin zakupu minął [(${dueDate})], a rezerwacja nie została przedłużona: [(${itemName})][# th:if="${listName != ''}"] z listy „[(${listName})]”[/]. Prezent znów jest dostępny dla innych.
+
+Jeśli nadal chcesz go kupić, zarezerwuj go ponownie — o ile nikt Cię nie wyprzedził.
+
+Moje rezerwacje:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Masz rezerwację w [(${appName})].
+Wiadomość wysłana automatycznie — nie odpowiadaj na nią.
+[(${appName})] · [(${appUrl})]

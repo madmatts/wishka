@@ -54,7 +54,12 @@ public enum ErrorCode {
     INVITATION_EXPIRED(HttpStatus.GONE),
     INVITATION_USED(HttpStatus.CONFLICT),
 
-    // Public forms (Phase 3b, reused by guest reservations in Phase 6)
+    // Reservations (Phase 6); only givers ever get these
+    RESERVATION_TAKEN(HttpStatus.CONFLICT),
+    RESERVATION_NOT_FOUND(HttpStatus.NOT_FOUND),
+    ITEM_NOT_RESERVED(HttpStatus.CONFLICT),
+
+    // Public forms (Phase 3b)
     CAPTCHA_FAILED(HttpStatus.BAD_REQUEST);
 
     private final HttpStatus status;

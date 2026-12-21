@@ -1,0 +1,13 @@
+Reservation cancelled
+
+We cancelled your reservation: [(${itemName})][# th:if="${listName != ''}"] from the “[(${listName})]” list[/].
+
+Others can reserve the gift again.
+
+My reservations:
+[(${actionUrl})]
+
+—
+Why am I getting this email? You have a reservation in [(${appName})].
+This message was sent automatically — please don’t reply.
+[(${appName})] · [(${appUrl})]

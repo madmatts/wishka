@@ -17,8 +17,6 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 import jakarta.persistence.Entity;
 import java.util.Arrays;
 import java.util.Optional;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
 import org.springframework.data.repository.Repository;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -99,9 +97,20 @@ class ModuleRulesTest {
             .transitivelyDependOnClassesThat(showReservations())
             .allowEmptyShould(false);
 
-    @Test
-    @Disabled("Phase 6: item, wishlist, circle and user modules must not depend on the reservation module")
-    void coreModulesDoNotDependOnReservations() {}
+    /** Reservations know about items and lists, never the other way round. */
+    @ArchTest
+    static final ArchRule coreModulesDoNotDependOnReservations = noClasses()
+            .that()
+            .resideInAnyPackage(
+                    "pl.wishka.item..",
+                    "pl.wishka.wishlist..",
+                    "pl.wishka.circle..",
+                    "pl.wishka.user..",
+                    "pl.wishka.notification..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("pl.wishka.reservation..")
+            .allowEmptyShould(false);
 
     private static ArchCondition<JavaClass> onlyDependOnOtherModulesThroughTheirApi() {
         return new ArchCondition<>("only depend on other modules through their api package") {

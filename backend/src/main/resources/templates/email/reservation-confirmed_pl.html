@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--/* Design P6-email-confirmed: to the reserver, never to the item's owner (golden rule 1). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='pl', preheader=|Prezent czeka na Ciebie do ${dueDate}.|,
+        heading='Rezerwacja potwierdzona',
+        content=~{::content}, actionLabel='Zarządzaj rezerwacją', why=~{::why},
+        footerNote='Wiadomość wysłana automatycznie — nie odpowiadaj na nią.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Rezerwacja: <strong><span th:text="${itemName}">itemName</span></strong><th:block th:if="${listName != ''}"> z listy „<span th:text="${listName}">listName</span>”</th:block>. Kup prezent do <span th:text="${dueDate}">dueDate</span>.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><span th:text="${ownerName}">ownerName</span> się nie dowie.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">W każdej chwili możesz oznaczyć prezent jako kupiony, zmienić termin albo anulować rezerwację. Jeśli do tego dnia nic nie zrobisz, rezerwacja wygaśnie.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Dlaczego dostajesz tę wiadomość?</strong> Masz rezerwację w <span th:text="${appName}">appName</span>.</th:block>
+</body>
+</html>

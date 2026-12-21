@@ -1,0 +1,25 @@
+The gift you reserved has changed
+
+A change on a list that belongs to [(${ownerName})]: [(${itemName})][# th:if="${listName != ''}"] from the “[(${listName})]” list[/].
+
+[# th:if="${newName != ''}"]New name: [(${newName})]
+
+[/][# th:if="${priceChanged == 'true' and oldPrice != '' and newPrice != ''}"]Price: [(${oldPrice})] → [(${newPrice})]
+
+[/][# th:if="${priceChanged == 'true' and oldPrice == ''}"]Price added: [(${newPrice})]
+
+[/][# th:if="${priceChanged == 'true' and newPrice == ''}"]The price was removed.
+
+[/][# th:if="${linkChanged == 'true'}"]The shop link has changed.
+
+[/][# th:if="${descriptionChanged == 'true'}"]The description has changed.
+
+[/]Your reservation is still valid.
+
+View your reservation:
+[(${actionUrl})]
+
+—
+Why am I getting this email? You have a reservation in [(${appName})].
+This message was sent automatically — please don’t reply.
+[(${appName})] · [(${appUrl})]

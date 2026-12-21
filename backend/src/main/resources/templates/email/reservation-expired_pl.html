@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Design P6-email-expired: to the reserver, never to the item's owner (golden rule 1). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='pl', preheader=|Termin minął, prezent wrócił na listę.|,
+        heading='Twoja rezerwacja wygasła',
+        content=~{::content}, actionLabel='Moje rezerwacje', why=~{::why},
+        footerNote='Wiadomość wysłana automatycznie — nie odpowiadaj na nią.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Termin zakupu minął <span th:text="${dueDate}">dueDate</span>, a rezerwacja nie została przedłużona: <strong><span th:text="${itemName}">itemName</span></strong><th:block th:if="${listName != ''}"> z listy „<span th:text="${listName}">listName</span>”</th:block>. Prezent znów jest dostępny dla innych.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Jeśli nadal chcesz go kupić, zarezerwuj go ponownie — o ile nikt Cię nie wyprzedził.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Dlaczego dostajesz tę wiadomość?</strong> Masz rezerwację w <span th:text="${appName}">appName</span>.</th:block>
+</body>
+</html>

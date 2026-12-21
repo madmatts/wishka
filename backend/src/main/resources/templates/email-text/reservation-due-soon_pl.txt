@@ -1,0 +1,13 @@
+[# th:if="${dueToday == 'true'}"]Dziś mija termin zakupu[/][# th:unless="${dueToday == 'true'}"]Jutro mija termin zakupu[/]
+
+Twoja rezerwacja: [(${itemName})][# th:if="${listName != ''}"] z listy „[(${listName})]”[/], prezent dla: [(${ownerName})]. Termin mija [(${dueDate})].
+
+Co z prezentem? Oznacz go jako kupiony, przedłuż termin albo zwolnij rezerwację. Jeśli nic nie zrobisz, rezerwacja wygaśnie i prezent wróci na listę.
+
+Zarządzaj rezerwacją:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Masz rezerwację w [(${appName})].
+Wiadomość wysłana automatycznie — nie odpowiadaj na nią.
+[(${appName})] · [(${appUrl})]
