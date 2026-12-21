@@ -56,10 +56,10 @@ UI languages: Polish (default) and English from day one.
 | `Wishlist` | owned by user; name, optional occasion + date, `share_token` (nullable, revocable, regenerable) |
 | `WishlistItem` | many-to-many: a list is a *selection* from the user's item pool. Items in no list are private |
 | `Circle` | owned by user, **max 5 per owner**; name |
-| `CircleMember` | registered users only; membership created by accepting an invitation |
-| `Invitation` | circle_id, email, token, status (`PENDING`, `ACCEPTED`, `DECLINED`, `EXPIRED`), expires_at. Only the circle owner invites. Invitee without an account registers first, then joins |
+| `CircleMember` | registered users with a **confirmed email** only; membership created by accepting an invitation |
+| `Invitation` | circle_id, email, token, status (`PENDING`, `ACCEPTED`, `DECLINED`, `EXPIRED`), expires_at. Only the circle owner invites. Invitee without an account registers first, then joins. An unconfirmed account that accepts *claims* the invitation (nobody else can use it); membership starts automatically once the email is confirmed |
 | `ListShare` | wishlist ↔ circle |
-| `Reservation` | item_id (unique among active reservations), user_id (nullable) **or** guest_name + guest_email + guest_locale; status `PENDING`, `CONFIRMED`, `CANCELLED`, `EXPIRED`, `FULFILLED`; confirm/cancel tokens; expires_at |
+| `Reservation` | item_id (unique among active reservations), user_id (always a registered user with a confirmed email; null only after the reserver's account is deleted); status `CONFIRMED`, `CANCELLED`, `EXPIRED`, `FULFILLED`; due_at |
 | `Notification` | in-app notification center entry: recipient, type, payload (i18n key + params), read_at |
 | `PushSubscription` | Web Push endpoint + keys per user device |
 | `OutboxEvent` | transactional outbox for notification delivery |
@@ -73,17 +73,16 @@ Archive view = items with status other than `ACTIVE`.
   other givers.** To reach the reserver, a giver uses "Ask the reserver" (conflict request): the
   app emails the reserver, and the reserver decides whether to reply. The reserver's email is
   exposed only if the reserver writes back.
-- **Link visitor (anonymous):** sees items and "reserved" (no identity).
+- **Link visitor (anonymous):** sees items and "reserved" (no identity), read-only. To reserve or react in any
+  way they must create an account and confirm their email (no guest actions).
 - Circle members of the same circle can see each other (needed for future group gifts).
 
 ### Reservation flows
-- **Logged-in user:** reservation is `CONFIRMED` immediately.
-- **Guest (from link):** provides name + email, passes Cloudflare Turnstile → `PENDING`
-  (expires after 24 h) → email with confirm link → `CONFIRMED`. The item is blocked
-  while `PENDING`. The confirmation email also contains a cancel link. Expired pending
-  reservations are released by a scheduled job.
-- Rate limiting per IP and per email on guest endpoints. No one-click reservation without
-  confirmation for guests.
+- **An account is required.** Only a logged-in user with a confirmed email can reserve, cancel,
+  mark bought or send a conflict request; the reservation is `CONFIRMED` immediately.
+- **No guest reservations.** A link visitor who wants to reserve is sent to register (or log in)
+  and comes back to the list after confirming the email. Unconfirmed accounts can't reserve.
+- A full member of a circle = registered account + confirmed email + accepted invitation.
 
 ### Conflicts (never notify the owner)
 1. **Giver ↔ reserver:** a giver wants an already reserved item → "ask the reserver to
@@ -102,9 +101,9 @@ Notify the people concerned as quickly and precisely as possible.
   transaction → a scheduled dispatcher delivers them to the channels with retries and
   idempotency. Channel adapters: `EmailChannel`, `InAppChannel`, `WebPushChannel`.
 - Per-user preferences: which event types arrive on which channel.
-- Content is rendered in the **recipient's locale** (user locale, or guest_locale for guests).
-- Event types (MVP): circle invitation received / accepted, guest reservation confirmation
-  request, reservation confirmed / cancelled / expired (to reserver), conflict request
+- Content is rendered in the **recipient's locale** (user locale; for an invitation to an address
+  without an account, the inviter's locale).
+- Event types (MVP): circle invitation received / accepted, reservation confirmed / cancelled / expired (to reserver), conflict request
   (to reserver), reserved item changed / bought / deleted (to reserver), new item added
   to a list shared with you (to circle members, respecting preferences).
 - iOS: Web Push works only for the PWA installed on the home screen. The UI must guide
@@ -145,7 +144,7 @@ Before choosing exact versions, check the latest stable releases; do not rely on
     wishlist/            lists, list-item selection, share tokens
     circle/              circles, members, invitations
     sharing/             list ↔ circle shares, public link view
-    reservation/         reservations, guest flow, conflicts, expiry job
+    reservation/         reservations, conflicts, due-date job
     notification/        outbox, dispatcher, channels, notification center, push subscriptions
 /frontend                Vue PWA
   src/locales/pl.json, en.json
@@ -227,8 +226,8 @@ Secrets only via env/`.env` (never committed). Transactional email provider on t
 ## 10. Privacy (minimum in MVP)
 
 - Account deletion (hard delete of personal data, anonymised reservations).
-- Guest personal data deleted when the reservation ends (expired, cancelled, fulfilled)
-  plus a grace period.
+- Invitation addresses of people without an account deleted after the invitation ends
+  (declined, expired) plus a grace period.
 - Privacy policy page (PL/EN). Full GDPR scope comes before public launch.
 
 ---
