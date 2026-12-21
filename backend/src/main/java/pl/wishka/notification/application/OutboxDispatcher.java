@@ -42,6 +42,7 @@ public class OutboxDispatcher {
     private final UserAccounts userAccounts;
     private final NotificationProperties properties;
     private final JsonMapper json;
+    private final OutboxRecipientGuard guard;
     private final Clock clock;
 
     public OutboxDispatcher(
@@ -51,6 +52,7 @@ public class OutboxDispatcher {
             UserAccounts userAccounts,
             NotificationProperties properties,
             JsonMapper json,
+            OutboxRecipientGuard guard,
             Clock clock) {
         this.jdbc = jdbc;
         this.transactions = transactions;
@@ -58,6 +60,7 @@ public class OutboxDispatcher {
         this.userAccounts = userAccounts;
         this.properties = properties;
         this.json = json;
+        this.guard = guard;
         this.clock = clock;
     }
 
@@ -98,6 +101,10 @@ public class OutboxDispatcher {
         if (target.isEmpty()) {
             // The recipient's account no longer exists: nothing to deliver.
             markDone(row.id(), type);
+            return;
+        }
+        if (!guard.mayReceive(type, row.recipientUserId(), target.get().params())) {
+            markFailed(row, "Blocked: the recipient owns the item");
             return;
         }
         try {
@@ -143,7 +150,7 @@ public class OutboxDispatcher {
     }
 
     private void markDone(long eventId, NotificationType type) {
-        // One-time links must not linger in the database once they've been sent.
+        // One-time links and personal data must not linger in the database once they've been sent.
         String payloadUpdate = type.containsSecrets() ? ", payload = '{}'::jsonb" : "";
         jdbc.update(
                 "update outbox_events set status = 'DONE', processed_at = ?" + payloadUpdate + " where id = ?",

@@ -24,7 +24,9 @@ const { t, d } = useI18n()
       </span>
       <span v-if="dueAt" class="t-caption flex items-center gap-1">
         <Calendar class="icon icon-sm" aria-hidden="true" />{{
-          t('giver.status.due', { date: d(new Date(dueAt), 'short') })
+          t('giver.status.due', {
+            date: d(new Date(dueAt), { key: 'short', timeZone: 'Europe/Warsaw' }),
+          })
         }}
       </span>
     </template>

@@ -1,9 +1,11 @@
 package pl.wishka.item.domain;
 
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import pl.wishka.item.api.ItemStatus;
 
@@ -25,4 +27,9 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
     List<Long> findIdsByIdInAndStatus(Collection<Long> ids, ItemStatus status);
 
     long countByOwnerIdAndStatusIn(long ownerId, Collection<ItemStatus> statuses);
+
+    /** {@code SELECT ... FOR SHARE}: waits for a running edit by the owner and holds off the next one. */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select i from Item i where i.id = :id and i.status = pl.wishka.item.api.ItemStatus.ACTIVE")
+    Optional<Item> findActiveForShare(long id);
 }

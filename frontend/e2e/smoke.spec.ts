@@ -16,6 +16,9 @@ async function mockApi(page: Page, options: { loggedIn: boolean }) {
   await page.route('**/api/public/auth/config', (route) =>
     route.fulfill({ json: { googleEnabled: false } }),
   )
+  await page.route('**/api/public/early-access/config', (route) =>
+    route.fulfill({ json: { enabled: false, contactEmail: 'kontakt@example.test' } }),
+  )
   await page.route('**/api/auth/csrf', (route) => route.fulfill({ status: 204 }))
   await page.route('**/api/me', (route) =>
     loggedIn

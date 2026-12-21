@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Design P6-email-duesoon: to the reserver, never to the item's owner (golden rule 1). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='en', preheader=|Bought it? Need more time? Changed your mind?|,
+        heading=(${dueToday == 'true'} ? 'Your reservation ends today' : 'Your reservation ends tomorrow'),
+        content=~{::content}, actionLabel='Manage your reservation', why=~{::why},
+        footerNote='This message was sent automatically — please don’t reply.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Your reservation: <strong><span th:text="${itemName}">itemName</span></strong><th:block th:if="${listName != ''}"> from the “<span th:text="${listName}">listName</span>” list</th:block>, a gift for <span th:text="${ownerName}">ownerName</span>. It ends on <span th:text="${dueDate}">dueDate</span>.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">What about the gift? Mark it as bought, extend the date or release the reservation. If you do nothing, the reservation will expire and the gift will be available to others again.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Why am I getting this email?</strong> You have a reservation in <span th:text="${appName}">appName</span>.</th:block>
+</body>
+</html>

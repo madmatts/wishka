@@ -106,4 +106,27 @@ describe('PublicListView', () => {
       'Ten link już nie działa',
     )
   })
+
+  it('lets only confirmed accounts reserve', async () => {
+    vi.mocked(publicListsApi.view).mockResolvedValue(
+      publicList({
+        items: [publicItem(), publicItem({ id: 2, reserved: true, reservedByYou: true })],
+      }),
+    )
+    localStorage.setItem('wishka.publicLinkAsked', '1')
+
+    const anonymous = await mountView()
+    expect(anonymous.wrapper.find('[data-testid="reserve"]').exists()).toBe(false)
+    expect(anonymous.wrapper.find('[data-testid="account-needed"]').exists()).toBe(true)
+
+    const unconfirmed = await mountView({ ...me, emailVerified: false })
+    expect(unconfirmed.wrapper.find('[data-testid="reserve"]').exists()).toBe(false)
+    expect(unconfirmed.wrapper.get('[data-testid="confirm-to-reserve"]').text()).toContain(
+      'Potwierdź adres e-mail',
+    )
+
+    const confirmed = await mountView(me)
+    expect(confirmed.wrapper.findAll('[data-testid="reserve"]')).toHaveLength(1)
+    expect(confirmed.wrapper.get('[data-testid="manage"]').attributes('href')).toBe('/reservations')
+  })
 })

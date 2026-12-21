@@ -57,6 +57,8 @@ export interface GiverItem extends GiftDetails {
 
 export interface PublicItem extends GiftDetails {
   reserved: boolean
+  /** Only ever for a logged-in visitor. */
+  reservedByYou: boolean
 }
 
 export interface PublicList {

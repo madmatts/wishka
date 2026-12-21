@@ -96,6 +96,7 @@ app:
     max-attempts: 8
     initial-backoff: PT30S
     max-backoff: PT1H
+    fail-on-spoiler: false # tests: true
 
 management:
   endpoints:

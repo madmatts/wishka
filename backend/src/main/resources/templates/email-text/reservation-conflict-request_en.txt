@@ -1,0 +1,15 @@
+[(${askerName})] is asking about your reservation
+
+[(${askerName})] ([(${askerEmail})]) would also like to give: [(${itemName})][# th:if="${listName != ''}"] from the “[(${listName})]” list[/].
+
+[# th:if="${message != ''}"][(${message})]
+
+[/]You could buy the gift together, or you could release the reservation. Just reply to this message — it goes straight to that person.
+
+Manage your reservation:
+[(${actionUrl})]
+
+—
+Why am I getting this email? You have a reservation in [(${appName})] and someone asked to get in touch. Your details haven’t been shared with them. They will only see them if you reply.
+A reply to this message goes to the person asking.
+[(${appName})] · [(${appUrl})]

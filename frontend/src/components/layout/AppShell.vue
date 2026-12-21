@@ -13,6 +13,7 @@ import { useCirclesStore } from '@/stores/circles'
 import { useItemsStore } from '@/stores/items'
 import { useListsStore } from '@/stores/lists'
 import { usePageStore } from '@/stores/page'
+import { useReservationsStore } from '@/stores/reservations'
 import { useSharedListsStore } from '@/stores/sharedLists'
 import AccountMenu from './AccountMenu.vue'
 import AppBottomNav from './AppBottomNav.vue'
@@ -32,6 +33,7 @@ const items = useItemsStore()
 const lists = useListsStore()
 const circles = useCirclesStore()
 const sharedLists = useSharedListsStore()
+const reservations = useReservationsStore()
 const { showError } = useApiErrorToast()
 const moreOpen = ref(false)
 const isDesktop = useMediaQuery(DESKTOP_QUERY)
@@ -60,6 +62,7 @@ async function logout(): Promise<void> {
   lists.clear()
   circles.clear()
   sharedLists.clear()
+  reservations.clear()
   await router.push({ name: 'login' })
 }
 </script>

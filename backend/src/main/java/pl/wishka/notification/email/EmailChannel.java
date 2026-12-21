@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -31,7 +30,7 @@ import pl.wishka.notification.application.NotificationChannel;
  * {@code email-text/<template>_<locale>.txt}.
  *
  * <p>An event with a {@link NotificationEvent#ONE_CLICK_UNSUBSCRIBE_URL} parameter also gets the RFC 8058 one-click
- * unsubscribe headers.
+ * unsubscribe headers, one with a {@link NotificationEvent#REPLY_TO_EMAIL} a {@code Reply-To}.
  */
 @Component
 public class EmailChannel implements NotificationChannel {
@@ -71,7 +70,7 @@ public class EmailChannel implements NotificationChannel {
         String html = templates.process("email/" + base, context);
         String text = templates.process("email-text/" + base, context);
         String subject = messages.get("email." + target.type().name() + ".subject", target.params(), locale);
-        send(target.email(), subject, text, html, target.params().get(NotificationEvent.ONE_CLICK_UNSUBSCRIBE_URL));
+        send(target.email(), subject, text, html, target.params());
     }
 
     private Map<String, Object> variables(DeliveryTarget target) {
@@ -83,7 +82,9 @@ public class EmailChannel implements NotificationChannel {
         return variables;
     }
 
-    private void send(String to, String subject, String text, String html, @Nullable String oneClickUnsubscribeUrl) {
+    private void send(String to, String subject, String text, String html, Map<String, String> params) {
+        String oneClickUnsubscribeUrl = params.get(NotificationEvent.ONE_CLICK_UNSUBSCRIBE_URL);
+        String replyTo = params.get(NotificationEvent.REPLY_TO_EMAIL);
         try {
             MimeMessage message = mailSender.createMimeMessage();
             var helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
@@ -91,6 +92,9 @@ public class EmailChannel implements NotificationChannel {
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(text, html);
+            if (replyTo != null) {
+                helper.setReplyTo(replyTo);
+            }
             if (oneClickUnsubscribeUrl != null) {
                 message.setHeader("List-Unsubscribe", "<" + oneClickUnsubscribeUrl + ">");
                 message.setHeader("List-Unsubscribe-Post", "List-Unsubscribe=One-Click");

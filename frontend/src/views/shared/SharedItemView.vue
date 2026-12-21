@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ExternalLink } from '@lucide/vue'
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import ItemThumb from '@/components/items/ItemThumb.vue'
 import PriorityBadge from '@/components/items/PriorityBadge.vue'
+import GiftActions from '@/components/reservations/GiftActions.vue'
+import ReservationDialogs from '@/components/reservations/ReservationDialogs.vue'
 import ReservationBadge from '@/components/sharing/ReservationBadge.vue'
 import SharedListProblem from '@/components/sharing/SharedListProblem.vue'
 import { DESKTOP_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
@@ -19,6 +21,7 @@ const props = defineProps<{ id: number; itemId: number }>()
 const { t, locale } = useI18n()
 const page = usePageStore()
 const isDesktop = useMediaQuery(DESKTOP_QUERY)
+const dialogs = useTemplateRef('dialogs')
 const { list, unavailable, failed, load } = useSharedList(() => props.id)
 
 const item = computed(() => list.value?.items.find((entry) => entry.id === props.itemId) ?? null)
@@ -88,6 +91,22 @@ onBeforeUnmount(() => page.setTitle(null))
       >
         <ExternalLink class="icon" aria-hidden="true" />{{ t('giver.item.openShop', { shop }) }}
       </a>
+      <GiftActions
+        class="btn-lg btn-block"
+        :status="item.reservation.status"
+        :name="item.name"
+        @reserve="dialogs?.reserve(item)"
+        @ask="dialogs?.ask(item)"
+      />
     </div>
   </div>
+
+  <ReservationDialogs
+    v-if="list"
+    ref="dialogs"
+    :source="{ listId: id }"
+    :owner-name="list.ownerName"
+    :occasion-date="list.occasionDate"
+    @changed="load"
+  />
 </template>

@@ -1,0 +1,15 @@
+[(${askerName})] pyta o Twoją rezerwację
+
+[(${askerName})] ([(${askerEmail})]) też chce podarować: [(${itemName})][# th:if="${listName != ''}"] z listy „[(${listName})]”[/].
+
+[# th:if="${message != ''}"][(${message})]
+
+[/]Możecie kupić prezent razem albo możesz zwolnić rezerwację. Wystarczy odpowiedzieć na tę wiadomość — trafi prosto do tej osoby.
+
+Zarządzaj rezerwacją:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Masz rezerwację w [(${appName})], a inna osoba poprosiła o kontakt. Twoje dane nie zostały jej przekazane. Zobaczy je dopiero, gdy odpowiesz.
+Odpowiedź na tę wiadomość trafi do osoby, która pyta.
+[(${appName})] · [(${appUrl})]

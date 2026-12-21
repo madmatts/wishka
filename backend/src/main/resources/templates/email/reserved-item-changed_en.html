@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!--/* Design P6-email-itemchanged: to the reserver, never to the item's owner (golden rule 1). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='en', preheader=|${ownerName}: a change to the item you reserved.|,
+        heading='The gift you reserved has changed',
+        content=~{::content}, actionLabel='View your reservation', why=~{::why},
+        footerNote='This message was sent automatically — please don’t reply.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">A change on a list that belongs to <span th:text="${ownerName}">ownerName</span>: <strong><span th:text="${itemName}">itemName</span></strong><th:block th:if="${listName != ''}"> from the “<span th:text="${listName}">listName</span>” list</th:block>.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17" th:if="${newName != ''}">New name: <span th:text="${newName}">newName</span></p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17" th:if="${priceChanged == 'true' and oldPrice != '' and newPrice != ''}">Price: <span th:text="${oldPrice}">oldPrice</span> → <span th:text="${newPrice}">newPrice</span></p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17" th:if="${priceChanged == 'true' and oldPrice == ''}">Price added: <span th:text="${newPrice}">newPrice</span></p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17" th:if="${priceChanged == 'true' and newPrice == ''}">The price was removed.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17" th:if="${linkChanged == 'true'}">The shop link has changed.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17" th:if="${descriptionChanged == 'true'}">The description has changed.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Your reservation is still valid.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Why am I getting this email?</strong> You have a reservation in <span th:text="${appName}">appName</span>.</th:block>
+</body>
+</html>

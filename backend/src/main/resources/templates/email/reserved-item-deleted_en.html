@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--/* Design P6-email-itemchanged: to the reserver, never to the item's owner (golden rule 1). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='en', preheader=|The gift you reserved is no longer needed.|,
+        heading='The item you reserved was removed',
+        content=~{::content}, actionLabel='My reservations', why=~{::why},
+        footerNote='This message was sent automatically — please don’t reply.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><span th:text="${ownerName}">ownerName</span> no longer has this item on their wish list: <strong><span th:text="${itemName}">itemName</span></strong><th:block th:if="${listName != ''}"> from the “<span th:text="${listName}">listName</span>” list</th:block>.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">You don’t need to buy it any more. If you already have the gift, keep the receipt.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><span th:text="${ownerName}">ownerName</span> still doesn’t know about the reservation.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Why am I getting this email?</strong> You have a reservation in <span th:text="${appName}">appName</span>.</th:block>
+</body>
+</html>

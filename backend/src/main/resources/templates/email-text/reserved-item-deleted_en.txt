@@ -1,0 +1,15 @@
+The item you reserved was removed
+
+[(${ownerName})] no longer has this item on their wish list: [(${itemName})][# th:if="${listName != ''}"] from the “[(${listName})]” list[/].
+
+You don’t need to buy it any more. If you already have the gift, keep the receipt.
+
+[(${ownerName})] still doesn’t know about the reservation.
+
+My reservations:
+[(${actionUrl})]
+
+—
+Why am I getting this email? You have a reservation in [(${appName})].
+This message was sent automatically — please don’t reply.
+[(${appName})] · [(${appUrl})]

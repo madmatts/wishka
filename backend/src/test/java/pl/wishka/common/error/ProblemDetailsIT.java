@@ -1,7 +1,6 @@
 package pl.wishka.common.error;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -9,17 +8,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import pl.wishka.support.AbstractIntegrationTest;
 
+/**
+ * Uses {@code client()} rather than Spring Security's {@code csrf()}: that one replaces the CSRF token repository in the
+ * context shared by all integration tests, and every test class running later gets 403.
+ */
 class ProblemDetailsIT extends AbstractIntegrationTest {
 
     private static final String BASE = "/api/public/test-errors";
 
     @Test
     void validationErrorListsFieldsAndConstraintCodes() {
-        var result = mvc.post()
-                .uri(BASE + "/validate")
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"\",\"email\":\"not-an-email\"}");
+        var result = client().post(BASE + "/validate", "{\"name\":\"\",\"email\":\"not-an-email\"}");
 
         assertThat(result)
                 .hasStatus(HttpStatus.BAD_REQUEST)
@@ -34,11 +33,7 @@ class ProblemDetailsIT extends AbstractIntegrationTest {
 
     @Test
     void validRequestPasses() {
-        var result = mvc.post()
-                .uri(BASE + "/validate")
-                .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Anna\",\"email\":\"anna@example.com\"}");
+        var result = client().post(BASE + "/validate", "{\"name\":\"Anna\",\"email\":\"anna@example.com\"}");
 
         assertThat(result).hasStatus(HttpStatus.OK);
     }

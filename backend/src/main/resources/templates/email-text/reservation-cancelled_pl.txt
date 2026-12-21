@@ -1,0 +1,13 @@
+Rezerwacja anulowana
+
+Anulowaliśmy rezerwację: [(${itemName})][# th:if="${listName != ''}"] z listy „[(${listName})]”[/].
+
+Prezent znów mogą zarezerwować inni.
+
+Moje rezerwacje:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Masz rezerwację w [(${appName})].
+Wiadomość wysłana automatycznie — nie odpowiadaj na nią.
+[(${appName})] · [(${appUrl})]

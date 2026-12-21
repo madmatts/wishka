@@ -9,11 +9,12 @@ import PriorityBadge from '@/components/items/PriorityBadge.vue'
 import type { GiftDetails, ReservationStatus } from '@/types/giver'
 import { formatPrice } from '@/utils/money'
 import { isHttpUrl, shopHost } from '@/utils/shop'
+import GiftActions from '@/components/reservations/GiftActions.vue'
 import ReservationBadge from './ReservationBadge.vue'
 
 /**
  * An item on someone else's list (design P5 giver-list, public-list). Separate from the owner's `ItemCard` on purpose
- * (golden rule 1). The reserve, ask and manage buttons join in Phase 6.
+ * (golden rule 1).
  */
 const props = withDefaults(
   defineProps<{
@@ -22,9 +23,12 @@ const props = withDefaults(
     dueAt?: string | null
     /** The item's own page; without one the card shows the whole description. */
     to?: RouteLocationRaw
+    /** The viewer may reserve: an account with a confirmed email (D-45). */
+    canReserve?: boolean
   }>(),
-  { dueAt: null, to: undefined },
+  { dueAt: null, to: undefined, canReserve: false },
 )
+const emit = defineEmits<{ reserve: []; ask: [] }>()
 
 const { t, locale } = useI18n()
 const price = computed(() =>
@@ -73,15 +77,28 @@ const shop = computed(() =>
     >
       {{ item.description }}
     </p>
-    <a
-      v-if="shop && status !== 'RESERVED'"
-      :href="item.url!"
-      target="_blank"
-      rel="noopener noreferrer nofollow"
-      class="btn btn-ghost btn-sm relative z-10 mt-auto min-h-11 self-start"
-      :aria-label="t('giver.item.openShopFor', { shop, name: item.name })"
+    <div
+      v-if="canReserve || (shop && status !== 'RESERVED')"
+      class="mt-auto flex flex-wrap items-center gap-2"
     >
-      <ExternalLink class="icon" aria-hidden="true" />{{ t('giver.item.openShop', { shop }) }}
-    </a>
+      <GiftActions
+        v-if="canReserve"
+        class="relative z-10 flex-1"
+        :status="status"
+        :name="item.name"
+        @reserve="emit('reserve')"
+        @ask="emit('ask')"
+      />
+      <a
+        v-if="shop && status !== 'RESERVED'"
+        :href="item.url!"
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        class="btn btn-ghost btn-sm relative z-10 min-h-11"
+        :aria-label="t('giver.item.openShopFor', { shop, name: item.name })"
+      >
+        <ExternalLink class="icon" aria-hidden="true" />{{ t('giver.item.openShop', { shop }) }}
+      </a>
+    </div>
   </article>
 </template>

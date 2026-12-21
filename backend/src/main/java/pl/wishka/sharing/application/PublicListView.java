@@ -7,7 +7,10 @@ import org.jspecify.annotations.Nullable;
 import pl.wishka.item.api.ItemPriority;
 import pl.wishka.wishlist.api.Occasion;
 
-/** A list as a link visitor sees it: read-only (D-45), "reserved" without saying by whom (D-7). */
+/**
+ * A list as a link visitor sees it: "reserved" without saying by whom (D-7). {@code reservedByYou} only ever for a
+ * logged-in visitor; without an account the list is read-only (D-45).
+ */
 public record PublicListView(
         String name,
         String ownerName,
@@ -31,5 +34,6 @@ public record PublicListView(
             @Nullable BigDecimal price,
             String currency,
             ItemPriority priority,
-            boolean reserved) {}
+            boolean reserved,
+            boolean reservedByYou) {}
 }

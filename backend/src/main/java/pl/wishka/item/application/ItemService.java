@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.wishka.common.error.ApiException;
 import pl.wishka.common.error.ErrorCode;
 import pl.wishka.item.api.ItemChanged;
+import pl.wishka.item.api.ItemSnapshot;
 import pl.wishka.item.api.ItemStatus;
 import pl.wishka.item.api.ItemStatusChanged;
 import pl.wishka.item.domain.Item;
@@ -93,8 +94,11 @@ public class ItemService {
         if (details.imageId() != null && !details.imageId().equals(item.getImageId())) {
             checkImage(ownerId, details);
         }
+        ItemSnapshot before = ItemLookupService.snapshot(item);
         boolean significant = item.update(details, now());
-        events.publishEvent(new ItemChanged(item.getId(), ownerId, significant));
+        // Written before anyone reacts to it, see ItemLookup.lockActive.
+        items.flush();
+        events.publishEvent(new ItemChanged(before, ItemLookupService.snapshot(item), significant));
         return OwnerItem.from(item);
     }
 
@@ -103,6 +107,7 @@ public class ItemService {
         Item item = find(ownerId, itemId);
         ItemStatus previous = item.changeStatus(status, now());
         if (previous != status) {
+            items.flush();
             events.publishEvent(new ItemStatusChanged(item.getId(), ownerId, previous, status));
         }
         return OwnerItem.from(item);

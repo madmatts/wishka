@@ -32,7 +32,7 @@ export function giverList(overrides: Partial<GiverList> = {}): GiverList {
 }
 
 export function publicItem(overrides: Partial<PublicItem> = {}): PublicItem {
-  return { ...gift, reserved: false, ...overrides }
+  return { ...gift, reserved: false, reservedByYou: false, ...overrides }
 }
 
 export function publicList(overrides: Partial<PublicList> = {}): PublicList {

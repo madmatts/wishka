@@ -16,10 +16,12 @@ public class OutboxNotificationPublisher implements NotificationPublisher {
 
     private final JdbcTemplate jdbc;
     private final JsonMapper json;
+    private final OutboxRecipientGuard guard;
 
-    public OutboxNotificationPublisher(JdbcTemplate jdbc, JsonMapper json) {
+    public OutboxNotificationPublisher(JdbcTemplate jdbc, JsonMapper json, OutboxRecipientGuard guard) {
         this.jdbc = jdbc;
         this.json = json;
+        this.guard = guard;
     }
 
     @Override
@@ -34,6 +36,9 @@ public class OutboxNotificationPublisher implements NotificationPublisher {
                 email = guest.email();
                 locale = guest.locale().getLanguage();
             }
+        }
+        if (!guard.mayStore(event.type(), userId, event.params())) {
+            return;
         }
         jdbc.update(
                 """

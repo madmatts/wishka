@@ -62,8 +62,17 @@
         "body": {
           "p1": "Gdy zakładasz konto, przetwarzamy: adres e-mail, nazwę wyświetlaną, hasło (przechowujemy tylko jego skrót kryptograficzny, nigdy samo hasło), język, ustawienia powiadomień, datę założenia konta i informację, czy konto powstało w okresie wczesnego dostępu.",
           "p2": "Przetwarzamy też to, co dodajesz do aplikacji: przedmioty (nazwy, linki, opisy, ceny, notatki, zdjęcia) i ich status.",
-          "p3": "Podstawą jest umowa o świadczenie usługi (art. 6 ust. 1 lit. b RODO): bez tych danych nie możemy prowadzić Twojego konta. Podanie danych jest dobrowolne, ale potrzebne do korzystania z aplikacji. Wysyłamy Ci tylko wiadomości związane z kontem, np. potwierdzenie adresu e-mail i reset hasła.",
+          "p3": "Podstawą jest umowa o świadczenie usługi (art. 6 ust. 1 lit. b RODO): bez tych danych nie możemy prowadzić Twojego konta. Podanie danych jest dobrowolne, ale potrzebne do korzystania z aplikacji. Wysyłamy Ci tylko wiadomości związane z kontem i korzystaniem z aplikacji, np. potwierdzenie adresu e-mail, reset hasła, zaproszenia do kręgów i informacje o Twoich rezerwacjach.",
           "p4": "Usunięcie konta możesz zlecić, pisząc na {contactEmail}."
+        }
+      },
+      "sharing": {
+        "title": "Kręgi, udostępnianie i rezerwacje",
+        "body": {
+          "p1": "Gdy tworzysz krąg, przetwarzamy jego nazwę, listę członków i adresy e-mail osób, które zapraszasz. Członkowie jednego kręgu widzą nawzajem swoje nazwy wyświetlane. Osoby, którym udostępnisz listę, oraz każdy, kto ma jej link, widzą Twoją nazwę wyświetlaną i rzeczy na liście, ale nie widzą Twoich prywatnych notatek.",
+          "p2": "Gdy rezerwujesz prezent, zapisujemy, co, kiedy i do kiedy rezerwujesz. Właściciel listy nie dowiaduje się o rezerwacji, a inni widzą tylko, że prezent jest zarezerwowany, bez informacji przez kogo.",
+          "p3": "Gdy wybierzesz „Zapytaj rezerwującego”, przekażemy tej osobie Twoją nazwę wyświetlaną, adres e-mail i treść wiadomości. Jej dane poznasz tylko wtedy, gdy sama odpisze.",
+          "p4": "Podstawą jest umowa o świadczenie usługi (art. 6 ust. 1 lit. b RODO), a w przypadku osób zapraszanych, które nie mają konta, nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO): dostarczenie im zaproszenia."
         }
       },
       "links": {
@@ -100,8 +109,9 @@
           "p1": "niepotwierdzony zapis na listę wczesnego dostępu: 48 godzin,",
           "p2": "potwierdzony zapis: do końca dnia otwarcia aplikacji, po wysłaniu zaproszenia,",
           "p3": "konto i jego zawartość: dopóki masz konto,",
-          "p4": "logi serwera: 14 dni,",
-          "p5": "kopie zapasowe bazy danych: do 30 dni, potem są automatycznie usuwane. Usunięte dane mogą do tego czasu pozostać w kopii; jeśli kiedyś przywrócimy kopię, usuniemy je ponownie."
+          "p4": "nieprzyjęte zaproszenia do kręgu: do 30 dni po ich wygaśnięciu,",
+          "p5": "logi serwera: 14 dni,",
+          "p6": "kopie zapasowe bazy danych: do 30 dni, potem są automatycznie usuwane. Usunięte dane mogą do tego czasu pozostać w kopii; jeśli kiedyś przywrócimy kopię, usuniemy je ponownie."
         }
       },
       "cookies": {
@@ -138,7 +148,7 @@
       "changes": {
         "title": "Zmiany polityki",
         "body": {
-          "p1": "Przed uruchomieniem nowych funkcji, które przetwarzają inne dane (np. udostępnianie list i rezerwacje prezentów), zaktualizujemy tę politykę. O istotnych zmianach poinformujemy użytkowników."
+          "p1": "Przed uruchomieniem nowych funkcji, które przetwarzają inne dane, zaktualizujemy tę politykę. O istotnych zmianach poinformujemy użytkowników."
         }
       }
     }
@@ -346,7 +356,10 @@
     "CANNOT_JOIN_OWN_CIRCLE": "To Twój własny krąg. Nie możesz zaprosić do niego siebie ani do niego dołączyć.",
     "INVITATION_INVALID": "To zaproszenie nie działa. Mogło zostać cofnięte albo link jest niepełny.",
     "INVITATION_EXPIRED": "To zaproszenie wygasło. Poproś o wysłanie go jeszcze raz.",
-    "INVITATION_USED": "To zaproszenie zostało już użyte."
+    "INVITATION_USED": "To zaproszenie zostało już użyte.",
+    "RESERVATION_TAKEN": "Ktoś był szybszy: ten prezent jest już zarezerwowany.",
+    "RESERVATION_NOT_FOUND": "Ta rezerwacja już się zakończyła.",
+    "ITEM_NOT_RESERVED": "Ten prezent nie jest już zarezerwowany przez inną osobę."
   },
   "validation": {
     "NotBlank": "To pole jest wymagane.",
@@ -891,7 +904,7 @@
       "ownedBy": "Lista osoby: {name}",
       "empty": "Na tej liście nie ma jeszcze żadnych rzeczy. Zajrzyj tu później.",
       "unavailableTitle": "Ta lista nie jest już dla Ciebie dostępna",
-      "unavailableText": "Właściciel mógł przestać ją udostępniać albo usunąć Cię z kręgu.",
+      "unavailableText": "Właściciel mógł przestać ją udostępniać albo usunąć Cię z kręgu. Swoje rezerwacje znajdziesz w „Moje rezerwacje”.",
       "backToShared": "Wróć do udostępnionych"
     },
     "filter": {
@@ -931,7 +944,102 @@
       "title": "Chcesz podarować coś z tej listy?",
       "text": "Do rezerwacji potrzebne jest konto w @:{'app.name'}. Po potwierdzeniu adresu e-mail wrócisz do tej listy.",
       "register": "Załóż konto, żeby zarezerwować",
-      "login": "Mam już konto"
+      "login": "Mam już konto",
+      "confirmFirst": "Potwierdź adres e-mail, żeby zarezerwować prezent z tej listy."
+    }
+  },
+  "reservations": {
+    "errorTitle": "Nie udało się wczytać rezerwacji",
+    "dueDate": "Kupię do",
+    "dateRange": "Wybierz datę od {from} do {to}.",
+    "buyBy": "kup do {date}",
+    "manage": "Zarządzaj",
+    "manageFor": "Zarządzaj rezerwacją: {name}",
+    "summary": "{count} aktywna · kupisz do {date} | {count} aktywne · najbliższy termin {date} | {count} aktywnych · najbliższy termin {date}",
+    "oneDayLeft": "Został 1 dzień",
+    "lastDay": "Ostatni dzień",
+    "boughtDone": "Oznaczono jako kupione.",
+    "noneActive": "Nie masz teraz aktywnych rezerwacji.",
+    "noneEnded": "Nie masz jeszcze zakończonych rezerwacji.",
+    "tabs": {
+      "active": "Aktywne ({count})",
+      "ended": "Zakończone ({count})"
+    },
+    "status": {
+      "active": "Aktywna",
+      "bought": "Kupione",
+      "ended": "Zakończona"
+    },
+    "actions": {
+      "bought": "Kupione",
+      "extend": "Przedłuż"
+    },
+    "empty": {
+      "title": "Nie masz jeszcze rezerwacji",
+      "text": "Otwórz listę bliskiej osoby i wybierz „Rezerwuję” przy prezencie, który chcesz kupić.",
+      "action": "Zobacz udostępnione listy"
+    },
+    "reserve": {
+      "title": "Zarezerwować prezent?",
+      "until": "Do kiedy kupisz prezent?",
+      "onOccasion": "Na okazję · {date}",
+      "inAWeek": "Za 7 dni",
+      "otherDate": "Inna data",
+      "hint": "Jeśli do tego dnia nie oznaczysz prezentu jako kupionego ani nie przedłużysz rezerwacji, zostanie zwolniona.",
+      "latest": "Najpóźniej w dniu okazji: {date}.",
+      "secret": "{name} się nie dowie — ani że prezent jest zarezerwowany, ani przez kogo.",
+      "submit": "Rezerwuję",
+      "submitFor": "Rezerwuję: {name}",
+      "done": "Zarezerwowano. Kupisz do {date}."
+    },
+    "taken": {
+      "title": "Ktoś był szybszy",
+      "text": "Ten prezent zarezerwowała przed chwilą inna osoba. Odświeżyliśmy listę.",
+      "chooseOther": "Wybierz inny prezent"
+    },
+    "ask": {
+      "title": "Zapytaj rezerwującego",
+      "titleFor": "Zapytaj rezerwującego: {name}",
+      "message": "Wiadomość",
+      "hint": "Np. propozycja wspólnego prezentu albo prośba o zwolnienie rezerwacji. {count} / {max}",
+      "noticeTitle": "Twoje imię i e-mail zostaną przekazane osobie, która zarezerwowała ten prezent.",
+      "noticeText": "Ty nie zobaczysz jej danych, dopóki sama nie odpisze.",
+      "send": "Wyślij",
+      "sentTitle": "Wiadomość wysłana",
+      "sentText": "Osoba, która zarezerwowała prezent, dostanie e-mail z Twoim imieniem i adresem. Odpowie bezpośrednio do Ciebie.",
+      "done": "Gotowe"
+    },
+    "extend": {
+      "title": "Przedłuż do…",
+      "submit": "Przedłuż do {date}",
+      "done": "Nowy termin: {date}."
+    },
+    "cancel": {
+      "title": "Anulować rezerwację?",
+      "text": "Prezent znów będzie dostępny dla innych. {name} nadal się o niczym nie dowie.",
+      "confirm": "Anuluj rezerwację",
+      "keep": "Zostaw",
+      "done": "Rezerwacja anulowana."
+    },
+    "changed": {
+      "title": "Właściciel zmienił rzecz",
+      "name": "Nazwa: {from} → {to}",
+      "price": "Cena: {from} → {to}",
+      "noPrice": "brak",
+      "link": "Zmienił się link do sklepu.",
+      "description": "Zmienił się opis."
+    },
+    "ownerBought": {
+      "title": "Właściciel już to ma",
+      "text": "{name} ma już tę rzecz. Jeśli prezent jest już kupiony, zachowaj paragon."
+    },
+    "ownerDeleted": {
+      "title": "Rzecz usunięta",
+      "text": "{name} nie ma już tej rzeczy na liście życzeń. Jeśli prezent jest już kupiony, zachowaj paragon."
+    },
+    "expired": {
+      "title": "Rezerwacja wygasła",
+      "text": "Termin minął {date}, więc prezent wrócił na listę."
     }
   }
 }
