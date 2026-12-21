@@ -21,6 +21,11 @@ public interface InvitationRepository extends JpaRepository<Invitation, Long> {
 
     Optional<Invitation> findByIdAndCircleId(long id, long circleId);
 
+    /** Pending invitations claimed by an account, locked: they become memberships once its email is confirmed (D-45). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select i from Invitation i where i.claimedByUserId = :userId and i.status = 'PENDING' order by i.id")
+    List<Invitation> findPendingClaimsForUpdate(long userId);
+
     /** The open (not accepted) invitation for an address, if any: at most one by the {@code uq_invitations_open} index. */
     @Query("select i from Invitation i where i.circleId = :circleId and i.email = :email and i.status <> 'ACCEPTED'")
     Optional<Invitation> findOpen(long circleId, String email);

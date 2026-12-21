@@ -24,6 +24,7 @@ import pl.wishka.common.error.ErrorCode;
 import pl.wishka.support.AbstractIntegrationTest;
 import pl.wishka.support.Mails;
 import pl.wishka.support.TestClient;
+import pl.wishka.user.api.UserAccounts;
 
 class CircleIT extends AbstractIntegrationTest {
 
@@ -35,6 +36,9 @@ class CircleIT extends AbstractIntegrationTest {
 
     @Autowired
     private CircleInvitationService invitationService;
+
+    @Autowired
+    private UserAccounts userAccounts;
 
     // --- owner: circles and the limit -------------------------------------------------------------------------------
 
@@ -157,20 +161,29 @@ class CircleIT extends AbstractIntegrationTest {
                 .bodyJson()
                 .hasPathSatisfying("$.circleName", v -> assertThat(v).isEqualTo("Rodzina"))
                 .hasPathSatisfying("$.inviterName", v -> assertThat(v).isEqualTo("Ania"))
-                .hasPathSatisfying("$.invitedEmail", v -> assertThat(v).isEqualTo(guest.email))
+                // D-45: without a session only a masked hint, never the address
+                .hasPathSatisfying("$.invitedEmail", v -> assertThat(v).isNull())
+                .hasPathSatisfying(
+                        "$.invitedEmailHint",
+                        v -> assertThat(v)
+                                .isEqualTo(guest.email.substring(0, 2) + "***"
+                                        + guest.email.substring(guest.email.indexOf('@'))))
                 .hasPathSatisfying("$.status", v -> assertThat(v).isEqualTo("PENDING"))
                 .hasPathSatisfying("$.viewer", v -> assertThat(v).isNull());
         assertThat(guest.client.get("/api/public/invitations/" + token))
                 .bodyJson()
+                .hasPathSatisfying("$.invitedEmail", v -> assertThat(v).isEqualTo(guest.email))
                 .hasPathSatisfying("$.viewer.ownCircle", v -> assertThat(v).isEqualTo(false))
-                .hasPathSatisfying("$.viewer.alreadyMember", v -> assertThat(v).isEqualTo(false));
+                .hasPathSatisfying("$.viewer.alreadyMember", v -> assertThat(v).isEqualTo(false))
+                .hasPathSatisfying("$.viewer.claimedByYou", v -> assertThat(v).isEqualTo(false));
 
         assertThat(guest.client.post("/api/invitations/" + token + "/accept"))
                 .hasStatus(HttpStatus.OK)
                 .bodyJson()
                 .hasPathSatisfying("$.circleId", v -> assertThat(v).isEqualTo(Math.toIntExact(circle)))
                 .hasPathSatisfying("$.circleName", v -> assertThat(v).isEqualTo("Rodzina"))
-                .hasPathSatisfying("$.ownerName", v -> assertThat(v).isEqualTo("Ania"));
+                .hasPathSatisfying("$.ownerName", v -> assertThat(v).isEqualTo("Ania"))
+                .hasPathSatisfying("$.pendingVerification", v -> assertThat(v).isEqualTo(false));
 
         assertThat(owner.client.get("/api/me/circles/" + circle))
                 .bodyJson()
@@ -204,18 +217,48 @@ class CircleIT extends AbstractIntegrationTest {
                 {"email":"%s","password":"%s","displayName":"Tadeusz","acceptPrivacyPolicy":true,"locale":"pl",
                  "returnPath":"/invite/%s"}""".formatted(other, PASSWORD, token)))
                 .hasStatus(HttpStatus.CREATED);
-
-        assertThat(browser.post("/api/invitations/" + token + "/accept"))
-                .hasStatus(HttpStatus.FORBIDDEN)
-                .bodyJson()
-                .hasPathSatisfying("$.code", c -> assertThat(c).isEqualTo("EMAIL_NOT_VERIFIED"));
-
         MimeMessage verification = single(deliverMailTo(other));
         assertThat(Mails.text(verification)).contains("next=/invite/" + token);
+
+        // D-45: an unconfirmed account claims the invitation; it isn't a member yet
+        assertThat(browser.post("/api/invitations/" + token + "/accept"))
+                .hasStatus(HttpStatus.OK)
+                .bodyJson()
+                .hasPathSatisfying("$.pendingVerification", v -> assertThat(v).isEqualTo(true));
+        assertThat(browser.post("/api/invitations/" + token + "/accept")).hasStatus(HttpStatus.OK);
+        assertThat(browser.get("/api/public/invitations/" + token))
+                .bodyJson()
+                .hasPathSatisfying("$.status", v -> assertThat(v).isEqualTo("PENDING"))
+                .hasPathSatisfying("$.viewer.claimedByYou", v -> assertThat(v).isEqualTo(true));
+        assertThat(owner.client.get("/api/me/circles/" + circle))
+                .bodyJson()
+                .hasPathSatisfying("$.members.length()", v -> assertThat(v).isEqualTo(0))
+                .hasPathSatisfying(
+                        "$.invitations[0].claimedByName", v -> assertThat(v).isEqualTo("Tadeusz"));
+        assertThat(browser.get("/api/shared/circles/" + circle + "/members")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(deliverMailTo(owner.email)).isEmpty();
+
+        // nobody else can use the claimed link
+        Person intruder = verified("Marta");
+        assertThat(intruder.client.get("/api/public/invitations/" + token))
+                .bodyJson()
+                .hasPathSatisfying("$.status", v -> assertThat(v).isEqualTo("ACCEPTED"));
+        assertThat(intruder.client.post("/api/invitations/" + token + "/accept"))
+                .hasStatus(HttpStatus.CONFLICT)
+                .bodyJson()
+                .hasPathSatisfying("$.code", c -> assertThat(c).isEqualTo("INVITATION_USED"));
+        assertThat(intruder.client.post("/api/invitations/" + token + "/decline"))
+                .hasStatus(HttpStatus.CONFLICT);
+
+        // confirming the email makes a full member, without another click
         assertThat(browser.post("/api/auth/verify-email", "{\"token\":\"%s\"}".formatted(Mails.token(verification))))
                 .hasStatus(HttpStatus.NO_CONTENT);
 
-        assertThat(browser.post("/api/invitations/" + token + "/accept")).hasStatus(HttpStatus.OK);
+        assertThat(browser.get("/api/public/invitations/" + token))
+                .bodyJson()
+                .hasPathSatisfying("$.status", v -> assertThat(v).isEqualTo("ACCEPTED"))
+                .hasPathSatisfying("$.viewer.alreadyMember", v -> assertThat(v).isEqualTo(true));
+        assertThat(browser.get("/api/shared/circles/" + circle + "/members")).hasStatus(HttpStatus.OK);
         assertThat(owner.client.get("/api/me/circles/" + circle))
                 .bodyJson()
                 .hasPathSatisfying("$.members[0].email", v -> assertThat(v).isEqualTo(other))
@@ -430,6 +473,89 @@ class CircleIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void aClaimCanBeDeclinedByItsHolderAndIsClearedByResend() {
+        Person owner = verified("Ania");
+        long circle = circle(owner, "Rodzina");
+        String invited = uniqueEmail();
+
+        TestClient first = unverified("Tadeusz");
+        String token = invite(owner, circle, invited);
+        assertThat(first.post("/api/invitations/" + token + "/accept")).hasStatus(HttpStatus.OK);
+
+        // resend: new link, the claim is gone, so someone else may take the new one
+        owner.client.post(invitations(circle) + "/" + invitationId(owner, circle, invited) + "/resend");
+        String fresh = inviteToken(single(deliverMailTo(invited)));
+        assertThat(owner.client.get("/api/me/circles/" + circle))
+                .bodyJson()
+                .hasPathSatisfying(
+                        "$.invitations[0].claimedByName", v -> assertThat(v).isNull());
+
+        TestClient second = unverified("Marta");
+        assertThat(second.post("/api/invitations/" + fresh + "/accept")).hasStatus(HttpStatus.OK);
+        assertThat(second.post("/api/invitations/" + fresh + "/decline")).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(client().get("/api/public/invitations/" + fresh))
+                .bodyJson()
+                .hasPathSatisfying("$.status", v -> assertThat(v).isEqualTo("DECLINED"));
+    }
+
+    @Test
+    void aClaimDoesNotOutliveTheInvitation() {
+        Person owner = verified("Ania");
+        long circle = circle(owner, "Rodzina");
+        String invited = uniqueEmail();
+        String token = invite(owner, circle, invited);
+
+        String email = uniqueEmail();
+        TestClient browser = client();
+        assertThat(browser.register(email, PASSWORD, "Tadeusz")).hasStatus(HttpStatus.CREATED);
+        assertThat(browser.post("/api/invitations/" + token + "/accept")).hasStatus(HttpStatus.OK);
+        jdbc.update("update invitations set expires_at = now() - interval '1 minute' where email = ?", invited);
+
+        userAccounts.markEmailVerified(userId(email));
+
+        assertThat(jdbc.queryForObject(
+                        "select count(*) from circle_members where circle_id = ?", Integer.class, circle))
+                .isZero();
+        assertThat(owner.client.get("/api/me/circles/" + circle))
+                .bodyJson()
+                .hasPathSatisfying("$.invitations[0].status", v -> assertThat(v).isEqualTo("EXPIRED"))
+                .hasPathSatisfying(
+                        "$.invitations[0].claimedByName", v -> assertThat(v).isNull());
+    }
+
+    @Test
+    void confirmingTheEmailByAnyRouteCompletesEveryClaim() {
+        Person ania = verified("Ania");
+        Person ola = verified("Ola");
+        long family = circle(ania, "Rodzina");
+        long friends = circle(ola, "Przyjaciele");
+        String email = uniqueEmail();
+        TestClient browser = client();
+        assertThat(browser.register(email, PASSWORD, "Tadeusz")).hasStatus(HttpStatus.CREATED);
+        deliverMailTo(email);
+        purgeMail();
+        assertThat(browser.post("/api/invitations/" + invite(ania, family, uniqueEmail()) + "/accept"))
+                .hasStatus(HttpStatus.OK);
+        assertThat(browser.post("/api/invitations/" + invite(ola, friends, uniqueEmail()) + "/accept"))
+                .hasStatus(HttpStatus.OK);
+
+        // e.g. a password reset or Google linking: both go through UserAccounts.markEmailVerified
+        userAccounts.markEmailVerified(userId(email));
+
+        assertThat(browser.get("/api/shared/circles"))
+                .bodyJson()
+                .hasPathSatisfying("$.circles.length()", v -> assertThat(v).isEqualTo(2));
+        List<MimeMessage> toAnia = deliverMailTo(ania.email);
+        List<MimeMessage> toOla = deliverMailTo(ola.email);
+        assertThat(toAnia)
+                .singleElement()
+                .satisfies(m -> assertThat(Mails.subject(m)).contains("Tadeusz"));
+        assertThat(toOla)
+                .singleElement()
+                .satisfies(m -> assertThat(Mails.subject(m)).contains("Tadeusz"));
+    }
+
+    @Test
     void theJobExpiresPendingInvitations() {
         Person owner = verified("Ania");
         long circle = circle(owner, "Rodzina");
@@ -461,6 +587,16 @@ class CircleIT extends AbstractIntegrationTest {
         deliverMailTo(email); // send the verification email now, so it doesn't count in later assertions
         purgeMail();
         return new Person(email, client);
+    }
+
+    /** A logged-in account whose email isn't confirmed; its verification email is drained. */
+    private TestClient unverified(String name) {
+        String email = uniqueEmail();
+        TestClient client = client();
+        assertThat(client.register(email, PASSWORD, name)).hasStatus(HttpStatus.CREATED);
+        deliverMailTo(email);
+        purgeMail();
+        return client;
     }
 
     private static long circle(Person owner, String name) {

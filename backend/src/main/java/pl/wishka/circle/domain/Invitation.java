@@ -14,7 +14,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * An invitation to a circle, sent to an email address. The link holds a single-use bearer token: whoever opens it
- * first may accept with any account (D-3). Only the token's hash is stored (D-12).
+ * first may accept with any account (D-3). Only the token's hash is stored (D-12). An account whose email isn't
+ * confirmed yet only claims it; the membership starts when the email is confirmed (D-45).
  */
 @Entity
 @Table(name = "invitations")
@@ -55,6 +56,13 @@ public class Invitation {
     @Column(name = "accepted_by_user_id")
     private @Nullable Long acceptedByUserId;
 
+    /** D-45: an unconfirmed account that accepted; it joins once its email is confirmed. */
+    @Column(name = "claimed_by_user_id")
+    private @Nullable Long claimedByUserId;
+
+    @Column(name = "claimed_at")
+    private @Nullable Instant claimedAt;
+
     protected Invitation() {}
 
     public Invitation(long circleId, String email, String tokenHash, Instant now) {
@@ -71,6 +79,25 @@ public class Invitation {
         this.sentAt = now;
         this.expiresAt = now.plus(VALIDITY);
         this.respondedAt = null;
+        this.claimedByUserId = null;
+        this.claimedAt = null;
+    }
+
+    /** Reserves the invitation for an account whose email isn't confirmed yet (D-45). Idempotent for the same account. */
+    public void claim(long userId, Instant now) {
+        if (claimedByUserId == null || claimedByUserId != userId) {
+            this.claimedByUserId = userId;
+            this.claimedAt = now;
+        }
+    }
+
+    /** Whether another account has claimed it, so {@code userId} may no longer accept or decline. */
+    public boolean isClaimedByOther(long userId) {
+        return claimedByUserId != null && claimedByUserId != userId;
+    }
+
+    public boolean isClaimedBy(long userId) {
+        return claimedByUserId != null && claimedByUserId == userId;
     }
 
     /** The state as the user sees it: a pending invitation past its expiry is expired even before the job runs. */
@@ -111,5 +138,9 @@ public class Invitation {
 
     public Instant getSentAt() {
         return sentAt;
+    }
+
+    public @Nullable Long getClaimedByUserId() {
+        return claimedByUserId;
     }
 }

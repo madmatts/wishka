@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.Set;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.wishka.circle.application.CircleViews.AcceptedInvitation;
@@ -29,12 +30,14 @@ import pl.wishka.notification.api.NotificationEvent;
 import pl.wishka.notification.api.NotificationPublisher;
 import pl.wishka.notification.api.NotificationType;
 import pl.wishka.notification.api.Recipient;
+import pl.wishka.user.api.EmailVerified;
 import pl.wishka.user.api.UserAccount;
 import pl.wishka.user.api.UserAccounts;
 
 /**
  * Invitations to circles: the owner invites addresses, resends and revokes; whoever holds the link accepts or declines
- * with any logged-in account (D-3). The link is a single-use bearer secret valid for 7 days (D-4).
+ * with any logged-in account (D-3). The link is a single-use bearer secret valid for 7 days (D-4). Membership needs a
+ * confirmed email (D-45): unconfirmed accounts claim the invitation and join when they confirm.
  */
 @Service
 public class CircleInvitationService {
@@ -143,24 +146,34 @@ public class CircleInvitationService {
         String inviterName = users.findById(circle.getOwnerId())
                 .map(UserAccount::displayName)
                 .orElseThrow(() -> new ApiException(ErrorCode.INVITATION_INVALID));
+        InvitationStatus status = invitation.effectiveStatus(clock.instant());
         Viewer viewer = null;
         if (viewerId.isPresent()) {
             long userId = viewerId.getAsLong();
-            viewer = new Viewer(circle.isOwnedBy(userId), members.existsByCircleIdAndUserId(circle.getId(), userId));
+            viewer = new Viewer(
+                    circle.isOwnedBy(userId),
+                    members.existsByCircleIdAndUserId(circle.getId(), userId),
+                    invitation.isClaimedBy(userId));
+            if (status == InvitationStatus.PENDING && invitation.isClaimedByOther(userId)) {
+                // Someone else holds it (D-45): to this viewer the link is used.
+                status = InvitationStatus.ACCEPTED;
+            }
         }
         return new InvitationView(
                 circle.getName(),
                 inviterName,
-                invitation.getEmail(),
-                invitation.effectiveStatus(clock.instant()),
+                viewerId.isPresent() ? invitation.getEmail() : null,
+                maskEmail(invitation.getEmail()),
+                status,
                 invitation.getExpiresAt(),
                 viewer);
     }
 
     /**
-     * Joins the circle with the logged-in account, whatever address the invitation went to (D-3). Needs a confirmed
-     * email address (plan: "after verification, auto-return to the accept screen"). Single use: the row is locked, so
-     * two parallel accepts can't both succeed. The owner gets the "accepted" email.
+     * Joins the circle with the logged-in account, whatever address the invitation went to (D-3). Only a confirmed
+     * email makes a full member (D-45): an unconfirmed account claims the invitation instead (nobody else can use it)
+     * and joins automatically once it confirms its email ({@link #onEmailVerified}). Single use: the row is locked, so
+     * two parallel accepts can't both succeed. The owner gets the "accepted" email when the membership starts.
      */
     @Transactional
     public AcceptedInvitation accept(String rawToken, long userId) {
@@ -170,15 +183,55 @@ public class CircleInvitationService {
         if (circle.isOwnedBy(userId)) {
             throw new ApiException(ErrorCode.CANNOT_JOIN_OWN_CIRCLE);
         }
-        if (!user.emailVerified()) {
-            throw new ApiException(ErrorCode.EMAIL_NOT_VERIFIED);
+        if (invitation.isClaimedByOther(userId)) {
+            throw new ApiException(ErrorCode.INVITATION_USED);
         }
         if (members.existsByCircleIdAndUserId(circle.getId(), userId)) {
             throw new ApiException(ErrorCode.ALREADY_MEMBER, Map.of("email", user.email()));
         }
         Instant now = clock.instant();
-        members.save(new CircleMember(circle.getId(), userId, invitation.getEmail(), now));
-        invitation.accept(userId, now);
+        String ownerName = ownerName(circle);
+        if (!user.emailVerified()) {
+            invitation.claim(userId, now);
+            return new AcceptedInvitation(circle.getId(), circle.getName(), ownerName, true);
+        }
+        join(invitation, circle, user, now);
+        return new AcceptedInvitation(circle.getId(), circle.getName(), ownerName, false);
+    }
+
+    /**
+     * D-45: the account's email was just confirmed, in this transaction. Each invitation it claimed that is still valid
+     * becomes a membership. A claim doesn't extend the 7 days: expired claims are left to expire.
+     */
+    @EventListener
+    @Transactional
+    public void onEmailVerified(EmailVerified event) {
+        long userId = event.userId();
+        List<Invitation> claims = invitations.findPendingClaimsForUpdate(userId);
+        if (claims.isEmpty()) {
+            return;
+        }
+        UserAccount user = users.findById(userId).orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED));
+        Instant now = clock.instant();
+        for (Invitation invitation : claims) {
+            if (invitation.effectiveStatus(now) != InvitationStatus.PENDING) {
+                continue;
+            }
+            Circle circle = circles.findById(invitation.getCircleId()).orElse(null);
+            if (circle == null || circle.isOwnedBy(userId)) {
+                continue;
+            }
+            if (members.existsByCircleIdAndUserId(circle.getId(), userId)) {
+                invitation.accept(userId, now);
+                continue;
+            }
+            join(invitation, circle, user, now);
+        }
+    }
+
+    private void join(Invitation invitation, Circle circle, UserAccount user, Instant now) {
+        members.save(new CircleMember(circle.getId(), user.id(), invitation.getEmail(), now));
+        invitation.accept(user.id(), now);
         notifications.publish(NotificationEvent.of(
                 NotificationType.CIRCLE_INVITATION_ACCEPTED,
                 Recipient.user(circle.getOwnerId()),
@@ -189,18 +242,24 @@ public class CircleInvitationService {
                         "invitedEmail", invitation.getEmail(),
                         "otherAddress", Boolean.toString(!invitation.getEmail().equalsIgnoreCase(user.email())),
                         "actionUrl", links.circle(circle.getId()))));
-        String ownerName = users.findById(circle.getOwnerId())
-                .map(UserAccount::displayName)
-                .orElse("");
-        return new AcceptedInvitation(circle.getId(), circle.getName(), ownerName);
     }
 
-    /** Declines; the link can't be used afterwards. The owner isn't notified. */
+    private String ownerName(Circle circle) {
+        return users.findById(circle.getOwnerId()).map(UserAccount::displayName).orElse("");
+    }
+
+    /**
+     * Declines; the link can't be used afterwards. The owner isn't notified. A claimed invitation can only be declined
+     * by the account that claimed it (D-45).
+     */
     @Transactional
     public void decline(String rawToken, long userId) {
         Invitation invitation = usable(rawToken);
         if (circle(invitation).isOwnedBy(userId)) {
             throw new ApiException(ErrorCode.CANNOT_JOIN_OWN_CIRCLE);
+        }
+        if (invitation.isClaimedByOther(userId)) {
+            throw new ApiException(ErrorCode.INVITATION_USED);
         }
         invitation.decline(clock.instant());
     }
@@ -264,6 +323,17 @@ public class CircleInvitationService {
                         "circleName", circle.getName(),
                         "expiresOn", CircleLinks.date(invitation.getExpiresAt(), locale),
                         "actionUrl", links.invitation(rawToken))));
+    }
+
+    /** {@code anna@gmail.com} → {@code an***@gmail.com}: enough to recognise one's own address, not to harvest it. */
+    static String maskEmail(String email) {
+        int at = email.indexOf('@');
+        if (at < 0) {
+            return "***";
+        }
+        String local = email.substring(0, at);
+        int visible = local.length() <= 2 ? 1 : 2;
+        return local.substring(0, Math.min(visible, local.length())) + "***" + email.substring(at);
     }
 
     private static String normalize(String email) {
