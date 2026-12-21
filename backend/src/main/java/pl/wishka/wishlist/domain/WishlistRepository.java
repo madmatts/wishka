@@ -1,5 +1,6 @@
 package pl.wishka.wishlist.domain;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,5 +14,7 @@ public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
 
     long countByOwnerId(long ownerId);
 
-    boolean existsByShareToken(String shareToken);
+    Optional<Wishlist> findByShareToken(String shareToken);
+
+    List<Wishlist> findByIdInOrderByCreatedAtDescIdDesc(Collection<Long> ids);
 }

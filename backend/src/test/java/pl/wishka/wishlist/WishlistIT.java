@@ -280,6 +280,7 @@ class WishlistIT extends AbstractIntegrationTest {
                         "occasionDate",
                         "items",
                         "shareLink",
+                        "sharedWith",
                         "createdAt",
                         "updatedAt");
         Map<String, Object> listItem = JsonPath.read(detail, "$.items[0]");
@@ -310,6 +311,7 @@ class WishlistIT extends AbstractIntegrationTest {
                         "occasionDate",
                         "itemCount",
                         "shareLink",
+                        "sharedWith",
                         "createdAt",
                         "updatedAt");
     }

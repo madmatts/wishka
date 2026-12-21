@@ -19,5 +19,10 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
     @Query("select i.id from Item i where i.ownerId = :ownerId and i.status = :status")
     List<Long> findIdsByOwnerIdAndStatus(long ownerId, ItemStatus status);
 
+    List<Item> findByIdInAndStatus(Collection<Long> ids, ItemStatus status);
+
+    @Query("select i.id from Item i where i.id in :ids and i.status = :status")
+    List<Long> findIdsByIdInAndStatus(Collection<Long> ids, ItemStatus status);
+
     long countByOwnerIdAndStatusIn(long ownerId, Collection<ItemStatus> statuses);
 }

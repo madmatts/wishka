@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Owner view of an item ({@code /api/me/**}), also embedded in the owner's list views. Never carries reservation data,
- * not even a flag (golden rule 1): the giver view is a separate type (Phase 5). The spoiler tests check every field name.
+ * not even a flag (golden rule 1): the giver view is a separate type ({@link GiftItem}). The spoiler tests check every field name.
  */
 public record OwnerItemResponse(
         long id,

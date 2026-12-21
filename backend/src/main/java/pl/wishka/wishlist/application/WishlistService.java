@@ -25,6 +25,10 @@ import pl.wishka.item.api.OwnerItemResponse;
 import pl.wishka.item.api.OwnerItems;
 import pl.wishka.user.api.UserAccount;
 import pl.wishka.user.api.UserAccounts;
+import pl.wishka.wishlist.api.OwnerWishlistDetail;
+import pl.wishka.wishlist.api.ShareLink;
+import pl.wishka.wishlist.api.SharedCircle;
+import pl.wishka.wishlist.api.WishlistAudience;
 import pl.wishka.wishlist.domain.Wishlist;
 import pl.wishka.wishlist.domain.WishlistDetails;
 import pl.wishka.wishlist.domain.WishlistItem;
@@ -46,6 +50,7 @@ public class WishlistService {
     private final WishlistRepository wishlists;
     private final WishlistItemRepository entries;
     private final OwnerItems items;
+    private final WishlistAudience audience;
     private final UserAccounts users;
     private final WishlistProperties properties;
     private final AppProperties app;
@@ -56,6 +61,7 @@ public class WishlistService {
             WishlistRepository wishlists,
             WishlistItemRepository entries,
             OwnerItems items,
+            WishlistAudience audience,
             UserAccounts users,
             WishlistProperties properties,
             AppProperties app,
@@ -63,6 +69,7 @@ public class WishlistService {
         this.wishlists = wishlists;
         this.entries = entries;
         this.items = items;
+        this.audience = audience;
         this.users = users;
         this.properties = properties;
         this.app = app;
@@ -76,13 +83,18 @@ public class WishlistService {
             return List.of();
         }
         Set<Long> active = items.activeItemIds(ownerId);
+        Map<Long, List<SharedCircle>> circles = audience.circlesByWishlist(
+                ownerId, lists.stream().map(Wishlist::getId).toList());
         Map<Long, Long> counts = entries
                 .findByWishlistIdIn(lists.stream().map(Wishlist::getId).toList())
                 .stream()
                 .filter(entry -> active.contains(entry.getItemId()))
                 .collect(Collectors.groupingBy(WishlistItem::getWishlistId, Collectors.counting()));
         return lists.stream()
-                .map(list -> summary(list, counts.getOrDefault(list.getId(), 0L).intValue()))
+                .map(list -> summary(
+                        list,
+                        counts.getOrDefault(list.getId(), 0L).intValue(),
+                        circles.getOrDefault(list.getId(), List.of())))
                 .toList();
     }
 
@@ -234,11 +246,13 @@ public class WishlistService {
                 list.getOccasionDate(),
                 visible,
                 shareLink(list),
+                audience.circlesByWishlist(list.getOwnerId(), List.of(list.getId()))
+                        .getOrDefault(list.getId(), List.of()),
                 list.getCreatedAt(),
                 list.getUpdatedAt());
     }
 
-    private OwnerWishlistSummary summary(Wishlist list, int itemCount) {
+    private OwnerWishlistSummary summary(Wishlist list, int itemCount, List<SharedCircle> sharedWith) {
         return new OwnerWishlistSummary(
                 list.getId(),
                 list.getName(),
@@ -247,6 +261,7 @@ public class WishlistService {
                 list.getOccasionDate(),
                 itemCount,
                 shareLink(list),
+                sharedWith,
                 list.getCreatedAt(),
                 list.getUpdatedAt());
     }
@@ -260,7 +275,7 @@ public class WishlistService {
         return new ShareLink(token, shareUrl(token), createdAt);
     }
 
-    /** Public list page of the frontend; the API behind it arrives in Phase 5. */
+    /** Public list page of the frontend; it reads {@code /api/public/lists/{token}} (sharing module). */
     private String shareUrl(String token) {
         String base = app.baseUrl().toString();
         return (base.endsWith("/") ? base.substring(0, base.length() - 1) : base) + "/l/" + token;

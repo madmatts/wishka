@@ -4,6 +4,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -14,10 +15,12 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import jakarta.persistence.Entity;
+import java.util.Arrays;
 import java.util.Optional;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.repository.Repository;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -76,10 +79,25 @@ class ModuleRulesTest {
             .resideInAPackage("..web..")
             .allowEmptyShould(true);
 
-    /** Spoiler protection, layer 1 (golden rule 1). Enabled once the owner/giver modules exist. */
-    @Test
-    @Disabled("Phase 5: owner-facing web classes must not depend on reservation or giver/public DTOs")
-    void ownerViewsDoNotDependOnReservations() {}
+    /**
+     * Spoiler protection, layer 1 (golden rule 1): owner-facing controllers and owner DTOs know nothing about
+     * reservations or about the giver and public views.
+     */
+    @ArchTest
+    static final ArchRule ownerSideDoesNotKnowGiverViews = noClasses()
+            .that(areOwnerFacing())
+            .should()
+            .dependOnClassesThat(showReservations())
+            .allowEmptyShould(false);
+
+    /** Nothing an owner DTO contains, at any depth, may lead to a reservation, giver or public view. */
+    @ArchTest
+    static final ArchRule ownerDtosNeverReachGiverViews = noClasses()
+            .that()
+            .haveNameMatching(".*[.$]Owner[A-Za-z]*(Detail|Summary|Response|Shares|Share|List|Item|Member|Invitation)")
+            .should()
+            .transitivelyDependOnClassesThat(showReservations())
+            .allowEmptyShould(false);
 
     @Test
     @Disabled("Phase 6: item, wishlist, circle and user modules must not depend on the reservation module")
@@ -105,8 +123,27 @@ class ModuleRulesTest {
         };
     }
 
-    private static com.tngtech.archunit.base.DescribedPredicate<JavaClass> isInFeatureModule() {
-        return com.tngtech.archunit.base.DescribedPredicate.describe(
+    private static DescribedPredicate<JavaClass> areOwnerFacing() {
+        return DescribedPredicate.describe(
+                "are owner-facing (..web.owner.. or controllers under /api/me)",
+                javaClass -> javaClass.getPackageName().contains(".web.owner")
+                        || (javaClass.isAnnotatedWith(RequestMapping.class)
+                                && Arrays.stream(javaClass
+                                                .getAnnotationOfType(RequestMapping.class)
+                                                .value())
+                                        .anyMatch(path -> path.startsWith("/api/me"))));
+    }
+
+    private static DescribedPredicate<JavaClass> showReservations() {
+        return DescribedPredicate.describe(
+                "belong to the reservation module or to giver or public views",
+                javaClass -> javaClass.getPackageName().startsWith(ROOT + "reservation")
+                        || (javaClass.getPackageName().startsWith(ROOT)
+                                && javaClass.getName().matches(".*[.$](Giver|Public)[A-Za-z$]*")));
+    }
+
+    private static DescribedPredicate<JavaClass> isInFeatureModule() {
+        return DescribedPredicate.describe(
                 "are in a feature module", javaClass -> module(javaClass).isPresent());
     }
 

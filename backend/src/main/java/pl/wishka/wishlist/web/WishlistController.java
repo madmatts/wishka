@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import pl.wishka.common.security.CurrentUserId;
-import pl.wishka.wishlist.application.OwnerWishlistDetail;
+import pl.wishka.wishlist.api.OwnerWishlistDetail;
 import pl.wishka.wishlist.application.OwnerWishlistSummary;
 import pl.wishka.wishlist.application.WishlistService;
 
