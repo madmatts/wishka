@@ -22,7 +22,8 @@ function view(overrides: Partial<View> = {}): View {
   return {
     circleName: 'Rodzina',
     inviterName: 'Anna',
-    invitedEmail: 'tata@example.com',
+    invitedEmail: null,
+    invitedEmailHint: 'ta***@example.com',
     status: 'PENDING',
     expiresAt: '2026-12-27T10:00:00Z',
     viewer: null,
@@ -65,26 +66,27 @@ describe('InvitationView', () => {
     vi.mocked(invitationsApi.accept).mockReset()
   })
 
-  it('offers to register (back here after verifying) or log in when logged out', async () => {
+  it('offers to register (back here after verifying) or log in when logged out, with a masked address', async () => {
     vi.mocked(invitationsApi.view).mockResolvedValue(view())
 
     const { wrapper } = await mountView()
 
     expect(wrapper.text()).toContain('Anna zaprasza Cię do kręgu Rodzina')
-    expect(wrapper.text()).toContain('Zaproszenie wysłano na tata@example.com')
+    expect(wrapper.text()).toContain('Zaproszenie wysłano na ta***@example.com')
     const register = wrapper.get('[data-testid="invite-register"]').attributes('href')!
     expect(decodeURIComponent(register)).toContain(`redirect=/invite/${TOKEN}`)
-    expect(decodeURIComponent(register)).toContain('email=tata@example.com')
+    expect(decodeURIComponent(register)).not.toContain('email=')
   })
 
   it('joins with the logged-in account and shows where the lists are', async () => {
     vi.mocked(invitationsApi.view).mockResolvedValue(
-      view({ viewer: { ownCircle: false, alreadyMember: false } }),
+      view({ viewer: { ownCircle: false, alreadyMember: false, claimedByYou: false } }),
     )
     vi.mocked(invitationsApi.accept).mockResolvedValue({
       circleId: 1,
       circleName: 'Rodzina',
       ownerName: 'Anna',
+      pendingVerification: false,
     })
 
     const { wrapper } = await mountView(me())
@@ -96,17 +98,45 @@ describe('InvitationView', () => {
     expect(wrapper.text()).toContain('Jesteś w kręgu Rodzina')
   })
 
-  it('asks an unverified account to confirm the email first', async () => {
+  it('lets an unverified account hold the invitation until the email is confirmed (D-45)', async () => {
     vi.mocked(invitationsApi.view).mockResolvedValue(
-      view({ viewer: { ownCircle: false, alreadyMember: false } }),
+      view({
+        invitedEmail: 'tata@example.com',
+        viewer: { ownCircle: false, alreadyMember: false, claimedByYou: false },
+      }),
     )
+    vi.mocked(invitationsApi.accept).mockResolvedValue({
+      circleId: 1,
+      circleName: 'Rodzina',
+      ownerName: 'Anna',
+      pendingVerification: true,
+    })
 
     const { wrapper } = await mountView(me({ emailVerified: false }))
 
     expect(wrapper.get('[data-testid="invite-unverified"]').text()).toContain(
-      'Najpierw potwierdź adres e-mail',
+      'Potwierdź adres e-mail, aby zostać członkiem',
     )
-    expect(wrapper.get('[data-testid="invite-accept"]').attributes('disabled')).toBeDefined()
+    const join = wrapper.get('[data-testid="invite-accept"]')
+    expect(join.attributes('disabled')).toBeUndefined()
+    await join.trigger('click')
+    await flushPromises()
+
+    const claimed = wrapper.get('[data-testid="invite-claimed"]').text()
+    expect(claimed).toContain('Prawie gotowe')
+    expect(claimed).toContain('tata.firma@example.com')
+    expect(wrapper.text()).not.toContain('Jesteś w kręgu')
+  })
+
+  it('shows the waiting state again to the account that holds the invitation', async () => {
+    vi.mocked(invitationsApi.view).mockResolvedValue(
+      view({ viewer: { ownCircle: false, alreadyMember: false, claimedByYou: true } }),
+    )
+
+    const { wrapper } = await mountView(me({ emailVerified: false }))
+
+    expect(wrapper.find('[data-testid="invite-claimed"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="invite-accept"]').exists()).toBe(false)
   })
 
   it('shows the expired, used, own-circle and unknown-link states', async () => {
@@ -117,7 +147,7 @@ describe('InvitationView', () => {
     expect((await mountView()).wrapper.text()).toContain('To zaproszenie zostało już użyte')
 
     vi.mocked(invitationsApi.view).mockResolvedValueOnce(
-      view({ viewer: { ownCircle: true, alreadyMember: false } }),
+      view({ viewer: { ownCircle: true, alreadyMember: false, claimedByYou: false } }),
     )
     expect((await mountView(me())).wrapper.text()).toContain('To Twój własny krąg')
 
@@ -129,7 +159,7 @@ describe('InvitationView', () => {
 
   it('switches to "used" when someone else accepted in the meantime', async () => {
     vi.mocked(invitationsApi.view).mockResolvedValue(
-      view({ viewer: { ownCircle: false, alreadyMember: false } }),
+      view({ viewer: { ownCircle: false, alreadyMember: false, claimedByYou: false } }),
     )
     vi.mocked(invitationsApi.accept).mockRejectedValue(
       new ApiError({ status: 409, code: 'INVITATION_USED' }),

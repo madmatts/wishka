@@ -39,6 +39,7 @@ export function circleDetail(overrides: Partial<OwnerCircleDetail> = {}): OwnerC
         status: 'PENDING',
         expiresAt: new Date(Date.now() + 5 * 86_400_000 - 60_000).toISOString(),
         sentAt: '2026-12-15T10:00:00Z',
+        claimedByName: 'Wujek Staszek',
       },
       {
         id: 22,
@@ -46,6 +47,7 @@ export function circleDetail(overrides: Partial<OwnerCircleDetail> = {}): OwnerC
         status: 'EXPIRED',
         expiresAt: '2026-12-01T10:00:00Z',
         sentAt: '2026-11-24T10:00:00Z',
+        claimedByName: null,
       },
     ],
     createdAt: '2026-12-01T10:00:00Z',

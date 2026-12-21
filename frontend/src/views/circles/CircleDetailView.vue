@@ -346,6 +346,13 @@ function openFromMenu(action: 'rename' | 'delete'): void {
                 >
                   <Clock class="icon icon-sm" aria-hidden="true" />{{ expiresIn(invitation) }}
                 </span>
+                <span
+                  v-if="invitation.claimedByName"
+                  class="t-caption text-xs"
+                  data-testid="invitation-awaiting"
+                >
+                  {{ t('circles.detail.awaiting', { name: invitation.claimedByName }) }}
+                </span>
               </span>
               <div class="flex gap-1">
                 <button
