@@ -62,8 +62,17 @@
         "body": {
           "p1": "When you create an account, we process: your email address, display name, password (we store only its cryptographic hash, never the password itself), language, notification settings, the account creation date and whether the account was created during early access.",
           "p2": "We also process what you add to the app: items (names, links, descriptions, prices, notes, images) and their status.",
-          "p3": "The legal basis is the contract for providing the service (Art. 6(1)(b) GDPR): without this data we can’t run your account. Providing it is voluntary but needed to use the app. We only send you account-related messages, such as email verification and password reset.",
+          "p3": "The legal basis is the contract for providing the service (Art. 6(1)(b) GDPR): without this data we can’t run your account. Providing it is voluntary but needed to use the app. We only send you messages about your account and your use of the app, such as email verification, password reset, circle invitations and information about your reservations.",
           "p4": "To have your account deleted, write to {contactEmail}."
+        }
+      },
+      "sharing": {
+        "title": "Circles, sharing and reservations",
+        "body": {
+          "p1": "When you create a circle, we process its name, its members and the email addresses of the people you invite. Members of the same circle see each other’s display names. People you share a list with, and anyone who has its link, see your display name and the items on the list, but not your private notes.",
+          "p2": "When you reserve a gift, we store what you reserved, when, and until when. The owner of the list doesn’t find out about the reservation, and others only see that the gift is reserved, not by whom.",
+          "p3": "When you choose “Ask the reserver”, we give that person your display name, email address and message. You only learn their details if they write back.",
+          "p4": "The legal basis is the contract for providing the service (Art. 6(1)(b) GDPR) and, for invited people without an account, our legitimate interest (Art. 6(1)(f) GDPR): delivering the invitation to them."
         }
       },
       "links": {
@@ -100,8 +109,9 @@
           "p1": "unconfirmed early-access sign-up: 48 hours,",
           "p2": "confirmed sign-up: until the end of the app’s opening day, after the invitation is sent,",
           "p3": "your account and its content: for as long as you have an account,",
-          "p4": "server logs: 14 days,",
-          "p5": "database backups: up to 30 days, then deleted automatically. Deleted data may remain in a backup until then; if we ever restore a backup, we delete it again."
+          "p4": "circle invitations that weren’t accepted: up to 30 days after they expire,",
+          "p5": "server logs: 14 days,",
+          "p6": "database backups: up to 30 days, then deleted automatically. Deleted data may remain in a backup until then; if we ever restore a backup, we delete it again."
         }
       },
       "cookies": {
@@ -138,7 +148,7 @@
       "changes": {
         "title": "Changes to this policy",
         "body": {
-          "p1": "Before launching new features that process other data (such as sharing lists and reserving gifts), we will update this policy. We will inform users about significant changes."
+          "p1": "Before launching new features that process other data, we will update this policy. We will inform users about significant changes."
         }
       }
     }
@@ -346,7 +356,10 @@
     "CANNOT_JOIN_OWN_CIRCLE": "This is your own circle. You can't invite yourself or join it.",
     "INVITATION_INVALID": "This invitation doesn't work. It may have been withdrawn, or the link is incomplete.",
     "INVITATION_EXPIRED": "This invitation has expired. Ask for it to be sent again.",
-    "INVITATION_USED": "This invitation has already been used."
+    "INVITATION_USED": "This invitation has already been used.",
+    "RESERVATION_TAKEN": "Someone was faster: this gift is already reserved.",
+    "RESERVATION_NOT_FOUND": "This reservation has already ended.",
+    "ITEM_NOT_RESERVED": "This gift is no longer reserved by someone else."
   },
   "validation": {
     "NotBlank": "This field is required.",
@@ -891,7 +904,7 @@
       "ownedBy": "{name}’s list",
       "empty": "There’s nothing on this list yet. Check back later.",
       "unavailableTitle": "This list is no longer available to you",
-      "unavailableText": "The owner may have stopped sharing it or removed you from the circle.",
+      "unavailableText": "The owner may have stopped sharing it or removed you from the circle. You’ll find your reservations in “My reservations”.",
       "backToShared": "Back to shared lists"
     },
     "filter": {
@@ -931,7 +944,102 @@
       "title": "Want to give something from this list?",
       "text": "Reserving needs a @:app.name account. Once you confirm your email address, you’ll come back to this list.",
       "register": "Create an account to reserve",
-      "login": "I have an account"
+      "login": "I have an account",
+      "confirmFirst": "Confirm your email address to reserve a gift from this list."
+    }
+  },
+  "reservations": {
+    "errorTitle": "We couldn’t load your reservations",
+    "dueDate": "I’ll buy it by",
+    "dateRange": "Choose a date between {from} and {to}.",
+    "buyBy": "buy by {date}",
+    "manage": "Manage",
+    "manageFor": "Manage your reservation: {name}",
+    "summary": "{count} active · buy by {date} | {count} active · next date {date}",
+    "oneDayLeft": "1 day left",
+    "lastDay": "Last day",
+    "boughtDone": "Marked as bought.",
+    "noneActive": "You have no active reservations right now.",
+    "noneEnded": "You have no past reservations yet.",
+    "tabs": {
+      "active": "Active ({count})",
+      "ended": "Ended ({count})"
+    },
+    "status": {
+      "active": "Active",
+      "bought": "Bought",
+      "ended": "Ended"
+    },
+    "actions": {
+      "bought": "Bought",
+      "extend": "Extend"
+    },
+    "empty": {
+      "title": "You have no reservations yet",
+      "text": "Open a list of someone close to you and choose “Reserve” next to the gift you want to buy.",
+      "action": "See lists shared with you"
+    },
+    "reserve": {
+      "title": "Reserve this gift?",
+      "until": "When will you buy the gift by?",
+      "onOccasion": "For the occasion · {date}",
+      "inAWeek": "In 7 days",
+      "otherDate": "Another date",
+      "hint": "If you don’t mark the gift as bought or extend the reservation by this day, it will be released.",
+      "latest": "No later than the day of the occasion: {date}.",
+      "secret": "{name} won’t find out that the gift is reserved, or by whom.",
+      "submit": "Reserve",
+      "submitFor": "Reserve: {name}",
+      "done": "Reserved. Buy it by {date}."
+    },
+    "taken": {
+      "title": "Someone was faster",
+      "text": "Someone else has just reserved this gift. We’ve refreshed the list.",
+      "chooseOther": "Choose another gift"
+    },
+    "ask": {
+      "title": "Ask the reserver",
+      "titleFor": "Ask the reserver: {name}",
+      "message": "Message",
+      "hint": "For example, suggest a joint gift or ask them to release the reservation. {count} / {max}",
+      "noticeTitle": "Your name and email will be shared with the person who reserved this gift.",
+      "noticeText": "You won’t see their details unless they write back.",
+      "send": "Send",
+      "sentTitle": "Message sent",
+      "sentText": "The person who reserved the gift will get an email with your name and address. They will reply directly to you.",
+      "done": "Done"
+    },
+    "extend": {
+      "title": "Extend until…",
+      "submit": "Extend until {date}",
+      "done": "New date: {date}."
+    },
+    "cancel": {
+      "title": "Cancel the reservation?",
+      "text": "The gift will be available to others again. {name} still won’t know anything.",
+      "confirm": "Cancel reservation",
+      "keep": "Keep it",
+      "done": "Reservation cancelled."
+    },
+    "changed": {
+      "title": "The owner changed this item",
+      "name": "Name: {from} → {to}",
+      "price": "Price: {from} → {to}",
+      "noPrice": "none",
+      "link": "The shop link has changed.",
+      "description": "The description has changed."
+    },
+    "ownerBought": {
+      "title": "The owner already has it",
+      "text": "{name} already has this item. If you’ve bought the gift, keep the receipt."
+    },
+    "ownerDeleted": {
+      "title": "Item removed",
+      "text": "{name} no longer has this item on their wish list. If you’ve bought the gift, keep the receipt."
+    },
+    "expired": {
+      "title": "Reservation expired",
+      "text": "The date was {date}, so the gift is back on the list."
     }
   }
 }

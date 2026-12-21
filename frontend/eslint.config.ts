@@ -58,7 +58,17 @@ export default defineConfigWithVueTs(
         {
           patterns: [
             {
-              group: ['**/types/giver', './giver', '**/api/sharing', '**/components/sharing/**'],
+              group: [
+                '**/types/giver',
+                './giver',
+                '**/types/reservations',
+                './reservations',
+                '**/api/sharing',
+                '**/api/reservations',
+                '**/stores/reservations',
+                '**/components/sharing/**',
+                '**/components/reservations/**',
+              ],
               message: 'Owner screens must not know giver or public views (golden rule 1).',
             },
           ],

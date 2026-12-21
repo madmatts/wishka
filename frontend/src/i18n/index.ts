@@ -27,10 +27,12 @@ const numberFormats = {
 const datetimeFormats = {
   pl: {
     short: { year: 'numeric', month: '2-digit', day: '2-digit' },
+    dayMonth: { month: '2-digit', day: '2-digit' },
     long: { year: 'numeric', month: 'long', day: 'numeric' },
   },
   en: {
     short: { year: 'numeric', month: 'short', day: 'numeric' },
+    dayMonth: { month: 'short', day: 'numeric' },
     long: { year: 'numeric', month: 'long', day: 'numeric' },
   },
 } as const

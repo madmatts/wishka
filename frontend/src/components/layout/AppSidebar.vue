@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useCirclesStore } from '@/stores/circles'
 import { useItemsStore } from '@/stores/items'
 import { useListsStore } from '@/stores/lists'
+import { useReservationsStore } from '@/stores/reservations'
 import { useSharedListsStore } from '@/stores/sharedLists'
 import { NAV_ITEMS } from './navigation'
 
@@ -17,6 +18,7 @@ const { activeCount } = storeToRefs(useItemsStore())
 const { count: listCount } = storeToRefs(useListsStore())
 const { count: circleCount } = storeToRefs(useCirclesStore())
 const { count: sharedCount } = storeToRefs(useSharedListsStore())
+const { count: reservationCount } = storeToRefs(useReservationsStore())
 
 /** Counts next to sidebar entries (design P1 shell); only sections that exist so far have one. */
 function count(name: string): number | null {
@@ -28,6 +30,9 @@ function count(name: string): number | null {
   }
   if (name === 'shared') {
     return sharedCount.value
+  }
+  if (name === 'reservations') {
+    return reservationCount.value
   }
   return name === 'lists' ? listCount.value : null
 }

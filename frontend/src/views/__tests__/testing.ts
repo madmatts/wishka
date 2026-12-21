@@ -20,6 +20,7 @@ export function testRouter(): Router {
         'notifications',
         'early-access',
         'shared',
+        'reservations',
       ].map((name) => ({ path: `/${name}`, name, component: stub })),
       { path: '/items/new', name: 'item-new', component: stub },
       { path: '/items/:id', name: 'item', component: stub },

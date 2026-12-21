@@ -2,11 +2,14 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError } from '@/api/problem'
+import { reservationsApi } from '@/api/reservations'
 import { sharedListsApi } from '@/api/sharing'
 import { plugins } from '@/views/__tests__/testing'
 import SharedItemView from '../SharedItemView.vue'
 import SharedListsView from '../SharedListsView.vue'
 import SharedListView from '../SharedListView.vue'
+import { group, myReservations } from '@/views/reservations/__tests__/fixtures'
+import { useToastStore } from '@/stores/toast'
 import { giverItem, giverList } from './fixtures'
 
 vi.mock('@/api/sharing', () => ({
@@ -16,7 +19,20 @@ vi.mock('@/api/sharing', () => ({
   },
 }))
 
+vi.mock('@/api/reservations', () => ({
+  reservationsApi: {
+    list: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+    reserve: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+    ask: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+    cancel: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  },
+}))
+
 beforeEach(() => {
+  vi.mocked(reservationsApi.list).mockReset().mockResolvedValue(myReservations())
+  vi.mocked(reservationsApi.reserve).mockReset()
+  vi.mocked(reservationsApi.ask).mockReset()
+  vi.mocked(reservationsApi.cancel).mockReset().mockResolvedValue()
   vi.mocked(sharedListsApi.list).mockReset()
   vi.mocked(sharedListsApi.get).mockReset()
 })
@@ -48,6 +64,16 @@ describe('SharedListsView', () => {
     expect(wrapper.get('[data-testid="shared-list"]').attributes('href')).toBe('/shared/lists/5')
   })
 
+  it('links to my reservations when there are any', async () => {
+    vi.mocked(sharedListsApi.list).mockResolvedValue({ owners: [] })
+    vi.mocked(reservationsApi.list).mockResolvedValue(myReservations({ active: [group()] }))
+    const wrapper = mount(SharedListsView, { global: { plugins: plugins() } })
+    await flushPromises()
+    const card = wrapper.get('[data-testid="my-reservations"]')
+    expect(card.text()).toContain('1 aktywna · kupisz do 14.03.2099')
+    expect(card.attributes('href')).toBe('/reservations')
+  })
+
   it('explains the empty state', async () => {
     vi.mocked(sharedListsApi.list).mockResolvedValue({ owners: [] })
     const wrapper = mount(SharedListsView, { global: { plugins: plugins() } })
@@ -60,7 +86,10 @@ describe('SharedListsView', () => {
 
 describe('SharedListView', () => {
   const mountList = async () => {
-    const wrapper = mount(SharedListView, { props: { id: 5 }, global: { plugins: plugins() } })
+    const wrapper = mount(SharedListView, {
+      props: { id: 5 },
+      global: { plugins: plugins(), stubs: { teleport: true } },
+    })
     await flushPromises()
     return wrapper
   }
@@ -101,6 +130,61 @@ describe('SharedListView', () => {
     expect(states[2]).toContain('14.03.2027')
     await wrapper.get('[data-testid="filter-available"]').trigger('click')
     expect(wrapper.findAll('[data-testid="gift-card"]')).toHaveLength(1)
+  })
+
+  it('reserves until the occasion by default, and can undo it', async () => {
+    vi.mocked(sharedListsApi.get).mockResolvedValue(giverList({ occasionDate: '2099-03-14' }))
+    vi.mocked(reservationsApi.reserve).mockResolvedValue({ id: 7, dueAt: '2099-03-14T12:00:00Z' })
+    const wrapper = await mountList()
+
+    await wrapper.get('[data-testid="reserve"]').trigger('click')
+    const dialog = wrapper.get('[role="dialog"]')
+    expect(dialog.text()).toContain('Na okazję · 14.03')
+    expect(dialog.text()).toContain('Ania Nowak się nie dowie')
+    await dialog.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(reservationsApi.reserve).toHaveBeenCalledWith({ listId: 5 }, 1, '2099-03-14')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(sharedListsApi.get).toHaveBeenCalledTimes(2)
+    const toast = useToastStore().toasts[0]!
+    expect(toast.params).toEqual({ date: '14.03.2099' })
+    toast.action!.run()
+    await flushPromises()
+    expect(reservationsApi.cancel).toHaveBeenCalledWith(7)
+  })
+
+  it('refuses a date after the occasion', async () => {
+    vi.mocked(sharedListsApi.get).mockResolvedValue(giverList({ occasionDate: '2099-03-14' }))
+    const wrapper = await mountList()
+    await wrapper.get('[data-testid="reserve"]').trigger('click')
+    await wrapper.get('#due-date').setValue('2099-03-15')
+    await wrapper.get('[role="dialog"] form').trigger('submit')
+    expect(wrapper.get('[role="alert"]').text()).toContain('14.03.2099')
+    expect(reservationsApi.reserve).not.toHaveBeenCalled()
+  })
+
+  it('offers to ask the reserver when someone was faster', async () => {
+    vi.mocked(sharedListsApi.get).mockResolvedValue(giverList())
+    vi.mocked(reservationsApi.reserve).mockRejectedValue(
+      new ApiError({ status: 409, code: 'RESERVATION_TAKEN' }),
+    )
+    vi.mocked(reservationsApi.ask).mockResolvedValue()
+    const wrapper = await mountList()
+
+    await wrapper.get('[data-testid="reserve"]').trigger('click')
+    await wrapper.get('[role="dialog"] form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.get('[role="dialog"]').text()).toContain('Ktoś był szybszy')
+    expect(sharedListsApi.get).toHaveBeenCalledTimes(2)
+
+    await wrapper.get('[role="dialog"] .btn-primary').trigger('click')
+    expect(wrapper.get('[role="note"]').text()).toContain('Twoje imię i e-mail zostaną przekazane')
+    await wrapper.get('#ask-message').setValue(' Kupimy razem? ')
+    await wrapper.get('[role="dialog"] form').trigger('submit')
+    await flushPromises()
+    expect(reservationsApi.ask).toHaveBeenCalledWith({ listId: 5 }, 1, 'Kupimy razem?')
+    expect(wrapper.get('[role="dialog"]').text()).toContain('Wiadomość wysłana')
   })
 
   it('says when the list is no longer shared', async () => {

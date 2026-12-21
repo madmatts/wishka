@@ -21,7 +21,7 @@ describe('PrivacyView', () => {
       const wrapper = mount(PrivacyView, { global: { plugins: plugins(locale) } })
       await flushPromises()
 
-      expect(wrapper.findAll('section h2')).toHaveLength(10)
+      expect(wrapper.findAll('section h2')).toHaveLength(11)
       expect(wrapper.findAll('li').length).toBeGreaterThan(10)
       expect(wrapper.find('a[href="mailto:kontakt@example.test"]').exists()).toBe(true)
       expect(wrapper.text()).toContain('Mateusz Grzędowski')

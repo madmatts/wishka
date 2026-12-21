@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import ReservationDialogs from '@/components/reservations/ReservationDialogs.vue'
 import GiftCard from '@/components/sharing/GiftCard.vue'
 import ListHeading from '@/components/sharing/ListHeading.vue'
 import SharedListProblem from '@/components/sharing/SharedListProblem.vue'
@@ -15,6 +16,7 @@ const props = defineProps<{ id: number }>()
 const { t } = useI18n()
 const page = usePageStore()
 const isDesktop = useMediaQuery(DESKTOP_QUERY)
+const dialogs = useTemplateRef('dialogs')
 const { list, unavailable, failed, load } = useSharedList(() => props.id)
 const onlyAvailable = ref(false)
 
@@ -86,8 +88,20 @@ const shown = computed(() =>
           :status="item.reservation.status"
           :due-at="item.reservation.dueAt"
           :to="{ name: 'shared-item', params: { id: list.id, itemId: item.id } }"
+          can-reserve
+          @reserve="dialogs?.reserve(item)"
+          @ask="dialogs?.ask(item)"
         />
       </li>
     </ul>
   </template>
+
+  <ReservationDialogs
+    v-if="list"
+    ref="dialogs"
+    :source="{ listId: id }"
+    :owner-name="list.ownerName"
+    :occasion-date="list.occasionDate"
+    @changed="load"
+  />
 </template>

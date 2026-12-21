@@ -224,7 +224,7 @@ const router = createRouter({
         {
           path: 'reservations',
           name: 'reservations',
-          component: () => import('@/views/app/ComingSoonView.vue'),
+          component: () => import('@/views/reservations/ReservationsView.vue'),
           meta: { titleKey: 'nav.reservations' },
         },
         {

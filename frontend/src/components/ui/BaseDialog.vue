@@ -33,7 +33,7 @@ onMounted(async () => {
   previouslyFocused = document.activeElement as HTMLElement | null
   await nextTick()
   panel.value
-    ?.querySelector<HTMLElement>('a[href], input, button:not([data-dialog-close])')
+    ?.querySelector<HTMLElement>('a[href], input, textarea, button:not([data-dialog-close])')
     ?.focus()
 })
 
