@@ -45,6 +45,28 @@ export default defineConfigWithVueTs(
     },
   },
   {
+    // Golden rule 1: owner screens can't even import giver or public types, components or API calls.
+    name: 'app/owner-giver-separation',
+    files: [
+      'src/{components,views}/{items,wishlists,lists,circles}/**/*.{ts,vue}',
+      'src/api/{items,wishlists,circles}.ts',
+      'src/types/api.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/types/giver', './giver', '**/api/sharing', '**/components/sharing/**'],
+              message: 'Owner screens must not know giver or public views (golden rule 1).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     ...pluginPlaywright.configs['flat/recommended'],
     files: ['e2e/**/*.{test,spec}.{js,ts,jsx,tsx}'],
   },

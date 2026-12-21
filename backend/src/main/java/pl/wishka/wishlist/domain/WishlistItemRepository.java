@@ -8,5 +8,7 @@ public interface WishlistItemRepository extends JpaRepository<WishlistItem, Long
 
     List<WishlistItem> findByWishlistIdOrderByPositionAscIdAsc(long wishlistId);
 
+    List<WishlistItem> findByWishlistIdInOrderByPositionAscIdAsc(Collection<Long> wishlistIds);
+
     List<WishlistItem> findByWishlistIdIn(Collection<Long> wishlistIds);
 }

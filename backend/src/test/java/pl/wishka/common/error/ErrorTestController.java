@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 /** Test-only endpoints that raise each kind of error handled by {@link GlobalExceptionHandler}. */
 @RestController
 @RequestMapping("/api/public/test-errors")
-class ErrorTestController {
+public class ErrorTestController {
 
     @PostMapping("/validate")
     void validate(@Valid @RequestBody SampleRequest request) {}

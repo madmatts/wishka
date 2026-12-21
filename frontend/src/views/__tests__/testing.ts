@@ -31,6 +31,9 @@ export function testRouter(): Router {
       { path: '/', name: 'home', component: stub },
       { path: '/circles', name: 'circles', component: stub },
       { path: '/circles/:id', name: 'circle', component: stub },
+      { path: '/shared/lists/:id', name: 'shared-list', component: stub },
+      { path: '/shared/lists/:id/items/:itemId', name: 'shared-item', component: stub },
+      { path: '/l/:token', name: 'public-list', component: stub },
       { path: '/invite/:token', name: 'invitation', component: stub },
     ],
   })

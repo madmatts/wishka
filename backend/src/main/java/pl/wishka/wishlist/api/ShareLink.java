@@ -1,4 +1,4 @@
-package pl.wishka.wishlist.application;
+package pl.wishka.wishlist.api;
 
 import java.time.Instant;
 

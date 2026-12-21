@@ -36,7 +36,7 @@ public class RegistrationService {
     /**
      * Creates the account and queues the verification email; both commit together or not at all.
      *
-     * @param returnPath frontend path the verification link returns to (an invitation page), or {@code null}
+     * @param returnPath frontend path the verification link returns to (an invitation page or a public list), or {@code null}
      */
     @Transactional
     public UserAccount register(

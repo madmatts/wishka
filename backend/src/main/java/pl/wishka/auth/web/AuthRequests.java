@@ -27,10 +27,10 @@ public final class AuthRequests {
             @Nullable @Pattern(regexp = RETURN_PATH) String returnPath) {}
 
     /**
-     * Where the verification link brings the user back after confirming. Only an invitation page is allowed (Phase 4:
-     * "register from the invitation, after verifying you return to accept"), so it can't become an open redirect.
+     * Where the verification link brings the user back after confirming. Only an invitation page (Phase 4) or
+     * a public list (Phase 5: "create an account to reserve") is allowed, so it can't become an open redirect.
      */
-    static final String RETURN_PATH = "/invite/[A-Za-z0-9_-]{20,100}";
+    static final String RETURN_PATH = "/(invite|l)/[A-Za-z0-9_-]{20,100}";
 
     public record LoginRequest(
             @NotBlank @Email @Size(max = 254) String email,

@@ -9,7 +9,7 @@ import { authApi } from '@/api/auth'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import ResultPanel from '@/components/ui/ResultPanel.vue'
 import { useApiErrorToast } from '@/composables/useApiErrorToast'
-import { invitationPath } from '@/router'
+import { verificationReturnPath } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 
@@ -23,8 +23,8 @@ const toast = useToastStore()
 const { showError } = useApiErrorToast()
 const state = ref<State>('verifying')
 const sending = ref(false)
-/** Registered from a circle invitation: continue to it (Phase 4). */
-const next = invitationPath(route.query.next)
+/** Registered from a circle invitation or a public list: continue to it. */
+const next = verificationReturnPath(route.query.next)
 
 onMounted(async () => {
   const token = typeof route.query.token === 'string' ? route.query.token : ''
@@ -70,9 +70,15 @@ async function sendNewLink(): Promise<void> {
           v-if="next"
           :to="isAuthenticated ? next : { name: 'login', query: { redirect: next } }"
           class="btn btn-primary btn-lg btn-block"
-          data-testid="verify-continue-invitation"
+          data-testid="verify-continue"
         >
-          {{ t('auth.verify.continueInvitation') }}
+          {{
+            t(
+              next.startsWith('/l/')
+                ? 'auth.verify.continueList'
+                : 'auth.verify.continueInvitation',
+            )
+          }}
         </RouterLink>
         <RouterLink
           v-else

@@ -112,6 +112,14 @@ const router = createRouter({
       meta: { titleKey: 'invitations.pageTitle' },
     },
     {
+      // A list's public link (Phase 5). Public and read-only; the logged-in owner goes to their own view.
+      path: '/l/:token',
+      name: 'public-list',
+      component: () => import('@/views/shared/PublicListView.vue'),
+      props: (route) => ({ token: String(route.params.token) }),
+      meta: { titleKey: 'lists.detail.title' },
+    },
+    {
       path: '/auth/complete',
       name: 'oauth-complete',
       component: () => import('@/views/auth/OAuthCompleteView.vue'),
@@ -163,7 +171,10 @@ const router = createRouter({
           path: 'lists/:id(\\d+)',
           name: 'list',
           component: () => import('@/views/lists/ListDetailView.vue'),
-          props: (route) => ({ id: Number(route.params.id) }),
+          props: (route) => ({
+            id: Number(route.params.id),
+            fromPublicLink: route.query.from === 'link',
+          }),
           meta: { titleKey: 'lists.detail.title', parent: 'lists' },
         },
         {
@@ -189,8 +200,26 @@ const router = createRouter({
         {
           path: 'shared',
           name: 'shared',
-          component: () => import('@/views/app/ComingSoonView.vue'),
+          component: () => import('@/views/shared/SharedListsView.vue'),
           meta: { titleKey: 'nav.shared' },
+        },
+        {
+          path: 'shared/lists/:id(\\d+)',
+          name: 'shared-list',
+          component: () => import('@/views/shared/SharedListView.vue'),
+          props: (route) => ({ id: Number(route.params.id) }),
+          meta: { titleKey: 'lists.detail.title', parent: 'shared' },
+        },
+        {
+          path: 'shared/lists/:id(\\d+)/items/:itemId(\\d+)',
+          name: 'shared-item',
+          component: () => import('@/views/shared/SharedItemView.vue'),
+          props: (route) => ({
+            id: Number(route.params.id),
+            itemId: Number(route.params.itemId),
+          }),
+          // The back link keeps this route's :id (vue-router fills in missing params).
+          meta: { titleKey: 'items.detail.title', parent: 'shared-list' },
         },
         {
           path: 'reservations',
@@ -228,9 +257,9 @@ export function safeRedirect(value: unknown): string | undefined {
     : undefined
 }
 
-/** Invitation pages are the only place a verification link may bring the user back to (backend: RETURN_PATH). */
-export function invitationPath(value: unknown): string | undefined {
-  return typeof value === 'string' && /^\/invite\/[A-Za-z0-9_-]{20,100}$/.test(value)
+/** Where a verification link may bring the user back to: an invitation or a public list (backend: RETURN_PATH). */
+export function verificationReturnPath(value: unknown): string | undefined {
+  return typeof value === 'string' && /^\/(invite|l)\/[A-Za-z0-9_-]{20,100}$/.test(value)
     ? value
     : undefined
 }

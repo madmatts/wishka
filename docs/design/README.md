@@ -64,3 +64,16 @@ over, or remove the line here once the canvas matches.
 **Phase 4b: account required (2026-12-21, D-45)**
 - No deviation: the canvas has the 4b states on page "P4 · Kręgi", row "4b: konto wymagane (D-45)" (mobile only; the
   desktop invitation page uses the same panels in the centred auth layout).
+
+**Phase 5: sharing and giver views (2026-12-21)**
+- The canvas predates D-45: `P5-public-list-*` has "Rezerwuję" buttons and a dismissible "Masz swoje życzenia?" card.
+  Built instead: no reserve button for link visitors, and a permanent card "Chcesz podarować coś z tej listy?" with
+  "Załóż konto, żeby zarezerwować" / "Mam już konto". `lists.share.noLinkText` / `linkText` say that reserving needs an
+  account (the canvas: "także bez konta").
+- Left for Phase 6: "Rezerwuję", "Zapytaj rezerwującego", "Zarządzaj", the "Moje rezerwacje" card on "Udostępnione mi" and
+  the sentence about it on the unavailable list. For Phase 7: "Członkowie dostaną powiadomienie o nowej liście".
+- `P5-public-interstitial`: skeletons instead of the items behind the question, so nothing is spoiled before the answer.
+- "Lista osoby: Ania Nowak" is added under the list name (the canvas shows only initials). "Opis od: Ania Nowak" instead of
+  "Opis od Ani", because names can't be declined automatically.
+- The shop link on the cards has a visible label ("Otwórz w x-kom.pl") instead of an icon only.
+- Sub-pages keep the shell's rule: back button, no bottom navigation on mobile.

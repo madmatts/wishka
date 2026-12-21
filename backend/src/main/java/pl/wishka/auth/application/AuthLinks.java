@@ -19,7 +19,7 @@ public class AuthLinks {
         return verifyEmail(rawToken, null);
     }
 
-    /** {@code next} is a frontend path to open after confirming (an invitation page), or {@code null}. */
+    /** {@code next} is a frontend path to open after confirming (an invitation page or a public list), or {@code null}. */
     public String verifyEmail(String rawToken, @Nullable String next) {
         UriComponentsBuilder builder =
                 UriComponentsBuilder.fromUri(app.baseUrl()).path("/verify").queryParam("token", rawToken);

@@ -128,7 +128,8 @@ public class CircleService {
 
     /**
      * Deletes the circle with its members and invitations (cascade). Members aren't notified (design P4: "Członkowie
-     * nie dostaną powiadomienia"). Phase 5 also removes the circle's list shares here (D-4).
+     * nie dostaną powiadomienia"). The circle's list shares go with it (D-4,
+     * cascade in V10).
      */
     @Transactional
     public void delete(long ownerId, long circleId) {
