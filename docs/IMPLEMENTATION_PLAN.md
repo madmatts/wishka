@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: Phases 0, 1, 2, 3, 3b, 4 and 4b done (`0.6.0` on `main`). **Phase 5 (sharing and giver views) built on `feature/phase-5` (`0.7.0`), awaiting acceptance.** Next: Phase 6.
+Status: Phases 0, 1, 2, 3, 3b, 4, 4b and 5 done (`0.7.0` on `main`). **Phase 6 (reservations and conflicts) built on `feature/phase-6` (`0.8.0`), awaiting acceptance.** Next: Phase 7.
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
@@ -791,7 +791,7 @@ separation becomes a hard rule here.
 - Removing a circle share / removing a member revokes access immediately.
 - Spoiler harness (see §Spoiler protection) gets wired here. It runs with the reservation table empty until Phase 6.
 
-### Implementation notes (2026-12-21, awaiting acceptance)
+### Implementation notes (2026-12-21, accepted)
 - Module `sharing` talks to the others only through new `api` types: `wishlist.api.Wishlists`, `item.api.GiftItems`
   (active items only, no private note), `circle.api.Circles`. The reverse need (the owner's list views say "shared with:
   Family") goes through `wishlist.api.WishlistAudience`, declared by `wishlist` and implemented by `sharing`: no cycle.
@@ -822,8 +822,7 @@ separation becomes a hard rule here.
 
 ### Risks / open questions
 - D-7 resolved: no reserver identity in any giver/public view.
-- Until Phase 6 is on `main`, the public page asks visitors to create an account to reserve, but reserving doesn't exist
-  yet. Best released together with Phase 6, or with a short gap.
+- The public page asks visitors to create an account to reserve, which works from Phase 6 on: release them together.
 
 ---
 
@@ -835,7 +834,7 @@ separation becomes a hard rule here.
 ### Scope
 **Backend (`reservation` module)**
 - `Reservation` per CLAUDE.md + `fulfilled_at`, `cancelled_reason`. **Partial unique index**
-  `ON reservations(item_id) WHERE status = 'CONFIRMED'`. That guarantees one active reservation per item
+  `ON reservations(item_id) WHERE status IN ('CONFIRMED', 'FULFILLED')`. That guarantees one active reservation per item
   across all lists (golden rule 3). Concurrency: the unique-violation → `RESERVATION_TAKEN`.
 - **Reservations never write to the `items` row** (no `updated_at`/`version` bump). This is a spoiler requirement.
 - Reserve: logged-in account with a **confirmed email** only (D-6, D-45), allowed only through a list the giver can see
@@ -871,15 +870,17 @@ separation becomes a hard rule here.
 - "My reservations" view with item changes highlighted.
 
 ### Flyway migrations
-- `V10__p6_reservations.sql` (reservations + partial unique index, token hash indexes)
-- `V11__p6_rate_limit.sql` (per-user counters, D-10, only if `email_rate_limits` can't be reused)
+- `V11__p6_reservations.sql` (reservations + partial unique index; V10 went to Phase 5). No rate-limit migration:
+  `email_rate_limits` is reused with per-user keys.
 
 ### API endpoints
-- `POST /api/shared/lists/{listId}/items/{itemId}/reservation`, `DELETE` same
+- `POST /api/shared/lists/{listId}/items/{itemId}/reservation` `{dueDate?}`
 - `POST /api/shared/lists/{listId}/items/{itemId}/conflict-request`
 - `POST /api/lists/{token}/items/{itemId}/reservation` (logged-in, confirmed account reserving through a public link; no
   anonymous endpoint, D-45)
-- `GET /api/reservations`, `POST /api/reservations/{id}/fulfilled`, `DELETE /api/reservations/{id}`
+- `POST /api/lists/{token}/items/{itemId}/conflict-request`
+- `GET /api/reservations`, `POST /api/reservations/{id}/fulfilled`, `PATCH /api/reservations/{id}` `{dueDate}`,
+  `DELETE /api/reservations/{id}` (the only way to cancel)
 
 ### i18n keys
 - `reservations.*`, `conflicts.*`, `email.reservationConfirmed.*`,
@@ -893,6 +894,31 @@ separation becomes a hard rule here.
 - Identity test: no giver or public response ever contains a reserver's name/email (canary strings), D-7.
 - Conflicts reach the reserver in their locale. **The owner gets nothing.**
 - **Full spoiler regression suite across ALL item-returning endpoints and all notification channels** (see dedicated section).
+
+### Implementation notes (2026-12-21, awaiting acceptance)
+- Module directions: `sharing → reservation.api` (it owns the access check, so the reserve and ask endpoints live there)
+  and `reservation → item/wishlist/user/notification .api`. Core modules never depend on `reservation` (ArchUnit).
+- `FULFILLED` blocks the item too, so the partial unique index covers `CONFIRMED` and `FULFILLED`. The reserver can take
+  "bought" back while the item is active.
+- Owner marks "received" → `CONFIRMED` silently becomes `FULFILLED`; restoring the item reopens it. Owner bought/deleted
+  → `CANCELLED` and an email; restoring the item doesn't bring the reservation back. If the reserver had already marked it
+  bought, it stays `FULFILLED`, but they still get the email. Edits are reported only while `CONFIRMED`.
+- "Substantial" description change = the words differ; case, punctuation and whitespace don't count.
+- A due date is a calendar day in Europe/Warsaw and lasts until its end. The latest allowed is a year ahead, or the
+  occasion if that is later. The reminder goes out at 9:00 the day before.
+- Reserving locks the item row for share and the owner's changes are flushed before their events, so an edit can't slip
+  past a simultaneous reservation.
+- Limits: reserve/cancel 60 per hour per user; ask the reserver 3 per day per item and 20 per day per user.
+- Asking also works through a public link (confirmed account).
+- Recipient guard: a reservation event addressed to the item's owner is never stored or delivered. It throws in tests
+  (`fail-on-spoiler`) and is dropped with an error log elsewhere.
+- Frontend: `components/reservations/*` holds the dialogs shared by the circle list, item and public pages. All texts
+  are under `reservations.*` (no separate `conflicts.*`). ESLint keeps them out of owner screens.
+- Privacy policy: new section on circles, sharing and reservations, plus retention of unaccepted invitations. **The author
+  should read it before release.**
+- For Phase 8: once a reserver's account is deleted (`user_id` null), asking returns `ITEM_NOT_RESERVED` and nobody is
+  notified.
+- No new environment variables.
 
 ### Acceptance criteria (manual)
 1. As family member B, reserve an item on A's shared list → B sees "reserved by you". C (same circle) sees only "reserved", no name.

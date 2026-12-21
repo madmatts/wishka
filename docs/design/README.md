@@ -70,10 +70,21 @@ over, or remove the line here once the canvas matches.
   Built instead: no reserve button for link visitors, and a permanent card "Chcesz podarować coś z tej listy?" with
   "Załóż konto, żeby zarezerwować" / "Mam już konto". `lists.share.noLinkText` / `linkText` say that reserving needs an
   account (the canvas: "także bez konta").
-- Left for Phase 6: "Rezerwuję", "Zapytaj rezerwującego", "Zarządzaj", the "Moje rezerwacje" card on "Udostępnione mi" and
-  the sentence about it on the unavailable list. For Phase 7: "Członkowie dostaną powiadomienie o nowej liście".
+- Left for Phase 7: "Członkowie dostaną powiadomienie o nowej liście".
 - `P5-public-interstitial`: skeletons instead of the items behind the question, so nothing is spoiled before the answer.
 - "Lista osoby: Ania Nowak" is added under the list name (the canvas shows only initials). "Opis od: Ania Nowak" instead of
   "Opis od Ani", because names can't be declined automatically.
 - The shop link on the cards has a visible label ("Otwórz w x-kom.pl") instead of an icon only.
 - Sub-pages keep the shell's rule: back button, no bottom navigation on mobile.
+
+**Phase 6: reservations and conflicts (2026-12-21)**
+- "Właściciel już to ma" is an active card with buttons on the canvas. Built instead: such a reservation is under
+  "Zakończone" with the banner, because the owner's action ends it (D-20).
+- Dates use the browser's own date field instead of the drawn month grid, in both the reserve and the extend dialog, as
+  on the list form.
+- Emails have one button leading to "Moje rezerwacje" (the canvas has three in "due soon" and "Otwórz listę" in cancelled
+  and expired), because actions need a logged-in session.
+- Ended reservations show the name and price saved at the time, without a photo or shop link.
+- The reserve button on the item page is in the content, not in a bar stuck to the bottom of the mobile screen.
+- Not on the canvas: "Kupione" can be taken back with "Anuluj rezerwację"; "Ostatni dzień" badge on the due date;
+  an unconfirmed account on a public list sees "Potwierdź adres e-mail, żeby zarezerwować…" instead of buttons.
