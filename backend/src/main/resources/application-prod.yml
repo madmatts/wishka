@@ -13,6 +13,12 @@ spring:
       mail.smtp.timeout: 10000
       mail.smtp.writetimeout: 10000
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health # for the container's health check; nginx doesn't pass /actuator on
+
 springdoc:
   api-docs:
     enabled: false

@@ -7,15 +7,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Clock;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import pl.wishka.common.config.AppProperties;
 import pl.wishka.common.error.ApiException;
 import pl.wishka.common.error.ErrorCode;
@@ -24,6 +29,7 @@ import pl.wishka.common.http.SafeHttpClient;
 import pl.wishka.common.http.SafeHttpException;
 import pl.wishka.item.domain.ItemImage;
 import pl.wishka.item.domain.ItemImageRepository;
+import pl.wishka.user.api.AccountDeleting;
 
 /**
  * Item photos: downloaded from the shop through the SSRF-safe client or uploaded by the owner, run through
@@ -147,6 +153,25 @@ public class ImageService {
             log.info("Deleted {} orphaned item images", orphans.size());
         }
         return orphans.size();
+    }
+
+    /** The rows go with the account; the files are deleted once that's certain. */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void onAccountDeleting(AccountDeleting event) {
+        List<UUID> ids = images.findIdsByOwnerId(event.userId());
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                for (UUID id : ids) {
+                    try {
+                        Files.deleteIfExists(pathOf(id));
+                    } catch (IOException e) {
+                        log.error("Photo {} of a deleted account is still on disk, delete it by hand", id, e);
+                    }
+                }
+            }
+        });
     }
 
     private Path pathOf(UUID id) {

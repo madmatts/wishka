@@ -2,8 +2,10 @@ package pl.wishka.earlyaccess.application;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import pl.wishka.user.api.AccountDeleting;
 
 /** D-42: unconfirmed addresses go when their link expires; the rest after the launch date. */
 @Component
@@ -15,6 +17,12 @@ public class EarlyAccessRetentionJobs {
 
     public EarlyAccessRetentionJobs(EarlyAccessService service) {
         this.service = service;
+    }
+
+    /** D-47: deleting an account also takes its address off the list. */
+    @EventListener
+    public void onAccountDeleting(AccountDeleting event) {
+        service.forget(event.addresses());
     }
 
     @Scheduled(cron = "0 5 * * * *")

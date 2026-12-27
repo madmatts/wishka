@@ -43,6 +43,12 @@ public interface InvitationRepository extends JpaRepository<Invitation, Long> {
     @Query("update Invitation i set i.status = 'EXPIRED' where i.status = 'PENDING' and i.expiresAt <= :now")
     int expirePending(Instant now);
 
+    /** Every invitation that holds one of the addresses or was answered by the account (D-47). */
+    @Modifying
+    @Query("delete from Invitation i where i.email in :addresses or i.acceptedByUserId = :userId "
+            + "or i.claimedByUserId = :userId")
+    int deleteAbout(long userId, Collection<String> addresses);
+
     /** Retention: declined and expired invitations hold a non-user's email address; they go after a grace period. */
     @Modifying
     @Query("delete from Invitation i where i.status in ('DECLINED', 'EXPIRED') and i.expiresAt <= :cutoff")

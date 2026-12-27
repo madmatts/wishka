@@ -37,5 +37,11 @@ public interface UserAccounts {
     /** Unlinks an external login. Throws {@code LAST_LOGIN_METHOD} if it is the only way to log in. */
     void unlinkProvider(long userId, AuthProvider provider);
 
+    /** Deletes the account and all it owns, after publishing {@link AccountDeleting} in the same transaction. */
+    void delete(long userId);
+
+    /** Accounts that were deleted once and exist again, because an older backup was restored. */
+    List<Long> findRestoredAfterDeletion();
+
     UserAccount updateProfile(long userId, @Nullable String displayName, @Nullable Locale locale);
 }

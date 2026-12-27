@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -86,6 +87,25 @@ class ReservationNotifier {
         send(NotificationType.RESERVED_ITEM_DELETED, reservation, item, (params, locale) -> {});
     }
 
+    /**
+     * The owner's account is being deleted. Only the reserver's own reservation is named: neither the owner nor the list,
+     * whose name often says who it's for (D-47).
+     */
+    void ownerGone(Reservation reservation) {
+        if (reservation.getUserId() != null) {
+            notifications.publish(NotificationEvent.of(
+                    NotificationType.RESERVED_LIST_GONE,
+                    Recipient.user(reservation.getUserId()),
+                    Map.of(
+                            NotificationEvent.ITEM_ID,
+                            Long.toString(reservation.getItemId()),
+                            "itemName",
+                            reservation.getItemName(),
+                            "actionUrl",
+                            myReservationsUrl())));
+        }
+    }
+
     void ownerChanged(Reservation reservation, ItemChanged change) {
         ItemSnapshot before = change.before();
         ItemSnapshot after = change.after();
@@ -103,19 +123,25 @@ class ReservationNotifier {
 
     /** The asking person agreed to share their name and email; the reserver's stay secret unless they reply (D-7). */
     void asked(Reservation reservation, ItemSnapshot item, UserAccount asker, @Nullable String message) {
-        send(NotificationType.RESERVATION_CONFLICT_REQUEST, reservation, item, (params, locale) -> {
-            params.put("askerName", asker.displayName());
-            params.put("askerEmail", asker.email());
-            params.put(NotificationEvent.REPLY_TO_EMAIL, asker.email());
-            params.put("message", message == null ? "" : message);
-        });
+        send(
+                NotificationType.RESERVATION_CONFLICT_REQUEST,
+                reservation,
+                item,
+                (params, locale) -> {
+                    params.put("askerName", asker.displayName());
+                    params.put("askerEmail", asker.email());
+                    params.put(NotificationEvent.REPLY_TO_EMAIL, asker.email());
+                    params.put("message", message == null ? "" : message);
+                },
+                asker.id());
     }
 
     private void send(
             NotificationType type,
             Reservation reservation,
             ItemSnapshot item,
-            BiConsumer<Map<String, String>, Locale> details) {
+            BiConsumer<Map<String, String>, Locale> details,
+            Long... alsoNamed) {
         if (reservation.getUserId() == null) {
             return;
         }
@@ -124,6 +150,9 @@ class ReservationNotifier {
             return;
         }
         Locale locale = reserver.locale();
+        Long[] mentions = Stream.concat(Stream.of(item.ownerId()), Stream.of(alsoNamed))
+                .distinct()
+                .toArray(Long[]::new);
         Map<String, String> params = new HashMap<>();
         params.put(NotificationEvent.ITEM_ID, Long.toString(item.id()));
         params.put("itemName", item.name());
@@ -132,14 +161,17 @@ class ReservationNotifier {
                 users.findById(item.ownerId()).map(UserAccount::displayName).orElse(""));
         params.put("listName", listName(reservation.getWishlistId()));
         params.put("dueDate", date(reservation.getDueAt(), locale));
-        params.put(
-                "actionUrl",
-                UriComponentsBuilder.fromUri(app.baseUrl())
-                        .pathSegment("reservations")
-                        .build()
-                        .toUriString());
+        params.put("actionUrl", myReservationsUrl());
         details.accept(params, locale);
-        notifications.publish(NotificationEvent.of(type, Recipient.user(reserver.id()), params));
+        notifications.publish(NotificationEvent.of(type, Recipient.user(reserver.id()), params)
+                .mentioning(mentions));
+    }
+
+    private String myReservationsUrl() {
+        return UriComponentsBuilder.fromUri(app.baseUrl())
+                .pathSegment("reservations")
+                .build()
+                .toUriString();
     }
 
     /** Empty once the list is deleted. */

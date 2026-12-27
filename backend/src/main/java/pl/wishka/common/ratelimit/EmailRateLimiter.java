@@ -1,8 +1,10 @@
 package pl.wishka.common.ratelimit;
 
 import java.time.Duration;
+import java.util.Collection;
 import java.util.Locale;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,6 +62,19 @@ public class EmailRateLimiter {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void reset(RateLimit limit, String email) {
         jdbc.update("delete from email_rate_limits where action = ? and email = ?", limit.name(), normalize(email));
+    }
+
+    /** Deletes everything counted for an address, in the caller's transaction (account deletion, D-47). */
+    @Transactional
+    public void forget(Collection<String> emails) {
+        emails.forEach(email -> jdbc.update("delete from email_rate_limits where email = ?", normalize(email)));
+    }
+
+    /** Addresses aren't kept longer than needed: the longest window is a day. */
+    @Scheduled(cron = "0 35 3 * * *", zone = "Europe/Warsaw")
+    @Transactional
+    public void deleteOld() {
+        jdbc.update("delete from email_rate_limits where window_start < now() - interval '2 days'");
     }
 
     private static double seconds(Duration window) {

@@ -47,6 +47,9 @@ public final class AuthRequests {
             @NotBlank @Size(min = PASSWORD_MIN, max = PASSWORD_MAX)
             String password) {}
 
+    public record ReauthenticateRequest(
+            @NotBlank @Size(max = PASSWORD_MAX) String password) {}
+
     public record ChangePasswordRequest(
             @Nullable @Size(max = PASSWORD_MAX) String currentPassword,
 

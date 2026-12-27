@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface ItemImageRepository extends JpaRepository<ItemImage, UUID> {
 
+    @Query("select i.id from ItemImage i where i.ownerId = :ownerId")
+    List<UUID> findIdsByOwnerId(long ownerId);
+
     /** Images no item uses, older than {@code before}: abandoned previews and replaced photos. */
     @Query("""
             select i.id from ItemImage i

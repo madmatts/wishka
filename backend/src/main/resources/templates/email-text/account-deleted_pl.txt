@@ -1,0 +1,13 @@
+Twoje konto zostało usunięte
+
+Usunęliśmy konto [(${appName})] powiązane z tym adresem oraz Twoje rzeczy, listy, kręgi i powiadomienia.
+
+Rezerwacje, które zostały, nie zawierają już Twojego imienia ani e-maila. Jeśli konto usunął ktoś inny, napisz do nas od razu.
+
+Napisz do nas:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? To ostatnia wiadomość od [(${appName})] na ten adres. Nie wyślemy już kolejnych.
+Wiadomość wysłana automatycznie — nie odpowiadaj na nią.
+[(${appName})] · [(${appUrl})]

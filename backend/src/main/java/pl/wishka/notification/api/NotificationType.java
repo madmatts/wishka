@@ -7,6 +7,8 @@ package pl.wishka.notification.api;
 public enum NotificationType {
     ACCOUNT_VERIFY_EMAIL("verify-email", true, true),
     ACCOUNT_PASSWORD_RESET("password-reset", true, true),
+    /** The last email to a deleted account (Phase 8), to the bare address. */
+    ACCOUNT_DELETED("account-deleted", true, true),
     /** Double opt-in link for the early-access list (Phase 3b). The recipient has no account. */
     EARLY_ACCESS_CONFIRMATION("early-access-confirm", true, true),
     /** The launch-day invitation, sent once per confirmed address (D-40). Carries a one-click unsubscribe link. */
@@ -19,6 +21,8 @@ public enum NotificationType {
     /** To the members of the circles a list is shared with: the owner put items on it (Phase 7, bundled: D-22). */
     SHARED_LIST_ITEM_ADDED("shared-list-items-added", false, false),
 
+    /** To the members of a circle: the owner shared a list with it (D-48). */
+    LIST_SHARED("list-shared", false, false),
     // Phase 6. Everything below goes to the reserver only and never to the item's owner (golden rule 1).
     RESERVATION_CONFIRMED("reservation-confirmed", false, false, true),
     RESERVATION_CANCELLED("reservation-cancelled", false, false, true),
@@ -28,7 +32,9 @@ public enum NotificationType {
     RESERVATION_CONFLICT_REQUEST("reservation-conflict-request", false, true, true),
     RESERVED_ITEM_CHANGED("reserved-item-changed", false, false, true),
     RESERVED_ITEM_BOUGHT("reserved-item-bought", false, false, true),
-    RESERVED_ITEM_DELETED("reserved-item-deleted", false, false, true);
+    RESERVED_ITEM_DELETED("reserved-item-deleted", false, false, true),
+    /** The owner deleted their account (D-25). Never says whose list it was (D-47). */
+    RESERVED_LIST_GONE("reserved-list-gone", false, false, true);
 
     private final String template;
     private final boolean mandatory;
@@ -59,6 +65,11 @@ public enum NotificationType {
     /** The payload holds a one-time link or personal data; it's wiped from the outbox once delivered. */
     public boolean containsSecrets() {
         return containsSecrets;
+    }
+
+    /** Not even the recipient's address may stay behind: the event is deleted once it's done. */
+    public boolean leavesNoTrace() {
+        return this == ACCOUNT_DELETED;
     }
 
     /** Says that an item is reserved: must never reach the item's owner (golden rule 1), see the recipient guard. */

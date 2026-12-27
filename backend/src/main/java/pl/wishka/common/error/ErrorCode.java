@@ -30,6 +30,8 @@ public enum ErrorCode {
     TOKEN_INVALID_OR_EXPIRED(HttpStatus.BAD_REQUEST),
     EMAIL_NOT_VERIFIED(HttpStatus.FORBIDDEN),
     CURRENT_PASSWORD_INVALID(HttpStatus.BAD_REQUEST),
+    /** The action needs a password or Google login from the last few minutes. */
+    REAUTHENTICATION_REQUIRED(HttpStatus.FORBIDDEN),
     LAST_LOGIN_METHOD(HttpStatus.CONFLICT),
     PROVIDER_ALREADY_LINKED(HttpStatus.CONFLICT),
 

@@ -25,6 +25,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Query("select r from Reservation r where r.itemId = :itemId and " + ACTIVE)
     Optional<Reservation> findActiveForUpdate(long itemId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from Reservation r where r.itemId in :itemIds and " + ACTIVE + " order by r.id")
+    List<Reservation> findActiveForUpdate(Collection<Long> itemIds);
+
     /** Someone else's reservation is simply not found. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from Reservation r where r.id = :id and r.userId = :userId and " + ACTIVE)

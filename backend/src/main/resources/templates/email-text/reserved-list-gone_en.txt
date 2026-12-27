@@ -1,0 +1,13 @@
+The list with your reserved gift no longer exists
+
+The list your reservation came from was deleted together with its account: [(${itemName})].
+
+You don’t need to buy this gift any more. If you already have it, keep the receipt.
+
+My reservations:
+[(${actionUrl})]
+
+—
+Why am I getting this email? You had a reservation in [(${appName})].
+This message was sent automatically — please don’t reply.
+[(${appName})] · [(${appUrl})]

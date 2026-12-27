@@ -27,6 +27,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.util.UriComponentsBuilder;
 import pl.wishka.auth.application.GoogleAccountLinker;
 import pl.wishka.common.config.AppProperties;
+import pl.wishka.common.security.AuthenticatedUser;
 
 /**
  * Session-based security (CLAUDE.md §4): HttpOnly + SameSite session cookie stored by Spring Session JDBC, CSRF
@@ -93,6 +94,7 @@ public class SecurityConfig {
             SessionAuthenticationStrategy sessionAuthenticationStrategy,
             ObjectProvider<ClientRegistrationRepository> googleClient,
             GoogleAccountLinker googleAccountLinker,
+            RecentAuthentication recentAuthentication,
             AppProperties app)
             throws Exception {
         http.securityContext(context -> context.securityContextRepository(securityContextRepository))
@@ -124,8 +126,12 @@ public class SecurityConfig {
         if (googleClient.getIfAvailable() != null) {
             http.oauth2Login(oauth -> oauth.userInfoEndpoint(
                             userInfo -> userInfo.oidcUserService(new GoogleOidcUserService(googleAccountLinker)))
-                    .successHandler((request, response, authentication) ->
-                            response.sendRedirect(frontendUrl(app, "/auth/complete", null)))
+                    .successHandler((request, response, authentication) -> {
+                        if (authentication.getPrincipal() instanceof AuthenticatedUser user) {
+                            recentAuthentication.confirm(request, user.userId());
+                        }
+                        response.sendRedirect(frontendUrl(app, "/auth/complete", null));
+                    })
                     .failureHandler((request, response, exception) -> {
                         String error = exception instanceof OAuth2AuthenticationException oauthError
                                 ? oauthError.getError().getErrorCode()

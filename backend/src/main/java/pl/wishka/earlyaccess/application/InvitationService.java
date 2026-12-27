@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -97,7 +98,8 @@ public class InvitationService {
                             NotificationEvent.ONE_CLICK_UNSUBSCRIBE_URL,
                             links.oneClickUnsubscribe(unsubscribe.raw())),
                     "early-access-invite:" + signup.id(),
-                    start.plus(spacing().multipliedBy(position))));
+                    start.plus(spacing().multipliedBy(position)),
+                    Set.of()));
             position++;
         }
         signups.saveAll(batch);

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Design P8-email-deleted. The last message to this address. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='pl', preheader=|Twoje dane zostały usunięte.|,
+        heading=|Twoje konto zostało usunięte|,
+        content=~{::content}, actionLabel='Napisz do nas', why=~{::why},
+        footerNote='Wiadomość wysłana automatycznie — nie odpowiadaj na nią.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Usunęliśmy konto <span th:text="${appName}">appName</span> powiązane z tym adresem oraz Twoje rzeczy, listy, kręgi i powiadomienia.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Rezerwacje, które zostały, nie zawierają już Twojego imienia ani e-maila. Jeśli konto usunął ktoś inny, napisz do nas od razu.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Dlaczego dostajesz tę wiadomość?</strong> To ostatnia wiadomość od <span th:text="${appName}">appName</span> na ten adres. Nie wyślemy już kolejnych.</th:block>
+</body>
+</html>

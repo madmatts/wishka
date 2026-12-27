@@ -1,0 +1,13 @@
+Lista z zarezerwowanym prezentem już nie istnieje
+
+Lista, z której pochodzi Twoja rezerwacja, została usunięta razem z kontem: [(${itemName})].
+
+Nie musisz już kupować tego prezentu. Jeśli jest już u Ciebie, zachowaj paragon.
+
+Moje rezerwacje:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Masz rezerwację w [(${appName})].
+Wiadomość wysłana automatycznie — nie odpowiadaj na nią.
+[(${appName})] · [(${appUrl})]

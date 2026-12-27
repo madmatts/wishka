@@ -243,7 +243,8 @@ class NotificationCenterIT extends SharingFixture {
         dispatcher.dispatchDue();
 
         String center = body(tomek.client().get("/api/notifications"));
-        assertThat((List<?>) JsonPath.read(center, "$.notifications")).hasSize(1);
+        assertThat((List<String>) JsonPath.read(center, "$.notifications[*].type"))
+                .containsExactly("SHARED_LIST_ITEM_ADDED", "LIST_SHARED");
         assertThat((String) JsonPath.read(center, "$.notifications[0].path")).isEqualTo("/shared/lists/" + birthday);
         assertThat((Map<String, String>) JsonPath.read(center, "$.notifications[0].params"))
                 .isEqualTo(Map.of("ownerName", "Ania", "listName", "Urodziny", "count", "2"));
@@ -289,15 +290,16 @@ class NotificationCenterIT extends SharingFixture {
     private void joined(Person recipient, String memberName) {
         long id = userId(recipient);
         transactions.executeWithoutResult(status -> publisher.publish(NotificationEvent.of(
-                NotificationType.CIRCLE_INVITATION_ACCEPTED,
-                Recipient.user(id),
-                Map.of(
-                        "circleName", "Rodzina",
-                        "memberName", memberName,
-                        "memberEmail", "tajny@example.com",
-                        "invitedEmail", "tajny@example.com",
-                        "otherAddress", "false",
-                        "actionUrl", "http://wishka.test/circles/7"))));
+                        NotificationType.CIRCLE_INVITATION_ACCEPTED,
+                        Recipient.user(id),
+                        Map.of(
+                                "circleName", "Rodzina",
+                                "memberName", memberName,
+                                "memberEmail", "tajny@example.com",
+                                "invitedEmail", "tajny@example.com",
+                                "otherAddress", "false",
+                                "actionUrl", "http://wishka.test/circles/7"))
+                .mentioning(id)));
         dispatcher.dispatchDue();
     }
 
