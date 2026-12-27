@@ -19,7 +19,6 @@ import pl.wishka.common.config.AppProperties;
 import pl.wishka.common.i18n.Messages;
 import pl.wishka.common.i18n.SupportedLocales;
 import pl.wishka.notification.api.NotificationEvent;
-import pl.wishka.notification.api.NotificationType;
 import pl.wishka.notification.application.Channel;
 import pl.wishka.notification.application.DeliveryTarget;
 import pl.wishka.notification.application.NotificationChannel;
@@ -57,7 +56,7 @@ public class EmailChannel implements NotificationChannel {
     }
 
     @Override
-    public boolean supports(NotificationType type) {
+    public boolean supports(DeliveryTarget target) {
         return true;
     }
 

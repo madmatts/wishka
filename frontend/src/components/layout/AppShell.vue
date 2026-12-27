@@ -2,17 +2,21 @@
 import { appConfig } from '@/config'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { storeToRefs } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import OfflineBanner from '@/components/pwa/OfflineBanner.vue'
 import { useApiErrorToast } from '@/composables/useApiErrorToast'
+import { useBackgroundRefresh } from '@/composables/useBackgroundRefresh'
 import { DESKTOP_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import { useAuthStore } from '@/stores/auth'
 import { useCirclesStore } from '@/stores/circles'
 import { useItemsStore } from '@/stores/items'
 import { useListsStore } from '@/stores/lists'
+import { useNotificationsStore } from '@/stores/notifications'
 import { usePageStore } from '@/stores/page'
+import { usePushStore } from '@/stores/push'
 import { useReservationsStore } from '@/stores/reservations'
 import { useSharedListsStore } from '@/stores/sharedLists'
 import AccountMenu from './AccountMenu.vue'
@@ -34,6 +38,8 @@ const lists = useListsStore()
 const circles = useCirclesStore()
 const sharedLists = useSharedListsStore()
 const reservations = useReservationsStore()
+const notifications = useNotificationsStore()
+const push = usePushStore()
 const { showError } = useApiErrorToast()
 const moreOpen = ref(false)
 const isDesktop = useMediaQuery(DESKTOP_QUERY)
@@ -51,8 +57,13 @@ const parent = computed(() => {
   return { name, label: target?.meta.titleKey ? t(target.meta.titleKey) : name }
 })
 
+useBackgroundRefresh()
+onMounted(() => push.init())
+
 async function logout(): Promise<void> {
   moreOpen.value = false
+  // First, while we may still tell the server: the next person here must not get this one's notifications.
+  await push.disable().catch(() => undefined)
   try {
     await auth.logout()
   } catch (error) {
@@ -63,6 +74,7 @@ async function logout(): Promise<void> {
   circles.clear()
   sharedLists.clear()
   reservations.clear()
+  notifications.clear()
   await router.push({ name: 'login' })
 }
 </script>
@@ -120,6 +132,7 @@ async function logout(): Promise<void> {
             </div>
           </div>
         </div>
+        <OfflineBanner />
         <VerifyEmailBanner />
         <RouterView />
       </main>

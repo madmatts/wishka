@@ -29,6 +29,11 @@ public class CircleLinks {
                 .toUriString();
     }
 
+    /** In-app page of an invitation for the invited account; unlike the emailed link it holds no secret (D-12). */
+    static String invitationPath(long invitationId) {
+        return "/invitations/" + invitationId;
+    }
+
     public String circle(long circleId) {
         return UriComponentsBuilder.fromUri(app.baseUrl())
                 .pathSegment("circles", Long.toString(circleId))

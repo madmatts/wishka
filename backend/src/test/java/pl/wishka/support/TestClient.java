@@ -82,6 +82,11 @@ public class TestClient {
         return remember(builder.exchange());
     }
 
+    public MvcTestResult delete(String uri, String json) {
+        return exchange(
+                mvc.delete().uri(uri).contentType(MediaType.APPLICATION_JSON).content(json), true);
+    }
+
     public MvcTestResult delete(String uri) {
         return exchange(mvc.delete().uri(uri), true);
     }

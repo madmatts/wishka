@@ -1,6 +1,6 @@
 package pl.wishka.notification.application;
 
-/** Delivery channels. In-app and push arrive in Phase 7. */
+/** Delivery channels (CLAUDE.md §3). */
 public enum Channel {
     EMAIL,
     IN_APP,

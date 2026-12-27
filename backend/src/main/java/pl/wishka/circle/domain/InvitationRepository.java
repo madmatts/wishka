@@ -19,6 +19,10 @@ public interface InvitationRepository extends JpaRepository<Invitation, Long> {
     @Query("select i from Invitation i where i.tokenHash = :tokenHash")
     Optional<Invitation> findByTokenHashForUpdate(String tokenHash);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select i from Invitation i where i.id = :id")
+    Optional<Invitation> findByIdForUpdate(long id);
+
     Optional<Invitation> findByIdAndCircleId(long id, long circleId);
 
     /** Pending invitations claimed by an account, locked: they become memberships once its email is confirmed (D-45). */

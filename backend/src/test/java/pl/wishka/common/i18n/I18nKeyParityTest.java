@@ -97,6 +97,15 @@ class I18nKeyParityTest {
         }
     }
 
+    @Test
+    void everyConfigurableNotificationHasAPushText() throws IOException {
+        for (NotificationType type : NotificationType.values()) {
+            if (!type.mandatory()) {
+                assertThat(keys("i18n/messages_pl.properties")).contains("push." + type.name() + ".body");
+            }
+        }
+    }
+
     private static Set<String> keys(String resource) throws IOException {
         return load(resource).stringPropertyNames();
     }

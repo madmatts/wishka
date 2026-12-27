@@ -2,7 +2,7 @@ package pl.wishka.notification.api;
 
 /**
  * Every kind of notification Wishka sends. Phase 1 has the account emails, Phase 3b the early-access emails, Phase 4
- * the circle emails, Phase 6 the reservation emails; list events follow in Phase 7 (CLAUDE.md §3).
+ * the circle emails, Phase 6 the reservation emails, Phase 7 the list events and the other channels (CLAUDE.md §3).
  */
 public enum NotificationType {
     ACCOUNT_VERIFY_EMAIL("verify-email", true, true),
@@ -12,9 +12,12 @@ public enum NotificationType {
     /** The launch-day invitation, sent once per confirmed address (D-40). Carries a one-click unsubscribe link. */
     EARLY_ACCESS_INVITATION("early-access-invite", true, true),
     /** Invitation to a circle (Phase 4), sent to an address that may have no account yet. Holds the invite link. */
-    CIRCLE_INVITATION_RECEIVED("circle-invitation", true, true),
-    /** To the circle owner: someone accepted their invitation (Phase 4). Opt-out comes with preferences (Phase 7). */
+    CIRCLE_INVITATION_RECEIVED("circle-invitation", false, true),
+    /** To the circle owner: someone accepted their invitation (Phase 4). */
     CIRCLE_INVITATION_ACCEPTED("circle-invitation-accepted", false, false),
+
+    /** To the members of the circles a list is shared with: the owner put items on it (Phase 7, bundled: D-22). */
+    SHARED_LIST_ITEM_ADDED("shared-list-items-added", false, false),
 
     // Phase 6. Everything below goes to the reserver only and never to the item's owner (golden rule 1).
     RESERVATION_CONFIRMED("reservation-confirmed", false, false, true),
@@ -48,7 +51,7 @@ public enum NotificationType {
         return template;
     }
 
-    /** Account emails ignore notification preferences: the user can't opt out of them. */
+    /** Account emails: only by email, and the user can't opt out of them. All other types follow the preferences. */
     public boolean mandatory() {
         return mandatory;
     }

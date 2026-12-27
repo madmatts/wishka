@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* To the members of circles the list is shared with. Says what was added, never what is reserved. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='en', preheader=|${ownerName} has new gift ideas.|,
+        heading=|New items on “${listName}”|,
+        content=~{::content}, actionLabel='View the list', why=~{::why},
+        footerNote='This message was sent automatically — please don’t reply.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><span th:text="${ownerName}">ownerName</span>: there are new items on “<span th:text="${listName}">listName</span>”.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><strong><span th:text="${itemNames}">itemNames</span></strong><th:block th:if="${moreCount != '0'}"> and <span th:text="${moreCount}">moreCount</span> more</th:block>.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Why am I getting this email?</strong> This list is shared with a circle you belong to in <span th:text="${appName}">appName</span>. You can turn this off in the notification settings.</th:block>
+</body>
+</html>

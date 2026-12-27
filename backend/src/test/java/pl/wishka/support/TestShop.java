@@ -11,6 +11,8 @@ import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.imageio.ImageIO;
@@ -25,6 +27,10 @@ public final class TestShop {
 
     private final HttpServer server;
     private final AtomicInteger productHits = new AtomicInteger();
+    private final List<Push> pushes = new CopyOnWriteArrayList<>();
+
+    /** One request the pretend push service got. */
+    public record Push(String browser, byte[] body, String authorization, String contentEncoding) {}
 
     private TestShop() {
         try {
@@ -61,6 +67,17 @@ public final class TestShop {
                 out.write(png);
             }
         });
+        // A pretend push service: /push/<status>/<browser> records the request and answers with that status.
+        server.createContext("/push/", exchange -> {
+            String[] path = exchange.getRequestURI().getPath().split("/");
+            pushes.add(new Push(
+                    path[3],
+                    exchange.getRequestBody().readAllBytes(),
+                    exchange.getRequestHeaders().getFirst("Authorization"),
+                    exchange.getRequestHeaders().getFirst("Content-Encoding")));
+            exchange.sendResponseHeaders(Integer.parseInt(path[2]), -1);
+            exchange.close();
+        });
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         server.start();
     }
@@ -75,6 +92,10 @@ public final class TestShop {
 
     public String url(String path) {
         return "http://www.shop.test:" + port() + path;
+    }
+
+    public List<Push> pushesTo(String browser) {
+        return pushes.stream().filter(push -> push.browser().equals(browser)).toList();
     }
 
     public int productHits() {

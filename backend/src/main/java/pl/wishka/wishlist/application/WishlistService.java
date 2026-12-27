@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.wishka.common.config.AppProperties;
@@ -29,6 +30,7 @@ import pl.wishka.wishlist.api.OwnerWishlistDetail;
 import pl.wishka.wishlist.api.ShareLink;
 import pl.wishka.wishlist.api.SharedCircle;
 import pl.wishka.wishlist.api.WishlistAudience;
+import pl.wishka.wishlist.api.WishlistItemsAdded;
 import pl.wishka.wishlist.domain.Wishlist;
 import pl.wishka.wishlist.domain.WishlistDetails;
 import pl.wishka.wishlist.domain.WishlistItem;
@@ -55,6 +57,7 @@ public class WishlistService {
     private final WishlistProperties properties;
     private final AppProperties app;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
     private final SecureRandom random = new SecureRandom();
 
     public WishlistService(
@@ -65,7 +68,8 @@ public class WishlistService {
             UserAccounts users,
             WishlistProperties properties,
             AppProperties app,
-            Clock clock) {
+            Clock clock,
+            ApplicationEventPublisher events) {
         this.wishlists = wishlists;
         this.entries = entries;
         this.items = items;
@@ -74,6 +78,7 @@ public class WishlistService {
         this.properties = properties;
         this.app = app;
         this.clock = clock;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -148,11 +153,13 @@ public class WishlistService {
                 current.stream().collect(Collectors.toMap(WishlistItem::getItemId, Function.identity()));
         Instant now = now();
         List<WishlistItem> toSave = new ArrayList<>();
+        List<Long> added = new ArrayList<>();
         int position = 0;
         for (Long itemId : wanted) {
             WishlistItem entry = byItem.remove(itemId);
             if (entry == null) {
                 entry = new WishlistItem(list.getId(), itemId, position, now);
+                added.add(itemId);
             } else {
                 entry.moveTo(position);
             }
@@ -174,6 +181,9 @@ public class WishlistService {
         entries.deleteAll(toDelete);
         entries.saveAll(toSave);
         list.touch(now);
+        if (!added.isEmpty()) {
+            events.publishEvent(new WishlistItemsAdded(list.getId(), added));
+        }
         return detail(list);
     }
 
@@ -188,6 +198,7 @@ public class WishlistService {
                     current.stream().mapToInt(WishlistItem::getPosition).max().orElse(-1) + 1;
             entries.save(new WishlistItem(list.getId(), itemId, position, now()));
             list.touch(now());
+            events.publishEvent(new WishlistItemsAdded(list.getId(), List.of(itemId)));
         }
         return detail(list);
     }

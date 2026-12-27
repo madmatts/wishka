@@ -29,11 +29,13 @@ const datetimeFormats = {
     short: { year: 'numeric', month: '2-digit', day: '2-digit' },
     dayMonth: { month: '2-digit', day: '2-digit' },
     long: { year: 'numeric', month: 'long', day: 'numeric' },
+    time: { hour: '2-digit', minute: '2-digit' },
   },
   en: {
     short: { year: 'numeric', month: 'short', day: 'numeric' },
     dayMonth: { month: 'short', day: 'numeric' },
     long: { year: 'numeric', month: 'long', day: 'numeric' },
+    time: { hour: '2-digit', minute: '2-digit' },
   },
 } as const
 

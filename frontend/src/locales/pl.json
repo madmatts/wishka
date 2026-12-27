@@ -31,7 +31,8 @@
     "languageCurrent": "Język: {language}",
     "skipToContent": "Przejdź do treści",
     "back": "Wróć",
-    "breadcrumb": "Okruszki"
+    "breadcrumb": "Okruszki",
+    "notificationsUnread": "Powiadomienia, nieprzeczytane: {count}"
   },
   "comingSoon": {
     "title": "Wkrótce",
@@ -1040,6 +1041,113 @@
     "expired": {
       "title": "Rezerwacja wygasła",
       "text": "Termin minął {date}, więc prezent wrócił na listę."
+    }
+  },
+  "notifications": {
+    "markAll": "Oznacz wszystkie",
+    "unread": "Nieprzeczytane:",
+    "seeAll": "Zobacz wszystkie",
+    "settings": "Ustawienia powiadomień",
+    "settingsShort": "Ustawienia",
+    "older": "Pokaż starsze",
+    "errorTitle": "Nie udało się wczytać powiadomień.",
+    "askMessage": "Wiadomość: {message}",
+    "replyTo": "Możesz odpisać na adres: {email}",
+    "day": {
+      "today": "Dziś",
+      "yesterday": "Wczoraj",
+      "earlier": "Wcześniej"
+    },
+    "empty": {
+      "title": "Wszystko przeczytane",
+      "text": "Damy znać, gdy ktoś Cię zaprosi, zapyta o rezerwację albo zbliży się termin zakupu."
+    },
+    "text": {
+      "CIRCLE_INVITATION_RECEIVED": "{inviterName} zaprasza Cię do kręgu {circleName}.",
+      "CIRCLE_INVITATION_ACCEPTED": "{memberName} dołączył(a) do kręgu {circleName}.",
+      "SHARED_LIST_ITEM_ADDED": "{ownerName}: {count} nowa rzecz na liście {listName}. | {ownerName}: {count} nowe rzeczy na liście {listName}. | {ownerName}: {count} nowych rzeczy na liście {listName}.",
+      "RESERVATION_CONFIRMED": "Rezerwacja potwierdzona: {item}.",
+      "RESERVATION_CANCELLED": "Rezerwacja anulowana: {item}.",
+      "RESERVATION_DUE_SOON": "Termin zakupu mija {dueDate}: {item}.",
+      "RESERVATION_EXPIRED": "Twoja rezerwacja wygasła: {item}.",
+      "RESERVATION_CONFLICT_REQUEST": "{askerName} pyta o Twoją rezerwację: {item}.",
+      "RESERVED_ITEM_CHANGED": "Zmieniono rzecz, którą rezerwujesz: {item}.",
+      "RESERVED_ITEM_CHANGED_PRICE": "Zmieniono rzecz, którą rezerwujesz: {item} — cena {oldPrice} → {newPrice}.",
+      "RESERVED_ITEM_CHANGED_NAME": "Zmieniono rzecz, którą rezerwujesz: {item} — nowa nazwa: {newName}.",
+      "RESERVED_ITEM_BOUGHT": "{ownerName} już ma rzecz, którą rezerwujesz: {item}.",
+      "RESERVED_ITEM_DELETED": "Usunięto rzecz, którą rezerwujesz: {item}.",
+      "unknown": "Masz nowe powiadomienie."
+    }
+  },
+  "preferences": {
+    "intro": "Wybierz, jak chcesz dostawać każdą wiadomość. Stuknij, żeby zmienić.",
+    "cardText": "Wybierz, o czym i jak mamy Ci dawać znać: e-mailem, w aplikacji, push.",
+    "eventColumn": "Zdarzenie",
+    "switchLabel": "{event} — {channel}",
+    "nowhere": "Wyłączone",
+    "errorTitle": "Nie udało się wczytać ustawień.",
+    "accountNote": "E-maile o koncie (potwierdzenie adresu, zmiana hasła, usunięcie konta) wysyłamy zawsze — nie da się ich wyłączyć.",
+    "channel": {
+      "email": "E-mail",
+      "inApp": "W aplikacji",
+      "push": "Push"
+    },
+    "event": {
+      "CIRCLE_INVITATION_RECEIVED": "Zaproszenie do kręgu",
+      "CIRCLE_INVITATION_ACCEPTED": "Ktoś przyjął Twoje zaproszenie",
+      "SHARED_LIST_ITEM_ADDED": "Nowe rzeczy na udostępnionej liście",
+      "RESERVATION_CONFIRMED": "Rezerwacja potwierdzona",
+      "RESERVATION_CANCELLED": "Rezerwacja anulowana",
+      "RESERVATION_DUE_SOON": "Zbliża się termin zakupu",
+      "RESERVATION_EXPIRED": "Rezerwacja wygasła",
+      "RESERVATION_CONFLICT_REQUEST": "Ktoś pyta o Twoją rezerwację",
+      "RESERVED_ITEM_CHANGED": "Zarezerwowana rzecz zmieniona",
+      "RESERVED_ITEM_BOUGHT": "Właściciel już ma zarezerwowaną rzecz",
+      "RESERVED_ITEM_DELETED": "Zarezerwowana rzecz usunięta"
+    }
+  },
+  "pwa": {
+    "push": {
+      "askTitle": "Chcesz dostawać powiadomienia?",
+      "askText": "Damy znać, gdy ktoś zapyta o Twoją rezerwację albo zbliży się termin zakupu. Bez reklam.",
+      "yes": "Tak, włącz",
+      "notNow": "Nie teraz",
+      "showHow": "Pokaż jak",
+      "enabled": "Powiadomienia włączone. Zmienisz je w ustawieniach.",
+      "disabled": "Powiadomienia push na tym urządzeniu są wyłączone.",
+      "failed": "Nie udało się zmienić powiadomień push. Spróbuj ponownie.",
+      "deviceTitle": "Powiadomienia push na tym urządzeniu",
+      "deviceOn": "Włączone.",
+      "deviceOff": "Wyłączone. Kolumna „Push” zadziała tu dopiero po włączeniu.",
+      "deviceInstall": "Na iPhonie działają tylko w aplikacji dodanej do ekranu początkowego.",
+      "turnOn": "Włącz",
+      "turnOff": "Wyłącz",
+      "blockedTitle": "Powiadomienia są zablokowane",
+      "blockedText": "Przeglądarka nie pozwala nam ich wysyłać. Możesz to zmienić w jej ustawieniach.",
+      "blockedStep1": "Stuknij kłódkę obok adresu strony.",
+      "blockedStep2": "Wybierz „Uprawnienia”, a potem „Powiadomienia”.",
+      "blockedStep3": "Zaznacz „Zezwalaj”.",
+      "blockedRest": "E-maile i powiadomienia w aplikacji działają dalej.",
+      "checkAgain": "Sprawdź ponownie"
+    },
+    "install": {
+      "title": "Zainstaluj aplikację",
+      "text": "@:app.name na ekranie głównym — szybciej i z powiadomieniami.",
+      "action": "Zainstaluj"
+    },
+    "offline": {
+      "title": "Jesteś offline",
+      "text": "Połącz się z internetem, żeby zobaczyć aktualne dane i zapisać zmiany."
+    },
+    "ios": {
+      "pageTitle": "Powiadomienia na iPhonie",
+      "title": "Dodaj aplikację @:app.name do ekranu początkowego",
+      "text": "Na iPhonie powiadomienia działają tylko w zainstalowanej aplikacji. To zajmie 20 sekund.",
+      "step1": "Stuknij ikonę „Udostępnij” na dole Safari",
+      "step2": "Wybierz „Do ekranu początkowego”",
+      "step3": "Otwórz aplikację z nowej ikony i włącz powiadomienia",
+      "hint": "Nie widzisz opcji? Przewiń listę w dół albo użyj Safari zamiast innej przeglądarki.",
+      "later": "Zrobię to później"
     }
   }
 }

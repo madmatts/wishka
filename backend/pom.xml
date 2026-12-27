@@ -12,7 +12,7 @@
 
     <groupId>pl.wishka</groupId>
     <artifactId>wishka-backend</artifactId>
-    <version>0.8.0</version>
+    <version>0.9.0</version>
     <name>wishka-backend</name>
     <description>Wishka backend: wishlists shared with circles, spoiler-safe gift reservations</description>
 
@@ -25,6 +25,9 @@
         <bucket4j.version>8.23.0</bucket4j.version>
         <greenmail.version>2.1.15</greenmail.version>
         <jsoup.version>1.24.1</jsoup.version>
+        <web-push.version>5.1.2</web-push.version>
+        <bouncycastle.version>1.87</bouncycastle.version>
+        <jose4j.version>0.9.7</jose4j.version>
         <twelvemonkeys.version>3.15.3</twelvemonkeys.version>
         <!-- Run the scraping spike: ./mvnw test -Dtest=ScrapingSpike -Dtest.excludedGroups=none -->
         <test.excludedGroups>spike</test.excludedGroups>
@@ -122,6 +125,42 @@
             <groupId>com.twelvemonkeys.imageio</groupId>
             <artifactId>imageio-jpeg</artifactId>
             <version>${twelvemonkeys.version}</version>
+        </dependency>
+
+        <!-- Web Push: payload encryption and VAPID only (D-17). Requests go through SafeHttpClient, because the browser names
+             the endpoint; so its HTTP clients are left out, and its outdated crypto libraries replaced -->
+        <dependency>
+            <groupId>nl.martijndwars</groupId>
+            <artifactId>web-push</artifactId>
+            <version>${web-push.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.bouncycastle</groupId>
+                    <artifactId>bcprov-jdk15on</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.httpcomponents</groupId>
+                    <artifactId>httpasyncclient</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.asynchttpclient</groupId>
+                    <artifactId>async-http-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.beust</groupId>
+                    <artifactId>jcommander</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>${bouncycastle.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bitbucket.b_c</groupId>
+            <artifactId>jose4j</artifactId>
+            <version>${jose4j.version}</version>
         </dependency>
 
         <!-- Tests -->

@@ -88,3 +88,16 @@ over, or remove the line here once the canvas matches.
 - The reserve button on the item page is in the content, not in a bar stuck to the bottom of the mobile screen.
 - Not on the canvas: "Kupione" can be taken back with "Anuluj rezerwację"; "Ostatni dzień" badge on the due date;
   an unconfirmed account on a public list sees "Potwierdź adres e-mail, żeby zarezerwować…" instead of buttons.
+
+**Phase 7: notifications, push and PWA (2026-12-22)**
+- `P7-prefs-*` shows some switches off. Built: everything on by default, as in the plan.
+- `P7-pwa-offline`: the canvas promises saved data and changes sent later. API answers are never cached (golden rule 1), so
+  the text only asks to connect, and an app opened offline shows a page with that message. "Działa też offline" is
+  dropped from the install card.
+- Sentences avoid gendered verbs and declined names: "Ania: 2 nowe rzeczy na liście…" instead of "Ania dodała 2
+  rzeczy", "dołączył(a)", "Dodaj aplikację Wishka do…".
+- "Termin zakupu mija 23.12.2026" instead of "Jutro mija…": the notification is still in the list the next day.
+- A conflict request also shows the message and the address to reply to, so it's useful with emails switched off.
+- Not on the canvas: the card "Powiadomienia push na tym urządzeniu" above the preferences, the "Powiadomienia" card in
+  the profile, "Pokaż starsze", and the settings link (below the list on mobile, a gear on desktop).
+- Still open from Phase 5: "Członkowie dostaną powiadomienie o nowej liście" has no event type in the MVP.

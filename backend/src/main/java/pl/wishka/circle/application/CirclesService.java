@@ -1,8 +1,10 @@
 package pl.wishka.circle.application;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -62,5 +64,12 @@ class CirclesService implements Circles {
                 .filter(Objects::nonNull)
                 .map(circle -> new CircleMembership(circle.getId(), circle.getName(), circle.getOwnerId()))
                 .toList();
+    }
+
+    @Override
+    public Set<Long> membersOf(Collection<Long> circleIds) {
+        return members.findByCircleIdInOrderByJoinedAtAscIdAsc(circleIds).stream()
+                .map(CircleMember::getUserId)
+                .collect(Collectors.toSet());
     }
 }

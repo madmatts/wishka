@@ -23,6 +23,8 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import org.apache.hc.client5.http.DnsResolver;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.cookie.BasicCookieStore;
@@ -34,11 +36,12 @@ import org.apache.hc.client5.http.protocol.HttpClientContext;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
 import org.apache.hc.core5.util.Timeout;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The only way the backend fetches a URL supplied by a user (CLAUDE.md golden rule 6 and §6).
+ * The only way the backend calls a URL supplied by a user (CLAUDE.md golden rule 6 and §6).
  *
  * <ul>
  *   <li>http/https only, ports from {@link SafeHttpProperties#allowedPorts()}, no credentials in the URL;
@@ -122,7 +125,7 @@ public class SafeHttpClient implements AutoCloseable {
         context.setCookieStore(new BasicCookieStore());
         URI current = checkUrl(uri);
         for (int redirects = 0; ; redirects++) {
-            FetchResponse response = execute(current, maxBytes, headers, context, deadline);
+            FetchResponse response = execute(new HttpGet(current), current, maxBytes, headers, context, deadline);
             String location = response.header("location").orElse(null);
             if (!isRedirect(response.status()) || location == null) {
                 return response;
@@ -134,13 +137,29 @@ public class SafeHttpClient implements AutoCloseable {
         }
     }
 
+    /**
+     * Sends {@code body} to {@code uri} with POST (Web Push: the browser names the endpoint). The same rules as for
+     * {@link #get}, but a redirect is returned, never followed.
+     */
+    public FetchResponse post(URI uri, byte[] body, long maxBytes, Map<String, String> headers) {
+        Instant deadline = clock.instant().plus(properties.totalTimeout());
+        URI target = checkUrl(uri);
+        HttpPost request = new HttpPost(target);
+        request.setEntity(new ByteArrayEntity(body, null));
+        return execute(request, target, maxBytes, headers, HttpClientContext.create(), deadline);
+    }
+
     private FetchResponse execute(
-            URI uri, long maxBytes, Map<String, String> headers, HttpClientContext context, Instant deadline) {
+            HttpUriRequestBase request,
+            URI uri,
+            long maxBytes,
+            Map<String, String> headers,
+            HttpClientContext context,
+            Instant deadline) {
         Duration remaining = Duration.between(clock.instant(), deadline);
         if (remaining.isNegative() || remaining.isZero()) {
             throw timeout(uri, null);
         }
-        HttpGet request = new HttpGet(uri);
         headers.forEach(request::setHeader);
         ScheduledFuture<?> abort =
                 watchdog.schedule(() -> request.cancel(), remaining.toMillis(), TimeUnit.MILLISECONDS);

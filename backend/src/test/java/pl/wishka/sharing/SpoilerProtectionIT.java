@@ -23,6 +23,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 import pl.wishka.common.error.ErrorTestController;
 import pl.wishka.reservation.application.DueDateService;
 import pl.wishka.support.Mails;
+import pl.wishka.support.TestBrowser;
 
 /**
  * Golden rule 1, layer 2 (plan § Spoiler protection): what the owner can read must not change when someone reserves.
@@ -76,19 +77,30 @@ class SpoilerProtectionIT extends SharingFixture {
         ownerReads.put("/api/me/circles", "/api/me/circles");
         ownerReads.put("/api/me/circles/{id}", "/api/me/circles/" + family);
         ownerReads.put("/api/me/circles/{id}/members", "/api/me/circles/" + family + "/members");
+        ownerReads.put("/api/me/notification-preferences", "/api/me/notification-preferences");
+        ownerReads.put("/api/notifications", "/api/notifications");
+        ownerReads.put("/api/notifications/unread-count", "/api/notifications/unread-count");
         ownerReads.put("/api/public/lists/{token}", "/api/public/lists/" + token);
 
         assertThat(ownerReadableEndpoints())
                 .as("every endpoint the owner can read is checked here or listed in NOT_ABOUT_ITEMS with a reason")
                 .isSubsetOf(union(ownerReads.keySet(), NOT_ABOUT_ITEMS.keySet()));
 
+        TestBrowser browser = new TestBrowser();
+        browser.register(jdbc, userId(ania), 201);
+        dispatcher.dispatchDue();
         Map<String, String> before = read(ania, ownerReads);
         int outboxBefore = outboxEventsFor(ania.email());
         everythingGiversCanDo(tomek, kasia, birthday, item, token).forEach((what, action) -> {
             action.run();
+            dispatcher.dispatchDue();
             assertThat(read(ania, ownerReads)).as("after: " + what).isEqualTo(before);
         });
         assertThat(outboxEventsFor(ania.email())).isEqualTo(outboxBefore);
+        assertThat(browser.received()).as("push to the owner").isEmpty();
+        assertThat(body(tomek.client().get("/api/notifications")))
+                .as("the reserver does get them")
+                .contains("RESERVATION_CONFIRMED", "RESERVATION_CONFLICT_REQUEST", "RESERVATION_EXPIRED");
 
         Map<String, String> after = read(ania, ownerReads);
         after.forEach((endpoint, body) -> assertThat(FORBIDDEN_KEY.matcher(body).find())

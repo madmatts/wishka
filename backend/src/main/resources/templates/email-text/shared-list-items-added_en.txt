@@ -1,0 +1,13 @@
+New items on “[(${listName})]”
+
+[(${ownerName})]: there are new items on “[(${listName})]”.
+
+[(${itemNames})][# th:if="${moreCount != '0'}"] and [(${moreCount})] more[/].
+
+View the list:
+[(${actionUrl})]
+
+—
+Why am I getting this email? This list is shared with a circle you belong to in [(${appName})]. You can turn this off in the notification settings.
+This message was sent automatically — please don’t reply.
+[(${appName})] · [(${appUrl})]

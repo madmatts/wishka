@@ -1,7 +1,9 @@
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 
+import { ApiError, NETWORK_ERROR } from '@/api/problem'
 import AppShell from '@/components/layout/AppShell.vue'
 import { loadEarlyAccessConfig } from '@/composables/useEarlyAccessConfig'
+import { sharedItemLocation } from '@/pwa/share'
 import { useAuthStore } from '@/stores/auth'
 
 declare module 'vue-router' {
@@ -110,6 +112,26 @@ const router = createRouter({
       component: () => import('@/views/invite/InvitationView.vue'),
       props: (route) => ({ token: String(route.params.token) }),
       meta: { titleKey: 'invitations.pageTitle' },
+    },
+    {
+      // The same invitation opened from a notification: only for the invited account, no secret link (Phase 7).
+      path: '/invitations/:id(\\d+)',
+      name: 'my-invitation',
+      component: () => import('@/views/invite/InvitationView.vue'),
+      props: (route) => ({ id: Number(route.params.id) }),
+      meta: { titleKey: 'invitations.pageTitle', requiresAuth: true },
+    },
+    {
+      // Android's share sheet (manifest share_target).
+      path: '/share',
+      name: 'share-target',
+      redirect: (to) => sharedItemLocation(to.query),
+    },
+    {
+      path: '/offline',
+      name: 'offline',
+      component: () => import('@/views/pwa/OfflineView.vue'),
+      meta: { titleKey: 'pwa.offline.title' },
     },
     {
       // A list's public link (Phase 5). Public and read-only; the logged-in owner goes to their own view.
@@ -230,8 +252,20 @@ const router = createRouter({
         {
           path: 'notifications',
           name: 'notifications',
-          component: () => import('@/views/app/ComingSoonView.vue'),
-          meta: { titleKey: 'nav.notifications' },
+          component: () => import('@/views/notifications/NotificationsView.vue'),
+          meta: { titleKey: 'nav.notifications', parent: 'items' },
+        },
+        {
+          path: 'profile/notifications',
+          name: 'notification-preferences',
+          component: () => import('@/views/notifications/NotificationPreferencesView.vue'),
+          meta: { titleKey: 'nav.notifications', parent: 'profile' },
+        },
+        {
+          path: 'install',
+          name: 'install-ios',
+          component: () => import('@/views/pwa/InstallIosView.vue'),
+          meta: { titleKey: 'pwa.ios.pageTitle', parent: 'items' },
         },
         {
           path: 'profile',
@@ -266,7 +300,15 @@ export function verificationReturnPath(value: unknown): string | undefined {
 
 router.beforeEach(async (to: RouteLocationNormalized) => {
   const auth = useAuthStore()
-  await auth.ensureLoaded().catch(() => undefined)
+  try {
+    await auth.ensureLoaded()
+  } catch (error) {
+    // Opened offline: that's not the same as being logged out.
+    const offline = error instanceof ApiError && error.code === NETWORK_ERROR
+    if (offline && (to.meta.requiresAuth || to.name === 'home')) {
+      return { name: 'offline', query: { redirect: to.fullPath } }
+    }
+  }
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }

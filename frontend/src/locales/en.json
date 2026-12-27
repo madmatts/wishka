@@ -31,7 +31,8 @@
     "languageCurrent": "Language: {language}",
     "skipToContent": "Skip to content",
     "back": "Back",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "notificationsUnread": "Notifications, unread: {count}"
   },
   "comingSoon": {
     "title": "Coming soon",
@@ -1040,6 +1041,113 @@
     "expired": {
       "title": "Reservation expired",
       "text": "The date was {date}, so the gift is back on the list."
+    }
+  },
+  "notifications": {
+    "markAll": "Mark all as read",
+    "unread": "Unread:",
+    "seeAll": "See all",
+    "settings": "Notification settings",
+    "settingsShort": "Settings",
+    "older": "Show older",
+    "errorTitle": "Couldn’t load your notifications.",
+    "askMessage": "Message: {message}",
+    "replyTo": "You can reply to: {email}",
+    "day": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "empty": {
+      "title": "All caught up",
+      "text": "We’ll let you know when someone invites you, asks about a reservation, or a buy-by date comes up."
+    },
+    "text": {
+      "CIRCLE_INVITATION_RECEIVED": "{inviterName} invites you to the {circleName} circle.",
+      "CIRCLE_INVITATION_ACCEPTED": "{memberName} joined your {circleName} circle.",
+      "SHARED_LIST_ITEM_ADDED": "{ownerName}: {count} new item on {listName}. | {ownerName}: {count} new items on {listName}.",
+      "RESERVATION_CONFIRMED": "Reservation confirmed: {item}.",
+      "RESERVATION_CANCELLED": "Reservation cancelled: {item}.",
+      "RESERVATION_DUE_SOON": "Buy it by {dueDate}: {item}.",
+      "RESERVATION_EXPIRED": "Your reservation has expired: {item}.",
+      "RESERVATION_CONFLICT_REQUEST": "{askerName} is asking about your reservation: {item}.",
+      "RESERVED_ITEM_CHANGED": "An item you reserved has changed: {item}.",
+      "RESERVED_ITEM_CHANGED_PRICE": "An item you reserved has changed: {item} — price {oldPrice} → {newPrice}.",
+      "RESERVED_ITEM_CHANGED_NAME": "An item you reserved has changed: {item} — new name: {newName}.",
+      "RESERVED_ITEM_BOUGHT": "{ownerName} already has the item you reserved: {item}.",
+      "RESERVED_ITEM_DELETED": "An item you reserved was removed: {item}.",
+      "unknown": "You have a new notification."
+    }
+  },
+  "preferences": {
+    "intro": "Choose how you want to get each message. Tap to change.",
+    "cardText": "Choose what we tell you about, and how: email, in the app, push.",
+    "eventColumn": "Event",
+    "switchLabel": "{event} — {channel}",
+    "nowhere": "Off",
+    "errorTitle": "Couldn’t load your settings.",
+    "accountNote": "We always send emails about your account (confirming your address, password changes, account deletion) — they can’t be turned off.",
+    "channel": {
+      "email": "Email",
+      "inApp": "In the app",
+      "push": "Push"
+    },
+    "event": {
+      "CIRCLE_INVITATION_RECEIVED": "Invitation to a circle",
+      "CIRCLE_INVITATION_ACCEPTED": "Someone accepted your invitation",
+      "SHARED_LIST_ITEM_ADDED": "New items on a list shared with you",
+      "RESERVATION_CONFIRMED": "Reservation confirmed",
+      "RESERVATION_CANCELLED": "Reservation cancelled",
+      "RESERVATION_DUE_SOON": "Buy-by date coming up",
+      "RESERVATION_EXPIRED": "Reservation expired",
+      "RESERVATION_CONFLICT_REQUEST": "Someone asks about your reservation",
+      "RESERVED_ITEM_CHANGED": "Reserved item changed",
+      "RESERVED_ITEM_BOUGHT": "The owner already has the reserved item",
+      "RESERVED_ITEM_DELETED": "Reserved item removed"
+    }
+  },
+  "pwa": {
+    "push": {
+      "askTitle": "Want to get notifications?",
+      "askText": "We’ll let you know when someone asks about your reservation or a buy-by date comes up. No ads.",
+      "yes": "Yes, turn on",
+      "notNow": "Not now",
+      "showHow": "Show me how",
+      "enabled": "Notifications are on. You can change them in settings.",
+      "disabled": "Push notifications are off on this device.",
+      "failed": "Couldn’t change push notifications. Please try again.",
+      "deviceTitle": "Push notifications on this device",
+      "deviceOn": "On.",
+      "deviceOff": "Off. The “Push” setting works here once you turn them on.",
+      "deviceInstall": "On iPhone they only work in the app added to your Home Screen.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "blockedTitle": "Notifications are blocked",
+      "blockedText": "Your browser doesn’t let us send them. You can change that in its settings.",
+      "blockedStep1": "Tap the lock next to the page address.",
+      "blockedStep2": "Choose “Permissions”, then “Notifications”.",
+      "blockedStep3": "Select “Allow”.",
+      "blockedRest": "Emails and notifications in the app still work.",
+      "checkAgain": "Check again"
+    },
+    "install": {
+      "title": "Install the app",
+      "text": "@:app.name on your home screen — faster, with notifications.",
+      "action": "Install"
+    },
+    "offline": {
+      "title": "You’re offline",
+      "text": "Connect to the internet to see current data and save changes."
+    },
+    "ios": {
+      "pageTitle": "Notifications on iPhone",
+      "title": "Add @:app.name to your Home Screen",
+      "text": "On iPhone, notifications only work in the installed app. It takes 20 seconds.",
+      "step1": "Tap the “Share” icon at the bottom of Safari",
+      "step2": "Choose “Add to Home Screen”",
+      "step3": "Open the app from the new icon and turn on notifications",
+      "hint": "Can’t see the option? Scroll the list down, or use Safari instead of another browser.",
+      "later": "I’ll do it later"
     }
   }
 }
