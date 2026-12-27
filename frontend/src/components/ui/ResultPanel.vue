@@ -4,10 +4,12 @@ import type { Component } from 'vue'
 withDefaults(
   defineProps<{
     icon: Component
-    tone?: 'primary' | 'success' | 'warning' | 'info' | 'accent'
+    tone?: 'primary' | 'success' | 'warning' | 'info' | 'accent' | 'neutral'
+    /** A line above the title, e.g. the error number. */
+    overline?: string
     title: string
   }>(),
-  { tone: 'primary' },
+  { tone: 'primary', overline: undefined },
 )
 
 const TONES = {
@@ -16,6 +18,7 @@ const TONES = {
   warning: 'bg-warning-50 text-warning-700',
   info: 'bg-info-50 text-info-700',
   accent: 'bg-accent-100 text-accent-800',
+  neutral: 'bg-neutral-100 text-neutral-600',
 } as const
 </script>
 
@@ -25,6 +28,7 @@ const TONES = {
     <span class="result-art" :class="TONES[tone]"
       ><component :is="icon" class="icon" aria-hidden="true"
     /></span>
+    <p v-if="overline" class="t-overline">{{ overline }}</p>
     <h1 class="t-h1">{{ title }}</h1>
     <slot />
     <div class="mt-2 flex w-full flex-col gap-2">

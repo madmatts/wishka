@@ -5,6 +5,7 @@ export type NotificationType =
   | 'CIRCLE_INVITATION_RECEIVED'
   | 'CIRCLE_INVITATION_ACCEPTED'
   | 'SHARED_LIST_ITEM_ADDED'
+  | 'LIST_SHARED'
   | 'RESERVATION_CONFIRMED'
   | 'RESERVATION_CANCELLED'
   | 'RESERVATION_DUE_SOON'
@@ -13,6 +14,7 @@ export type NotificationType =
   | 'RESERVED_ITEM_CHANGED'
   | 'RESERVED_ITEM_BOUGHT'
   | 'RESERVED_ITEM_DELETED'
+  | 'RESERVED_LIST_GONE'
 
 export interface InAppNotification {
   id: number

@@ -41,6 +41,7 @@
   "privacy": {
     "title": "Polityka prywatności",
     "updated": "Ostatnia aktualizacja: {date}",
+    "contents": "Spis treści ({count})",
     "intro": "Ta polityka wyjaśnia, jakie dane osobowe przetwarza aplikacja {appName}, w jakim celu, jak długo je przechowujemy i jakie masz prawa.",
     "sections": {
       "controller": {
@@ -64,7 +65,7 @@
           "p1": "Gdy zakładasz konto, przetwarzamy: adres e-mail, nazwę wyświetlaną, hasło (przechowujemy tylko jego skrót kryptograficzny, nigdy samo hasło), język, ustawienia powiadomień, datę założenia konta i informację, czy konto powstało w okresie wczesnego dostępu.",
           "p2": "Przetwarzamy też to, co dodajesz do aplikacji: przedmioty (nazwy, linki, opisy, ceny, notatki, zdjęcia) i ich status.",
           "p3": "Podstawą jest umowa o świadczenie usługi (art. 6 ust. 1 lit. b RODO): bez tych danych nie możemy prowadzić Twojego konta. Podanie danych jest dobrowolne, ale potrzebne do korzystania z aplikacji. Wysyłamy Ci tylko wiadomości związane z kontem i korzystaniem z aplikacji, np. potwierdzenie adresu e-mail, reset hasła, zaproszenia do kręgów i informacje o Twoich rezerwacjach.",
-          "p4": "Usunięcie konta możesz zlecić, pisząc na {contactEmail}."
+          "p4": "Konto możesz usunąć w każdej chwili w aplikacji: Profil → Usuń konto. Usuwamy wtedy od razu Twoje dane, także wzmianki o Tobie w powiadomieniach innych osób. Twoje rezerwacje zostają bez danych osobowych, żeby nikt nie kupił tego samego prezentu. Możesz też napisać na {contactEmail}."
         }
       },
       "sharing": {
@@ -73,7 +74,9 @@
           "p1": "Gdy tworzysz krąg, przetwarzamy jego nazwę, listę członków i adresy e-mail osób, które zapraszasz. Członkowie jednego kręgu widzą nawzajem swoje nazwy wyświetlane. Osoby, którym udostępnisz listę, oraz każdy, kto ma jej link, widzą Twoją nazwę wyświetlaną i rzeczy na liście, ale nie widzą Twoich prywatnych notatek.",
           "p2": "Gdy rezerwujesz prezent, zapisujemy, co, kiedy i do kiedy rezerwujesz. Właściciel listy nie dowiaduje się o rezerwacji, a inni widzą tylko, że prezent jest zarezerwowany, bez informacji przez kogo.",
           "p3": "Gdy wybierzesz „Zapytaj rezerwującego”, przekażemy tej osobie Twoją nazwę wyświetlaną, adres e-mail i treść wiadomości. Jej dane poznasz tylko wtedy, gdy sama odpisze.",
-          "p4": "Podstawą jest umowa o świadczenie usługi (art. 6 ust. 1 lit. b RODO), a w przypadku osób zapraszanych, które nie mają konta, nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO): dostarczenie im zaproszenia."
+          "p4": "Podstawą jest umowa o świadczenie usługi (art. 6 ust. 1 lit. b RODO), a w przypadku osób zapraszanych, które nie mają konta, nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO): dostarczenie im zaproszenia.",
+          "p5": "O tych zdarzeniach informujemy e-mailem i w aplikacji, w centrum powiadomień. Zapisujemy tam treść powiadomienia, np. nazwę osoby, listy lub rzeczy, a przy „Zapytaj rezerwującego” także adres e-mail i wiadomość. W ustawieniach wybierzesz, co i jak chcesz dostawać.",
+          "p6": "Powiadomienia push wysyłamy tylko wtedy, gdy włączysz je na danym urządzeniu. Zapisujemy wtedy adres i klucze, które utworzyła Twoja przeglądarka. Treść szyfrujemy, więc dostawca przeglądarki jej nie odczyta."
         }
       },
       "links": {
@@ -101,7 +104,8 @@
         "items": {
           "p1": "mikr.us: serwer, na którym działa aplikacja i baza danych (Finlandia, Unia Europejska),",
           "p2": "OVH SAS, Francja: wysyłka e-maili z aplikacji i skrzynka pocztowa {contactEmail},",
-          "p3": "Cloudflare, Inc., USA: usługa Turnstile. Dane mogą trafić poza Europejski Obszar Gospodarczy; przekazanie odbywa się na podstawie programu EU-U.S. Data Privacy Framework i standardowych klauzul umownych."
+          "p3": "Cloudflare, Inc., USA: usługa Turnstile. Dane mogą trafić poza Europejski Obszar Gospodarczy; przekazanie odbywa się na podstawie programu EU-U.S. Data Privacy Framework i standardowych klauzul umownych.",
+          "p4": "Google, Mozilla, Apple lub Microsoft (zależnie od przeglądarki): doręczanie powiadomień push, jeśli je włączysz. Dane mogą trafić poza Europejski Obszar Gospodarczy."
         }
       },
       "retention": {
@@ -111,8 +115,11 @@
           "p2": "potwierdzony zapis: do końca dnia otwarcia aplikacji, po wysłaniu zaproszenia,",
           "p3": "konto i jego zawartość: dopóki masz konto,",
           "p4": "nieprzyjęte zaproszenia do kręgu: do 30 dni po ich wygaśnięciu,",
-          "p5": "logi serwera: 14 dni,",
-          "p6": "kopie zapasowe bazy danych: do 30 dni, potem są automatycznie usuwane. Usunięte dane mogą do tego czasu pozostać w kopii; jeśli kiedyś przywrócimy kopię, usuniemy je ponownie."
+          "p5": "powiadomienia w aplikacji: 14 dni od przeczytania, nieprzeczytane 90 dni,",
+          "p6": "kolejka wysłanych wiadomości: 30 dni,",
+          "p7": "urządzenia z włączonymi powiadomieniami push: do wyłączenia, wylogowania lub zmiany hasła,",
+          "p8": "logi serwera: 14 dni,",
+          "p9": "kopie zapasowe bazy danych: do 30 dni, potem są automatycznie usuwane. Usunięte dane mogą do tego czasu pozostać w kopii; jeśli kiedyś przywrócimy kopię, usuniemy je ponownie."
         }
       },
       "cookies": {
@@ -155,8 +162,16 @@
     }
   },
   "notFound": {
+    "code": "Błąd 404",
     "title": "Nie ma takiej strony",
-    "backHome": "Wróć na stronę główną"
+    "text": "Adres mógł się zmienić albo zawiera literówkę.",
+    "toItems": "Przejdź do Moich rzeczy",
+    "backHome": "Wróć na stronę główną",
+    "back": "Wróć"
+  },
+  "serverError": {
+    "title": "Coś poszło nie tak po naszej stronie",
+    "text": "Spróbuj za chwilę — Twoje dane są bezpieczne."
   },
   "auth": {
     "pitch": {
@@ -321,6 +336,57 @@
       "unlinkGoogleText": "Będziesz logować się tylko hasłem. Google możesz połączyć ponownie w każdej chwili."
     }
   },
+  "account": {
+    "title": "Konto",
+    "deleteLink": "Usuń konto",
+    "deleteHint": "Trwale usuniemy Twoje dane.",
+    "delete": {
+      "pageTitle": "Usuń konto",
+      "next": "Dalej",
+      "cancel": "Anuluj",
+      "explain": {
+        "title": "Zanim usuniesz konto",
+        "lead": "Tego nie da się cofnąć. Sprawdź, co się stanie.",
+        "forever": "Usuniemy na zawsze",
+        "items": "Twoje rzeczy i archiwum",
+        "itemsCount": "{count} rzecz | {count} rzeczy | {count} rzeczy",
+        "lists": "Listy i linki publiczne",
+        "listsCount": "{count} lista — linki przestaną działać | {count} listy — linki przestaną działać | {count} list — linki przestaną działać",
+        "circles": "Kręgi i zaproszenia",
+        "circlesCount": "{count} krąg — członkowie stracą dostęp | {count} kręgi — członkowie stracą dostęp | {count} kręgów — członkowie stracą dostęp",
+        "notifications": "Powiadomienia i ustawienia",
+        "mentions": "Także powiadomienia o Tobie u innych osób"
+      },
+      "reservations": {
+        "title": "Twoje rezerwacje zostaną — anonimowo",
+        "text": "Zachowamy je bez Twojego imienia i e-maila, żeby nikt nie kupił tego samego prezentu (aktywne: {count}). Jeśli czegoś nie kupisz, {link}.",
+        "link": "anuluj rezerwację wcześniej"
+      },
+      "reauth": {
+        "title": "Potwierdź, że to Ty",
+        "password": "Wpisz hasło do konta {email}.",
+        "google": "Zaloguj się jeszcze raz na konto Google {email}.",
+        "googleButton": "Potwierdź przez Google",
+        "wrong": "Hasło jest nieprawidłowe. Spróbuj jeszcze raz.",
+        "expired": "Minęło za dużo czasu. Potwierdź jeszcze raz.",
+        "or": "albo"
+      },
+      "confirm": {
+        "title": "Ostatni krok",
+        "text": "Żeby usunąć konto, wpisz słowo {word}.",
+        "word": "USUŃ",
+        "label": "Wpisz {word}",
+        "wrong": "Wpisz dokładnie: {word} (wielkimi literami).",
+        "warning": "Po kliknięciu konto i dane znikną od razu. Wylogujemy Cię ze wszystkich urządzeń.",
+        "submit": "Usuń konto na zawsze"
+      }
+    },
+    "deleted": {
+      "title": "Konto usunięte",
+      "text": "Usunęliśmy Twoje dane i wysłaliśmy potwierdzenie na adres e-mail tego konta. Dziękujemy za wspólny czas.",
+      "home": "Przejdź na stronę główną"
+    }
+  },
   "errors": {
     "BAD_REQUEST": "Nieprawidłowe żądanie.",
     "VALIDATION_FAILED": "Niektóre pola są wypełnione nieprawidłowo.",
@@ -338,6 +404,7 @@
     "TOKEN_INVALID_OR_EXPIRED": "Ten link wygasł albo został już użyty.",
     "EMAIL_NOT_VERIFIED": "Najpierw potwierdź swój adres e-mail.",
     "CURRENT_PASSWORD_INVALID": "Obecne hasło jest nieprawidłowe.",
+    "REAUTHENTICATION_REQUIRED": "Potwierdź jeszcze raz, że to Ty: hasłem albo przez Google.",
     "LAST_LOGIN_METHOD": "To jedyny sposób logowania na Twoje konto, więc nie można go usunąć.",
     "PROVIDER_ALREADY_LINKED": "To konto Google jest już połączone z innym kontem.",
     "NETWORK": "Brak połączenia. Sprawdź internet i spróbuj ponownie.",
@@ -1066,6 +1133,7 @@
       "CIRCLE_INVITATION_RECEIVED": "{inviterName} zaprasza Cię do kręgu {circleName}.",
       "CIRCLE_INVITATION_ACCEPTED": "{memberName} dołączył(a) do kręgu {circleName}.",
       "SHARED_LIST_ITEM_ADDED": "{ownerName}: {count} nowa rzecz na liście {listName}. | {ownerName}: {count} nowe rzeczy na liście {listName}. | {ownerName}: {count} nowych rzeczy na liście {listName}.",
+      "LIST_SHARED": "{ownerName}: nowa lista dla Ciebie — {listName}.",
       "RESERVATION_CONFIRMED": "Rezerwacja potwierdzona: {item}.",
       "RESERVATION_CANCELLED": "Rezerwacja anulowana: {item}.",
       "RESERVATION_DUE_SOON": "Termin zakupu mija {dueDate}: {item}.",
@@ -1076,6 +1144,7 @@
       "RESERVED_ITEM_CHANGED_NAME": "Zmieniono rzecz, którą rezerwujesz: {item} — nowa nazwa: {newName}.",
       "RESERVED_ITEM_BOUGHT": "{ownerName} już ma rzecz, którą rezerwujesz: {item}.",
       "RESERVED_ITEM_DELETED": "Usunięto rzecz, którą rezerwujesz: {item}.",
+      "RESERVED_LIST_GONE": "Lista już nie istnieje. Zarezerwowany prezent nie jest potrzebny: {item}.",
       "unknown": "Masz nowe powiadomienie."
     }
   },
@@ -1096,6 +1165,7 @@
       "CIRCLE_INVITATION_RECEIVED": "Zaproszenie do kręgu",
       "CIRCLE_INVITATION_ACCEPTED": "Ktoś przyjął Twoje zaproszenie",
       "SHARED_LIST_ITEM_ADDED": "Nowe rzeczy na udostępnionej liście",
+      "LIST_SHARED": "Ktoś udostępnił Ci listę",
       "RESERVATION_CONFIRMED": "Rezerwacja potwierdzona",
       "RESERVATION_CANCELLED": "Rezerwacja anulowana",
       "RESERVATION_DUE_SOON": "Zbliża się termin zakupu",
@@ -1103,7 +1173,8 @@
       "RESERVATION_CONFLICT_REQUEST": "Ktoś pyta o Twoją rezerwację",
       "RESERVED_ITEM_CHANGED": "Zarezerwowana rzecz zmieniona",
       "RESERVED_ITEM_BOUGHT": "Właściciel już ma zarezerwowaną rzecz",
-      "RESERVED_ITEM_DELETED": "Zarezerwowana rzecz usunięta"
+      "RESERVED_ITEM_DELETED": "Zarezerwowana rzecz usunięta",
+      "RESERVED_LIST_GONE": "Lista z Twoją rezerwacją zniknęła"
     }
   },
   "pwa": {

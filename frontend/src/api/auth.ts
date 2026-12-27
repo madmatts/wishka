@@ -31,6 +31,9 @@ export const authApi = {
   changePassword: (newPassword: string, currentPassword?: string) =>
     http.put<void>('/api/me/password', { currentPassword, newPassword }),
   removePassword: () => http.delete<void>('/api/me/password'),
+  /** Proves it's still the user; needed for the next few minutes' {@link deleteAccount}. */
+  reauthenticate: (password: string) => http.post<void>('/api/me/reauthenticate', { password }),
+  deleteAccount: () => http.delete<void>('/api/me'),
   unlinkGoogle: () => http.delete<void>('/api/me/providers/google'),
 }
 

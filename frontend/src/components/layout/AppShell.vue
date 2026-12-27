@@ -9,16 +9,11 @@ import { useRoute, useRouter } from 'vue-router'
 import OfflineBanner from '@/components/pwa/OfflineBanner.vue'
 import { useApiErrorToast } from '@/composables/useApiErrorToast'
 import { useBackgroundRefresh } from '@/composables/useBackgroundRefresh'
+import { useClearUserData } from '@/composables/useClearUserData'
 import { DESKTOP_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
 import { useAuthStore } from '@/stores/auth'
-import { useCirclesStore } from '@/stores/circles'
-import { useItemsStore } from '@/stores/items'
-import { useListsStore } from '@/stores/lists'
-import { useNotificationsStore } from '@/stores/notifications'
 import { usePageStore } from '@/stores/page'
 import { usePushStore } from '@/stores/push'
-import { useReservationsStore } from '@/stores/reservations'
-import { useSharedListsStore } from '@/stores/sharedLists'
 import AccountMenu from './AccountMenu.vue'
 import AppBottomNav from './AppBottomNav.vue'
 import AppSidebar from './AppSidebar.vue'
@@ -33,12 +28,7 @@ const router = useRouter()
 const auth = useAuthStore()
 const { user } = storeToRefs(auth)
 const { title: pageTitle } = storeToRefs(usePageStore())
-const items = useItemsStore()
-const lists = useListsStore()
-const circles = useCirclesStore()
-const sharedLists = useSharedListsStore()
-const reservations = useReservationsStore()
-const notifications = useNotificationsStore()
+const clearUserData = useClearUserData()
 const push = usePushStore()
 const { showError } = useApiErrorToast()
 const moreOpen = ref(false)
@@ -69,12 +59,7 @@ async function logout(): Promise<void> {
   } catch (error) {
     showError(error)
   }
-  items.clear()
-  lists.clear()
-  circles.clear()
-  sharedLists.clear()
-  reservations.clear()
-  notifications.clear()
+  clearUserData()
   await router.push({ name: 'login' })
 }
 </script>

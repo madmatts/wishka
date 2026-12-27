@@ -23,6 +23,8 @@ export function testRouter(): Router {
         'reservations',
       ].map((name) => ({ path: `/${name}`, name, component: stub })),
       { path: '/profile/notifications', name: 'notification-preferences', component: stub },
+      { path: '/profile/delete', name: 'account-delete', component: stub },
+      { path: '/account-deleted', name: 'account-deleted', component: stub },
       { path: '/install', name: 'install-ios', component: stub },
       { path: '/items/new', name: 'item-new', component: stub },
       { path: '/items/:id', name: 'item', component: stub },
