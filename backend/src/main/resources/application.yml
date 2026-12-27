@@ -57,7 +57,7 @@ app:
     required: false
   early-access:
     # Phase 3b, decisions D-39 ... D-44, procedure in docs/early-access-runbook.md
-    enabled: ${EARLY_ACCESS_ENABLED:true}
+    enabled: ${EARLY_ACCESS_ENABLED:false}
     launch-date: ${EARLY_ACCESS_LAUNCH_DATE:2026-12-15}
     zone: Europe/Warsaw
     confirm-validity: PT48H
