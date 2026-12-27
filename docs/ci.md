@@ -3,6 +3,13 @@
 The pipeline is configured **by hand in the TeamCity UI** (no Kotlin DSL in the repo). This page is the source of truth
 for what to enter. When a phase changes the pipeline, this page changes in the same commit.
 
+The TeamCity project is called **Wishka** and has two builds: backend (`Wishka_Backend`) and frontend
+(`Wishka_Frontend`).
+
+> **Backend build as configured on 2026-12-22** (differs from section 2): step *CI* runs `clean verify package`, but only
+> when the branch is **not** `main`; on `main`, *Deploy to Nexus* runs `deploy -DskipTests`. So a merge to `main` is
+> published without running tests. Recommended: remove the branch condition from *CI*.
+
 Environment (from `~/Dev/team-city`): TeamCity server `http://localhost:8111`, agent `teamcity-agent-1` (JDK 25 as
 `env.JDK_25`, Node 26, Google Chrome, host Docker through `/var/run/docker.sock`, networks `teamcity-net` +
 `dev_network`), Nexus `http://nexus:8081` from the agent.
@@ -39,7 +46,7 @@ Extend your uploaded `Nexus Credentials` settings.xml with a mirror so every dep
 ```
 
 ### 1.3 VCS root (project level)
-- URL `git@github.com:madmatts/prezenciak.git`, authentication: uploaded SSH key (read-only deploy key is enough).
+- URL `https://github.com/madmatts/wishka`.
 - Default branch `refs/heads/main`, branch specification `+:refs/heads/*`.
 
 ### 1.4 Project parameters (project → Parameters)
@@ -121,7 +128,7 @@ parameter `env.TESTCONTAINERS_HOST_OVERRIDE` with the gateway of the agent's net
 6. **E2E smoke** (Playwright, serves the build with `vite preview`)
    ```bash
    set -e
-   npx playwright install chromium
+   npx playwright install chromium   # both the full browser (push test) and the headless shell
    npm run test:e2e
    ```
 7. **Docker image → Nexus**

@@ -56,6 +56,16 @@ localhost:8080/api/public/ping` answers in English.
 - Re-run the scraping spike against real shops: `cd backend && ./mvnw test -Dtest=ScrapingSpike
   -Dtest.excludedGroups=none` (never part of a normal build).
 
+### Notifications, push and the installed app (Phase 7)
+
+- Push needs a VAPID key pair in `.env.dev`: `npx web-push generate-vapid-keys`, then `VAPID_PUBLIC_KEY`,
+  `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (see `.env.example`). Without it everything else works.
+- The service worker exists only in the production build: `cd frontend && npm run build && npm run preview`, then
+  <http://localhost:4173> (proxies `/api` like the dev server). `npm run dev` has no push, install or offline mode.
+- On a phone, HTTPS is required. With the preview running, start `cloudflared tunnel --url http://localhost:4173`
+  and open the address it prints. The tunnel is public while it runs.
+- App icons are drawn from the logo by `node scripts/make-icons.mjs` (in `frontend/`).
+
 No local database at hand? `TestWishkaApplication` (backend test sources) starts the backend against a throwaway
 Testcontainers PostgreSQL.
 
@@ -69,7 +79,7 @@ Testcontainers PostgreSQL.
 | frontend | `npm run lint` | oxlint + ESLint, incl. "no raw text" and "missing i18n key" rules |
 | frontend | `npm run type-check` | vue-tsc |
 | frontend | `npm run test:unit` | Vitest (incl. PL/EN parity, backend error codes translated) |
-| frontend | `npm run test:e2e` | Playwright smoke (first run: `npx playwright install chromium`) |
+| frontend | `npm run test:e2e` | Playwright (first run: `npx playwright install chromium`). Service worker tests run only against the build: `npm run build && CI=1 npm run test:e2e` |
 | frontend | `npm run build` | type-check + production build |
 
 ## i18n rule of thumb

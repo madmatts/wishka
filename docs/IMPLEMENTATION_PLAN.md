@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: Phases 0, 1, 2, 3, 3b, 4, 4b and 5 done (`0.7.0` on `main`). **Phase 6 (reservations and conflicts) built on `feature/phase-6` (`0.8.0`), awaiting acceptance.** Next: Phase 7.
+Status: Phases 0, 1, 2, 3, 3b, 4, 4b, 5 and 6 done (`0.8.0` on `main`). **Phase 7 (notifications, push, PWA) built on `feature/phase-7` (`0.9.0`), awaiting acceptance.** Next: Phase 8.
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
@@ -895,7 +895,7 @@ separation becomes a hard rule here.
 - Conflicts reach the reserver in their locale. **The owner gets nothing.**
 - **Full spoiler regression suite across ALL item-returning endpoints and all notification channels** (see dedicated section).
 
-### Implementation notes (2026-12-21, awaiting acceptance)
+### Implementation notes (2026-12-21, accepted 2026-12-22)
 - Module directions: `sharing → reservation.api` (it owns the access check, so the reserve and ask endpoints live there)
   and `reservation → item/wishlist/user/notification .api`. Core modules never depend on `reservation` (ArchUnit).
 - `FULFILLED` blocks the item too, so the partial unique index covers `CONFIRMED` and `FULFILLED`. The reserver can take
@@ -962,13 +962,14 @@ separation becomes a hard rule here.
   contrast, axe check in Playwright).
 
 ### Flyway migrations
-- `V12__p7_notifications.sql` (notifications, push_subscriptions, notification_preferences)
+- `V12__p7_notifications.sql` (notifications, push_subscriptions, notification_preferences, shared_list_additions)
 
 ### API endpoints
-- `GET /api/notifications?page`, `GET /api/notifications/unread-count`, `POST /api/notifications/{id}/read`,
+- `GET /api/notifications?before=<id>`, `GET /api/notifications/unread-count`, `POST /api/notifications/{id}/read`,
   `POST /api/notifications/read-all`
 - `GET /api/me/notification-preferences`, `PUT /api/me/notification-preferences`
 - `GET /api/push/vapid-public-key`, `POST /api/push/subscriptions`, `DELETE /api/push/subscriptions`
+- `GET /api/invitations/mine/{id}`, `POST /api/invitations/mine/{id}/accept|decline`
 
 ### i18n keys
 - `notifications.*` (one title/body pair per event type), `preferences.*`, `pwa.*` (install guidance iOS/Android),
@@ -981,6 +982,31 @@ separation becomes a hard rule here.
 - Spoiler suite extended: owner's notification center, push mock and inbox stay empty for every reservation/conflict
   scenario.
 - Playwright: install banner logic (mocked `display-mode`), share target route.
+
+### Implementation notes (2026-12-22, awaiting acceptance)
+- **Dispatcher:** channels are independent (one failing doesn't hold back the others), each runs in a savepoint, and
+  preferences are checked per channel. No row in `notification_preferences` = on.
+- **In-app** stores only the listed parameters and a path, never links or tokens. An invitation therefore opens as
+  `/invitations/{id}`, which works only for the account whose confirmed email was invited; unconfirmed accounts get
+  the email only. `CIRCLE_INVITATION_RECEIVED` is no longer mandatory (the design has a switch for it).
+- **Push** uses `web-push` for encryption and VAPID only. Requests go through `SafeHttpClient.post`, because the browser
+  names the endpoint (golden rule 6). Its old crypto dependencies are replaced (`bcprov-jdk18on`, newer `jose4j`), its
+  HTTP clients excluded. 404/410 removes the subscription; temporary errors are retried only if no browser got it.
+  At most 10 browsers per user.
+- **Shared devices (golden rule 1):** logout removes the push subscription, an endpoint belongs to whoever used it last,
+  and a password change or reset stops push on every device (each registers again when the app opens).
+- **New items on a shared list (D-22):** `wishlist` publishes `WishlistItemsAdded`; a job in `sharing` runs every minute
+  and tells the members 15 minutes after the last addition. Who sees the list and what is on it is decided then. A list
+  filled first and shared within those 15 minutes is announced too; sharing an older list isn't.
+- **Service worker:** caches build files only. Pages come from the network first, so a deploy is seen at once; it doesn't
+  replace a running version, so open tabs keep their files. Opened offline, the app shows "Jesteś offline".
+- **Share target** goes to `/share`, which finds the link in `url`, `text` or `title` and opens `/items/new`.
+- The bell refreshes every minute while the tab is visible, on return to the tab, and when a push arrives.
+- axe runs on five pages in Playwright. One finding is excused: the avatar's initials in the account button.
+- New variables: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (empty = no push).
+- For Phase 8: notifications have no retention period. A conflict request keeps the asking person's name, email and
+  message in the reserver's notification center, so account deletion must clear them there too. The privacy policy must
+  mention push services (Google, Mozilla, Apple) and stored notifications.
 
 ### Acceptance criteria (manual)
 1. Desktop Chrome: allow push → any event addressed to you (e.g. a conflict request) shows a system notification. Clicking opens the right page.
