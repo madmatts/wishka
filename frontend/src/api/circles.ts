@@ -32,6 +32,23 @@ export const memberCirclesApi = {
   leave: (id: number) => http.delete<void>(`/api/shared/circles/${id}/membership`),
 }
 
+/** What the invitation page does, whichever way it was opened. */
+export interface InvitationAccess {
+  view: () => Promise<InvitationView>
+  accept: () => Promise<AcceptedInvitation>
+  decline: () => Promise<void>
+}
+
+/** An invitation to my own confirmed address, opened from a notification. */
+export function myInvitation(id: number): InvitationAccess {
+  const path = `/api/invitations/mine/${id}`
+  return {
+    view: () => http.get(path),
+    accept: () => http.post(`${path}/accept`),
+    decline: () => http.post(`${path}/decline`),
+  }
+}
+
 /** The invitation link: viewing is public, answering needs a logged-in account (D-3). */
 export const invitationsApi = {
   view: (token: string) =>

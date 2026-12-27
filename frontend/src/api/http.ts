@@ -94,6 +94,7 @@ async function toApiError(response: Response): Promise<ApiError> {
 }
 
 export const http = {
+  request,
   get: <T>(path: string, options?: HttpOptions) => request<T>('GET', path, undefined, options),
   post: <T>(path: string, body?: unknown, options?: HttpOptions) =>
     request<T>('POST', path, body, options),

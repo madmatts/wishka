@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 
 import LanguageCard from '@/components/profile/LanguageCard.vue'
+import NotificationsCard from '@/components/profile/NotificationsCard.vue'
 import ProfileDetailsCard from '@/components/profile/ProfileDetailsCard.vue'
 import SignInMethodsCard from '@/components/profile/SignInMethodsCard.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -17,6 +18,7 @@ const { user } = storeToRefs(useAuthStore())
     </div>
     <div class="flex flex-col gap-6">
       <LanguageCard />
+      <NotificationsCard />
       <SignInMethodsCard :user="user" />
     </div>
   </div>

@@ -9,6 +9,7 @@ import { itemsApi } from '@/api/items'
 import ArchivedItemCard from '@/components/items/ArchivedItemCard.vue'
 import ItemCard from '@/components/items/ItemCard.vue'
 import ItemLimitSheet from '@/components/items/ItemLimitSheet.vue'
+import HomeHints from '@/components/pwa/HomeHints.vue'
 import ConfirmDialog from '@/components/profile/ConfirmDialog.vue'
 import { useItemActions } from '@/composables/useItemActions'
 import { DESKTOP_QUERY, useMediaQuery } from '@/composables/useMediaQuery'
@@ -106,6 +107,7 @@ function edit(item: OwnerItem): void {
 </script>
 
 <template>
+  <HomeHints />
   <!-- Desktop: paste a link right on the list (design P2 items-default-desktop). -->
   <form
     class="card hidden items-end gap-3 px-5 py-4 lg:flex"

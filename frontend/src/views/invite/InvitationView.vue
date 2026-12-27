@@ -5,7 +5,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { authApi } from '@/api/auth'
-import { invitationsApi } from '@/api/circles'
+import { invitationsApi, myInvitation, type InvitationAccess } from '@/api/circles'
 import { ApiError } from '@/api/problem'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import ResultPanel from '@/components/ui/ResultPanel.vue'
@@ -21,7 +21,12 @@ import type { AcceptedInvitation, InvitationView } from '@/types/api'
  * and becomes a member automatically after confirming. Logged-out visitors see only a masked address and register
  * (back here after verifying) or log in.
  */
-const props = defineProps<{ token: string }>()
+const props = defineProps<{
+  /** From the emailed link… */
+  token?: string
+  /** …or the invitation's id, opened from a notification. */
+  id?: number
+}>()
 
 const { t } = useI18n()
 const auth = useAuthStore()
@@ -37,12 +42,23 @@ const accepted = ref<AcceptedInvitation | null>(null)
 const busy = ref(false)
 const loading = ref(true)
 
+const access = computed<InvitationAccess>(() => {
+  const { id, token = '' } = props
+  return id !== undefined
+    ? myInvitation(id)
+    : {
+        view: () => invitationsApi.view(token),
+        accept: () => invitationsApi.accept(token),
+        decline: () => invitationsApi.decline(token),
+      }
+})
+/** Where registration and login bring a visitor back to; only the emailed link works logged out. */
 const here = computed(() => `/invite/${props.token}`)
 
 async function load(): Promise<void> {
   loading.value = true
   try {
-    invitation.value = await invitationsApi.view(props.token)
+    invitation.value = await access.value.view()
     if (invitation.value.status === 'EXPIRED') {
       outcome.value = 'expired'
     } else if (invitation.value.status !== 'PENDING') {
@@ -84,7 +100,7 @@ const state = computed(() => {
 async function accept(): Promise<void> {
   busy.value = true
   try {
-    const result = await invitationsApi.accept(props.token)
+    const result = await access.value.accept()
     if (result.pendingVerification && invitation.value?.viewer) {
       invitation.value = {
         ...invitation.value,
@@ -104,7 +120,7 @@ async function accept(): Promise<void> {
 async function decline(): Promise<void> {
   busy.value = true
   try {
-    await invitationsApi.decline(props.token)
+    await access.value.decline()
     outcome.value = 'declined'
   } catch (error) {
     handleAnswerError(error)
