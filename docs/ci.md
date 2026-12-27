@@ -6,9 +6,9 @@ for what to enter. When a phase changes the pipeline, this page changes in the s
 The TeamCity project is called **Wishka** and has two builds: backend (`Wishka_Backend`) and frontend
 (`Wishka_Frontend`).
 
-> **Backend build as configured on 2026-12-22** (differs from section 2): step *CI* runs `clean verify package`, but only
-> when the branch is **not** `main`; on `main`, *Deploy to Nexus* runs `deploy -DskipTests`. So a merge to `main` is
-> published without running tests. Recommended: remove the branch condition from *CI*.
+> **Backend build as configured on 2026-12-27** (differs from section 2): step *CI* runs `clean verify package` on every
+> branch, `main` included. *Deploy to Nexus* runs only on `main`, after *CI*, with `deploy -DskipTests` (the tests have
+> just passed). *SonarQube* is disabled.
 
 Environment (from `~/Dev/team-city`): TeamCity server `http://localhost:8111`, agent `teamcity-agent-1` (JDK 25 as
 `env.JDK_25`, Node 26, Google Chrome, host Docker through `/var/run/docker.sock`, networks `teamcity-net` +

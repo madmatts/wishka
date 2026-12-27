@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: Phases 0, 1, 2, 3, 3b, 4, 4b, 5 and 6 done (`0.8.0` on `main`). **Phase 7 (notifications, push, PWA) built on `feature/phase-7` (`0.9.0`), awaiting acceptance.** Next: Phase 8.
+Status: Phases 0, 1, 2, 3, 3b, 4, 4b, 5, 6 and 7 done (`0.9.0` on `main`). Next: **Phase 8 (privacy and production)**.
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
@@ -983,7 +983,7 @@ separation becomes a hard rule here.
   scenario.
 - Playwright: install banner logic (mocked `display-mode`), share target route.
 
-### Implementation notes (2026-12-22, awaiting acceptance)
+### Implementation notes (2026-12-22, accepted 2026-12-27)
 - **Dispatcher:** channels are independent (one failing doesn't hold back the others), each runs in a savepoint, and
   preferences are checked per channel. No row in `notification_preferences` = on.
 - **In-app** stores only the listed parameters and a path, never links or tokens. An invitation therefore opens as
@@ -1004,9 +1004,8 @@ separation becomes a hard rule here.
 - The bell refreshes every minute while the tab is visible, on return to the tab, and when a push arrives.
 - axe runs on five pages in Playwright. One finding is excused: the avatar's initials in the account button.
 - New variables: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (empty = no push).
-- For Phase 8: notifications have no retention period. A conflict request keeps the asking person's name, email and
-  message in the reserver's notification center, so account deletion must clear them there too. The privacy policy must
-  mention push services (Google, Mozilla, Apple) and stored notifications.
+- Moved to the Phase 8 scope: notification retention (D-46), other people's notifications that mention a deleted user
+  (D-47), push services and stored notifications in the privacy policy.
 
 ### Acceptance criteria (manual)
 1. Desktop Chrome: allow push → any event addressed to you (e.g. a conflict request) shows a system notification. Clicking opens the right page.
@@ -1030,9 +1029,24 @@ separation becomes a hard rule here.
   user's items/lists/circles/memberships/invitations/push subscriptions/notifications/sessions. Reservations they
   made: anonymised (`user_id` null) and **kept active** (D-25). If the deleted user owned items with active
   reservations, those reservers get a "list no longer exists" notification (D-25).
+- **Every mention of the deleted user goes too (D-47)**, also from what other people have: their notifications naming
+  the user (conflict request with name, email and message; circle invitation; accepted invitation; new items on a
+  list), invitations sent to the user's address, an early-access sign-up, and outbox rows that name the user or are
+  addressed to them, without waiting for the 30-day purge.
+  - Notifications and outbox rows hold the name only as text, and two people can share a name. Each needs the id of the
+    user it is about, written on publish. Existing rows are matched by email where they have one; those with only a name
+    can't be matched safely, so the migration has to deal with them (e.g. delete them).
+  - The "list no longer exists" notification (D-25) must not name the deleted owner.
+  - The deletion confirmation email contains the address: its outbox row is removed as soon as it is sent.
+  - Out of the app's reach: emails already delivered and push notifications already shown. Backups lose the data within
+    30 days (D-27). The privacy policy says so.
+- **Notification retention (D-46):** a daily job deletes notifications 14 days after they were read (`read_at`) and
+  unread ones 90 days after they were created.
+- **List shared with a circle (D-48):** its members get a notification (email, in-app, push, with a preference).
 - Old outbox rows/deliveries purged (they contain emails) after 30 days. (No guest reservation data to clean up, D-45.)
 - Privacy policy page (PL/EN, static Vue route, text supplied/approved by you). If Phase 3b goes public first (D-41),
-  the text must exist then, because the early-access consent links to it.
+  the text must exist then, because the early-access consent links to it. To add: push services (Google, Mozilla,
+  Apple), stored notifications and their retention, account deletion in the app instead of by email.
 - `deploy/docker-compose.prod.yml`: `nginx` (frontend static + `/api` proxy + `/api/images`), `backend`, `postgres:17`,
   `certbot` (Let's Encrypt, webroot renewal), `backup` (daily `pg_dump -Fc`, 7 daily / 4 weekly retention (max. 30 days),
   plus image volume tar) kept on the VPS only (no offsite copy in MVP, D-27).
@@ -1046,7 +1060,7 @@ separation becomes a hard rule here.
   testing with mail-tester.
 
 ### Flyway migrations
-- `V13__p8_privacy.sql` (cascade/anonymisation helpers, indexes for cleanup jobs)
+- `V13__p8_privacy.sql` (cascade/anonymisation helpers, the user a notification/outbox row is about, indexes for cleanup jobs)
 
 ### API endpoints
 - `DELETE /api/me` (no data export in MVP, D-30)
@@ -1055,11 +1069,14 @@ separation becomes a hard rule here.
 - `privacy.*`, `account.delete.*`, `email.accountDeleted.*`.
 
 ### Tests
-- Deletion removes all PII (query each table for the user's email/name afterwards). Reservations anonymised per D-25.
+- Deletion removes all PII (query each table, JSON columns included, for the user's email/name afterwards). Reservations
+  anonymised per D-25. Another user with the same display name keeps their notifications.
+- Retention: read 14 days ago or unread for 90 days → deleted, newer ones stay.
 - Cleanup job respects the grace period. Restore drill documented and executed once against a scratch DB.
 
 ### Acceptance criteria (manual)
-1. Delete a test account → login fails, Mailpit gets a confirmation, DB has no rows with that email.
+1. Delete a test account → login fails, Mailpit gets a confirmation, DB has no rows with that email or name. Someone who
+   had notifications from that person no longer sees them.
 2. `docker compose -f deploy/docker-compose.prod.yml up -d` on the VPS serves HTTPS with a valid cert, `/api` works.
 3. A backup file appears daily. Following the runbook restore works.
 4. mail-tester.com score ≥ 9/10 for a verification email from the prod domain.
@@ -1232,6 +1249,12 @@ All decisions below are resolved unless marked ⏸ (postponed).
   reservations: link visitors see the list read-only and are asked to create an account to reserve. (2) An unconfirmed
   account that accepts an invitation claims it; membership starts automatically once the email is confirmed (Phase 4b).
   (3) The invitation page shows people without a session only the circle, the inviter and a masked address.
+
+- **D-46 Notification retention** ✅ (2026-12-27) A read notification is kept for 2 weeks after reading, an unread one
+  for 90 days after it was created. Then they are deleted.
+- **D-47 Deleted account leaves no mentions** ✅ (2026-12-27) Deleting an account removes every mention of the person,
+  including other people's notifications with their name or email. Reservations stay anonymised (D-25).
+- **D-48 Shared list notification** ✅ (2026-12-27) Sharing a list with a circle notifies the circle's members.
 
 **Plan structure**
 - **D-19 UI from Claude Design** ✅ You provide designs per phase, made in Claude Design (light theme only in MVP).
