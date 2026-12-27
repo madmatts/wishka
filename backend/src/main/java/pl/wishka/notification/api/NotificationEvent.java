@@ -30,6 +30,12 @@ public record NotificationEvent(
     /** Optional parameter: where replies to the email go, instead of nowhere. */
     public static final String REPLY_TO_EMAIL = "replyToEmail";
 
+    /**
+     * Optional parameter: the app page the in-app and push notification opens, e.g. {@code /invitations/7}. By default
+     * it's the path of {@code actionUrl}. Required when {@code actionUrl} is a one-time link, which must not be stored.
+     */
+    public static final String APP_PATH = "appPath";
+
     public NotificationEvent {
         params = Map.copyOf(params);
     }

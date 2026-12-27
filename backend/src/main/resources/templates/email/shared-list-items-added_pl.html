@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* To the members of circles the list is shared with. Says what was added, never what is reserved. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='pl', preheader=|${ownerName} ma nowe pomysły na prezent.|,
+        heading=|Nowe rzeczy na liście „${listName}”|,
+        content=~{::content}, actionLabel='Zobacz listę', why=~{::why},
+        footerNote='Wiadomość wysłana automatycznie — nie odpowiadaj na nią.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><span th:text="${ownerName}">ownerName</span>: na liście „<span th:text="${listName}">listName</span>” są nowe rzeczy.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><strong><span th:text="${itemNames}">itemNames</span></strong><th:block th:if="${moreCount != '0'}"> i jeszcze <span th:text="${moreCount}">moreCount</span></th:block>.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Dlaczego dostajesz tę wiadomość?</strong> Ta lista jest udostępniona kręgowi, do którego należysz w <span th:text="${appName}">appName</span>. Możesz to wyłączyć w ustawieniach powiadomień.</th:block>
+</body>
+</html>

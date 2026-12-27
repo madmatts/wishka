@@ -13,6 +13,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import pl.wishka.TestcontainersConfiguration;
 import pl.wishka.notification.application.OutboxDispatcher;
@@ -30,6 +32,14 @@ public abstract class AbstractIntegrationTest {
 
     @RegisterExtension
     protected static final GreenMailExtension greenMail = new GreenMailExtension(ServerSetupTest.SMTP);
+
+    /** Web Push is on in tests, with a key pair made for this run. */
+    @DynamicPropertySource
+    static void pushKeys(DynamicPropertyRegistry registry) {
+        registry.add("app.push.public-key", TestBrowser.VAPID::publicKey);
+        registry.add("app.push.private-key", TestBrowser.VAPID::privateKey);
+        registry.add("app.push.subject", () -> "mailto:test@example.com");
+    }
 
     @Autowired
     protected MockMvcTester mvc;

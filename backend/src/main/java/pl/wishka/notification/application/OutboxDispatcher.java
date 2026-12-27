@@ -2,6 +2,7 @@ package pl.wishka.notification.application;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Savepoint;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
@@ -12,6 +13,7 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -26,8 +28,9 @@ import tools.jackson.databind.json.JsonMapper;
  * Delivers outbox events to the channels (CLAUDE.md §3).
  *
  * <p>Each run locks a batch of due events with {@code FOR UPDATE SKIP LOCKED} (safe if several instances ever run),
- * delivers every channel that hasn't succeeded yet, and records each success in {@code notification_deliveries}, so a
- * retry never repeats a channel that already worked. Failures are retried with exponential backoff until
+ * delivers every channel that hasn't succeeded yet and that the recipient hasn't switched off, and records each success
+ * in {@code notification_deliveries}, so a retry never repeats a channel that already worked. Channels are independent:
+ * one that fails doesn't hold back the others. Failures are retried with exponential backoff until
  * {@code maxAttempts}, then the event is marked {@code FAILED}.
  */
 @Component
@@ -43,6 +46,7 @@ public class OutboxDispatcher {
     private final NotificationProperties properties;
     private final JsonMapper json;
     private final OutboxRecipientGuard guard;
+    private final NotificationPreferences preferences;
     private final Clock clock;
 
     public OutboxDispatcher(
@@ -53,6 +57,7 @@ public class OutboxDispatcher {
             NotificationProperties properties,
             JsonMapper json,
             OutboxRecipientGuard guard,
+            NotificationPreferences preferences,
             Clock clock) {
         this.jdbc = jdbc;
         this.transactions = transactions;
@@ -61,6 +66,7 @@ public class OutboxDispatcher {
         this.properties = properties;
         this.json = json;
         this.guard = guard;
+        this.preferences = preferences;
         this.clock = clock;
     }
 
@@ -107,29 +113,66 @@ public class OutboxDispatcher {
             markFailed(row, "Blocked: the recipient owns the item");
             return;
         }
-        try {
-            for (NotificationChannel channel : channels) {
-                if (channel.supports(type) && !alreadyDelivered(row.id(), channel.channel())) {
-                    channel.deliver(target.get());
-                    recordDelivery(row.id(), channel.channel());
-                }
+        RuntimeException failure = null;
+        for (NotificationChannel channel : channels) {
+            try {
+                deliver(target.get(), channel);
+            } catch (RuntimeException e) {
+                log.warn(
+                        "Delivery of outbox event {} ({}) by {} failed, attempt {}",
+                        row.id(),
+                        type,
+                        channel.channel(),
+                        row.attempts() + 1,
+                        e);
+                failure = e;
             }
-            markDone(row.id(), type);
-        } catch (RuntimeException e) {
-            log.warn("Delivery of outbox event {} ({}) failed, attempt {}", row.id(), type, row.attempts() + 1, e);
-            markRetry(row, e);
         }
+        if (failure == null) {
+            markDone(row.id(), type);
+        } else {
+            markRetry(row, failure);
+        }
+    }
+
+    private void deliver(DeliveryTarget target, NotificationChannel channel) {
+        if (channel.supports(target)
+                && preferences.allows(target.userId(), target.type(), channel.channel())
+                && !alreadyDelivered(target.eventId(), channel.channel())) {
+            insideSavepoint(() -> {
+                channel.deliver(target);
+                recordDelivery(target.eventId(), channel.channel());
+            });
+        }
+    }
+
+    /**
+     * A failed SQL statement makes PostgreSQL refuse everything else in the transaction. The savepoint keeps a channel
+     * that writes to the database from taking the whole batch down with it.
+     */
+    private void insideSavepoint(Runnable delivery) {
+        jdbc.execute((ConnectionCallback<Void>) connection -> {
+            Savepoint savepoint = connection.setSavepoint();
+            try {
+                delivery.run();
+            } catch (RuntimeException e) {
+                connection.rollback(savepoint);
+                throw e;
+            }
+            connection.releaseSavepoint(savepoint);
+            return null;
+        });
     }
 
     private Optional<DeliveryTarget> resolve(OutboxRow row, NotificationType type) {
         Map<String, String> params = json.readValue(row.payload(), PARAMS);
         if (row.recipientUserId() != null) {
             Optional<UserAccount> account = userAccounts.findById(row.recipientUserId());
-            return account.map(user ->
-                    new DeliveryTarget(row.id(), type, user.email(), user.displayName(), user.locale(), params));
+            return account.map(user -> new DeliveryTarget(
+                    row.id(), type, user.id(), user.email(), user.displayName(), user.locale(), params));
         }
         Locale locale = Locale.of(row.recipientLocale() == null ? "pl" : row.recipientLocale());
-        return Optional.of(new DeliveryTarget(row.id(), type, row.recipientEmail(), null, locale, params));
+        return Optional.of(new DeliveryTarget(row.id(), type, null, row.recipientEmail(), null, locale, params));
     }
 
     private boolean alreadyDelivered(long eventId, Channel channel) {

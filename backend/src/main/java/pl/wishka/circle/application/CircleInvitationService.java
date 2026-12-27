@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
 import org.springframework.context.event.EventListener;
@@ -139,9 +140,23 @@ public class CircleInvitationService {
     /** The landing page. {@code viewerId} is the logged-in user, if any. Unknown or revoked links: INVITATION_INVALID. */
     @Transactional(readOnly = true)
     public InvitationView view(String rawToken, OptionalLong viewerId) {
-        Invitation invitation = invitations
-                .findByTokenHash(TokenHasher.hash(rawToken))
-                .orElseThrow(() -> new ApiException(ErrorCode.INVITATION_INVALID));
+        return view(
+                invitations
+                        .findByTokenHash(TokenHasher.hash(rawToken))
+                        .orElseThrow(() -> new ApiException(ErrorCode.INVITATION_INVALID)),
+                viewerId);
+    }
+
+    /**
+     * The same page opened from a notification. Without the secret link only the invited address may see it: the account
+     * must have exactly that email, confirmed. For anyone else the invitation doesn't exist.
+     */
+    @Transactional(readOnly = true)
+    public InvitationView viewMine(long invitationId, long userId) {
+        return view(mine(invitations.findById(invitationId), userId), OptionalLong.of(userId));
+    }
+
+    private InvitationView view(Invitation invitation, OptionalLong viewerId) {
         Circle circle = circle(invitation);
         String inviterName = users.findById(circle.getOwnerId())
                 .map(UserAccount::displayName)
@@ -177,8 +192,18 @@ public class CircleInvitationService {
      */
     @Transactional
     public AcceptedInvitation accept(String rawToken, long userId) {
+        return accept(byToken(rawToken), userId);
+    }
+
+    /** {@link #accept(String, long)} from a notification, see {@link #viewMine}. */
+    @Transactional
+    public AcceptedInvitation acceptMine(long invitationId, long userId) {
+        return accept(mine(invitations.findByIdForUpdate(invitationId), userId), userId);
+    }
+
+    private AcceptedInvitation accept(Invitation invitation, long userId) {
         UserAccount user = users.findById(userId).orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED));
-        Invitation invitation = usable(rawToken);
+        requireUsable(invitation);
         Circle circle = circle(invitation);
         if (circle.isOwnedBy(userId)) {
             throw new ApiException(ErrorCode.CANNOT_JOIN_OWN_CIRCLE);
@@ -254,7 +279,16 @@ public class CircleInvitationService {
      */
     @Transactional
     public void decline(String rawToken, long userId) {
-        Invitation invitation = usable(rawToken);
+        decline(byToken(rawToken), userId);
+    }
+
+    @Transactional
+    public void declineMine(long invitationId, long userId) {
+        decline(mine(invitations.findByIdForUpdate(invitationId), userId), userId);
+    }
+
+    private void decline(Invitation invitation, long userId) {
+        requireUsable(invitation);
         if (circle(invitation).isOwnedBy(userId)) {
             throw new ApiException(ErrorCode.CANNOT_JOIN_OWN_CIRCLE);
         }
@@ -273,15 +307,25 @@ public class CircleInvitationService {
         return expired;
     }
 
-    private Invitation usable(String rawToken) {
-        Invitation invitation = invitations
+    private Invitation byToken(String rawToken) {
+        return invitations
                 .findByTokenHashForUpdate(TokenHasher.hash(rawToken))
                 .orElseThrow(() -> new ApiException(ErrorCode.INVITATION_INVALID));
-        return switch (invitation.effectiveStatus(clock.instant())) {
-            case PENDING -> invitation;
+    }
+
+    private Invitation mine(Optional<Invitation> found, long userId) {
+        UserAccount user = users.findById(userId).orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED));
+        return found.filter(invitation ->
+                        user.emailVerified() && invitation.getEmail().equalsIgnoreCase(user.email()))
+                .orElseThrow(() -> new ApiException(ErrorCode.INVITATION_INVALID));
+    }
+
+    private void requireUsable(Invitation invitation) {
+        switch (invitation.effectiveStatus(clock.instant())) {
+            case PENDING -> {}
             case EXPIRED -> throw new ApiException(ErrorCode.INVITATION_EXPIRED);
             case ACCEPTED, DECLINED -> throw new ApiException(ErrorCode.INVITATION_USED);
-        };
+        }
     }
 
     private Invitation openInvitation(Circle circle, long invitationId) {
@@ -307,22 +351,33 @@ public class CircleInvitationService {
     /**
      * Queues the invitation email in the invitee's language: their account's locale if the address is registered,
      * otherwise the inviter's (plan, Phase 4). Counts against the owner's daily invitation limit.
+     *
+     * <p>An account that confirmed the address also gets it in the app and by push, and its preferences apply. An
+     * unconfirmed one doesn't: it may not be the person the invitation is for.
      */
     private void send(UserAccount owner, Circle circle, Invitation invitation, String rawToken) {
         if (!limiter.tryAcquire(CircleLimits.INVITATIONS_PER_OWNER, owner.email())) {
             throw new ApiException(ErrorCode.TOO_MANY_REQUESTS);
         }
-        Locale locale = users.findByEmail(invitation.getEmail())
-                .map(UserAccount::locale)
-                .orElse(owner.locale());
+        Optional<UserAccount> account = users.findByEmail(invitation.getEmail());
+        Locale locale = account.map(UserAccount::locale).orElse(owner.locale());
+        Recipient recipient = account.filter(UserAccount::emailVerified)
+                .map(invitee -> Recipient.user(invitee.id()))
+                .orElseGet(() -> Recipient.email(invitation.getEmail(), locale));
         notifications.publish(NotificationEvent.of(
                 NotificationType.CIRCLE_INVITATION_RECEIVED,
-                Recipient.email(invitation.getEmail(), locale),
+                recipient,
                 Map.of(
-                        "inviterName", owner.displayName(),
-                        "circleName", circle.getName(),
-                        "expiresOn", CircleLinks.date(invitation.getExpiresAt(), locale),
-                        "actionUrl", links.invitation(rawToken))));
+                        "inviterName",
+                        owner.displayName(),
+                        "circleName",
+                        circle.getName(),
+                        "expiresOn",
+                        CircleLinks.date(invitation.getExpiresAt(), locale),
+                        "actionUrl",
+                        links.invitation(rawToken),
+                        NotificationEvent.APP_PATH,
+                        CircleLinks.invitationPath(invitation.getId()))));
     }
 
     /** {@code anna@gmail.com} → {@code an***@gmail.com}: enough to recognise one's own address, not to harvest it. */

@@ -1,0 +1,13 @@
+Nowe rzeczy na liście „[(${listName})]”
+
+[(${ownerName})]: na liście „[(${listName})]” są nowe rzeczy.
+
+[(${itemNames})][# th:if="${moreCount != '0'}"] i jeszcze [(${moreCount})][/].
+
+Zobacz listę:
+[(${actionUrl})]
+
+—
+Dlaczego dostajesz tę wiadomość? Ta lista jest udostępniona kręgowi, do którego należysz w [(${appName})]. Możesz to wyłączyć w ustawieniach powiadomień.
+Wiadomość wysłana automatycznie — nie odpowiadaj na nią.
+[(${appName})] · [(${appUrl})]

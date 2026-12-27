@@ -35,6 +35,23 @@ public class InvitationController {
         return invitations.accept(token, userId);
     }
 
+    /** An invitation to my own confirmed address, opened from a notification (no secret link involved). */
+    @GetMapping("/api/invitations/mine/{id}")
+    public InvitationView viewMine(@CurrentUserId long userId, @PathVariable long id) {
+        return invitations.viewMine(id, userId);
+    }
+
+    @PostMapping("/api/invitations/mine/{id}/accept")
+    public AcceptedInvitation acceptMine(@CurrentUserId long userId, @PathVariable long id) {
+        return invitations.acceptMine(id, userId);
+    }
+
+    @PostMapping("/api/invitations/mine/{id}/decline")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void declineMine(@CurrentUserId long userId, @PathVariable long id) {
+        invitations.declineMine(id, userId);
+    }
+
     @PostMapping("/api/invitations/{token}/decline")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void decline(@CurrentUserId long userId, @PathVariable String token) {
