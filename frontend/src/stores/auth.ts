@@ -63,6 +63,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /** Throws `REAUTHENTICATION_REQUIRED` when the password or Google check is too old. */
+  async function deleteAccount(): Promise<void> {
+    await authApi.deleteAccount()
+    clear()
+  }
+
   async function updateProfile(changes: UpdateMeRequest): Promise<Me> {
     const updated = await authApi.updateMe(changes)
     setUser(updated)
@@ -101,6 +107,7 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     register,
     logout,
+    deleteAccount,
     updateProfile,
     dismissVerifyBanner,
     clear,

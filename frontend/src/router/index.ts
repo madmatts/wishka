@@ -268,12 +268,30 @@ const router = createRouter({
           meta: { titleKey: 'pwa.ios.pageTitle', parent: 'items' },
         },
         {
+          path: 'profile/delete',
+          name: 'account-delete',
+          component: () => import('@/views/account/DeleteAccountView.vue'),
+          meta: { titleKey: 'account.delete.pageTitle', parent: 'profile' },
+        },
+        {
           path: 'profile',
           name: 'profile',
           component: () => import('@/views/app/ProfileView.vue'),
           meta: { titleKey: 'nav.profile' },
         },
       ],
+    },
+    {
+      path: '/server-error',
+      name: 'server-error',
+      component: () => import('@/views/ServerErrorView.vue'),
+      meta: { titleKey: 'serverError.title' },
+    },
+    {
+      path: '/account-deleted',
+      name: 'account-deleted',
+      component: () => import('@/views/account/AccountDeletedView.vue'),
+      meta: { titleKey: 'account.deleted.title' },
     },
     {
       path: '/:pathMatch(.*)*',
@@ -303,10 +321,10 @@ router.beforeEach(async (to: RouteLocationNormalized) => {
   try {
     await auth.ensureLoaded()
   } catch (error) {
-    // Opened offline: that's not the same as being logged out.
+    // Opened offline or while the server is down: that's not the same as being logged out.
     const offline = error instanceof ApiError && error.code === NETWORK_ERROR
-    if (offline && (to.meta.requiresAuth || to.name === 'home')) {
-      return { name: 'offline', query: { redirect: to.fullPath } }
+    if (to.meta.requiresAuth || to.name === 'home') {
+      return { name: offline ? 'offline' : 'server-error', query: { redirect: to.fullPath } }
     }
   }
   if (to.meta.requiresAuth && !auth.isAuthenticated) {

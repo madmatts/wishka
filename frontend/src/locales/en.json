@@ -41,6 +41,7 @@
   "privacy": {
     "title": "Privacy policy",
     "updated": "Last updated: {date}",
+    "contents": "Contents ({count})",
     "intro": "This policy explains which personal data {appName} processes, why, how long we keep it and what your rights are.",
     "sections": {
       "controller": {
@@ -64,7 +65,7 @@
           "p1": "When you create an account, we process: your email address, display name, password (we store only its cryptographic hash, never the password itself), language, notification settings, the account creation date and whether the account was created during early access.",
           "p2": "We also process what you add to the app: items (names, links, descriptions, prices, notes, images) and their status.",
           "p3": "The legal basis is the contract for providing the service (Art. 6(1)(b) GDPR): without this data we can’t run your account. Providing it is voluntary but needed to use the app. We only send you messages about your account and your use of the app, such as email verification, password reset, circle invitations and information about your reservations.",
-          "p4": "To have your account deleted, write to {contactEmail}."
+          "p4": "You can delete your account in the app at any time: Profile → Delete account. We then delete your data right away, including mentions of you in other people’s notifications. Your reservations stay without personal data, so nobody buys the same gift. You can also write to {contactEmail}."
         }
       },
       "sharing": {
@@ -73,7 +74,9 @@
           "p1": "When you create a circle, we process its name, its members and the email addresses of the people you invite. Members of the same circle see each other’s display names. People you share a list with, and anyone who has its link, see your display name and the items on the list, but not your private notes.",
           "p2": "When you reserve a gift, we store what you reserved, when, and until when. The owner of the list doesn’t find out about the reservation, and others only see that the gift is reserved, not by whom.",
           "p3": "When you choose “Ask the reserver”, we give that person your display name, email address and message. You only learn their details if they write back.",
-          "p4": "The legal basis is the contract for providing the service (Art. 6(1)(b) GDPR) and, for invited people without an account, our legitimate interest (Art. 6(1)(f) GDPR): delivering the invitation to them."
+          "p4": "The legal basis is the contract for providing the service (Art. 6(1)(b) GDPR) and, for invited people without an account, our legitimate interest (Art. 6(1)(f) GDPR): delivering the invitation to them.",
+          "p5": "We tell you about these events by email and in the app’s notification center. There we store the content of the notification, such as the name of a person, list or item and, for “Ask the reserver”, also the email address and message. In the settings you choose what you get and how.",
+          "p6": "We send push notifications only if you turn them on for a device. We then store the address and keys created by your browser. The content is encrypted, so the browser’s provider can’t read it."
         }
       },
       "links": {
@@ -101,7 +104,8 @@
         "items": {
           "p1": "mikr.us: the server running the app and the database (Finland, European Union),",
           "p2": "OVH SAS, France: sending the app’s emails and the {contactEmail} mailbox,",
-          "p3": "Cloudflare, Inc., USA: the Turnstile service. Data may be transferred outside the European Economic Area, based on the EU-U.S. Data Privacy Framework and standard contractual clauses."
+          "p3": "Cloudflare, Inc., USA: the Turnstile service. Data may be transferred outside the European Economic Area, based on the EU-U.S. Data Privacy Framework and standard contractual clauses.",
+          "p4": "Google, Mozilla, Apple or Microsoft (depending on your browser): delivering push notifications, if you turn them on. Data may be transferred outside the European Economic Area."
         }
       },
       "retention": {
@@ -111,8 +115,11 @@
           "p2": "confirmed sign-up: until the end of the app’s opening day, after the invitation is sent,",
           "p3": "your account and its content: for as long as you have an account,",
           "p4": "circle invitations that weren’t accepted: up to 30 days after they expire,",
-          "p5": "server logs: 14 days,",
-          "p6": "database backups: up to 30 days, then deleted automatically. Deleted data may remain in a backup until then; if we ever restore a backup, we delete it again."
+          "p5": "notifications in the app: 14 days after you read them, unread ones 90 days,",
+          "p6": "the queue of sent messages: 30 days,",
+          "p7": "devices with push notifications: until you turn them off, log out or change your password,",
+          "p8": "server logs: 14 days,",
+          "p9": "database backups: up to 30 days, then deleted automatically. Deleted data may remain in a backup until then; if we ever restore a backup, we delete it again."
         }
       },
       "cookies": {
@@ -155,8 +162,16 @@
     }
   },
   "notFound": {
+    "code": "Error 404",
     "title": "This page doesn't exist",
-    "backHome": "Back to the home page"
+    "text": "The address may have changed or contain a typo.",
+    "toItems": "Go to My items",
+    "backHome": "Back to the home page",
+    "back": "Go back"
+  },
+  "serverError": {
+    "title": "Something went wrong on our side",
+    "text": "Try again in a moment — your data is safe."
   },
   "auth": {
     "pitch": {
@@ -321,6 +336,57 @@
       "unlinkGoogleText": "You'll sign in only with your password. You can connect Google again at any time."
     }
   },
+  "account": {
+    "title": "Account",
+    "deleteLink": "Delete account",
+    "deleteHint": "We’ll permanently delete your data.",
+    "delete": {
+      "pageTitle": "Delete account",
+      "next": "Next",
+      "cancel": "Cancel",
+      "explain": {
+        "title": "Before you delete your account",
+        "lead": "This can’t be undone. See what will happen.",
+        "forever": "We’ll delete for good",
+        "items": "Your items and archive",
+        "itemsCount": "{count} item | {count} items",
+        "lists": "Lists and public links",
+        "listsCount": "{count} list — links will stop working | {count} lists — links will stop working",
+        "circles": "Circles and invitations",
+        "circlesCount": "{count} circle — members will lose access | {count} circles — members will lose access",
+        "notifications": "Notifications and settings",
+        "mentions": "Including other people’s notifications about you"
+      },
+      "reservations": {
+        "title": "Your reservations will stay — anonymously",
+        "text": "We’ll keep them without your name and email, so nobody buys the same gift (active: {count}). If you won’t buy something, {link}.",
+        "link": "cancel the reservation first"
+      },
+      "reauth": {
+        "title": "Confirm it’s you",
+        "password": "Enter the password for {email}.",
+        "google": "Log in once more to the Google account {email}.",
+        "googleButton": "Confirm with Google",
+        "wrong": "The password is incorrect. Please try again.",
+        "expired": "Too much time has passed. Please confirm again.",
+        "or": "or"
+      },
+      "confirm": {
+        "title": "Last step",
+        "text": "To delete your account, type the word {word}.",
+        "word": "DELETE",
+        "label": "Type {word}",
+        "wrong": "Type exactly: {word} (in capital letters).",
+        "warning": "Once you click, your account and data disappear right away. We’ll log you out on all devices.",
+        "submit": "Delete account for good"
+      }
+    },
+    "deleted": {
+      "title": "Account deleted",
+      "text": "We’ve deleted your data and sent a confirmation to this account’s email address. Thank you for your time with us.",
+      "home": "Go to the home page"
+    }
+  },
   "errors": {
     "BAD_REQUEST": "The request is invalid.",
     "VALIDATION_FAILED": "Some fields are not filled in correctly.",
@@ -338,6 +404,7 @@
     "TOKEN_INVALID_OR_EXPIRED": "This link has expired or has already been used.",
     "EMAIL_NOT_VERIFIED": "Please confirm your email address first.",
     "CURRENT_PASSWORD_INVALID": "Your current password is incorrect.",
+    "REAUTHENTICATION_REQUIRED": "Please confirm it’s you again: with your password or with Google.",
     "LAST_LOGIN_METHOD": "This is the only way to log in to your account, so it can't be removed.",
     "PROVIDER_ALREADY_LINKED": "This Google account is already connected to another account.",
     "NETWORK": "No connection. Check your internet and try again.",
@@ -1066,6 +1133,7 @@
       "CIRCLE_INVITATION_RECEIVED": "{inviterName} invites you to the {circleName} circle.",
       "CIRCLE_INVITATION_ACCEPTED": "{memberName} joined your {circleName} circle.",
       "SHARED_LIST_ITEM_ADDED": "{ownerName}: {count} new item on {listName}. | {ownerName}: {count} new items on {listName}.",
+      "LIST_SHARED": "{ownerName}: a new list for you — {listName}.",
       "RESERVATION_CONFIRMED": "Reservation confirmed: {item}.",
       "RESERVATION_CANCELLED": "Reservation cancelled: {item}.",
       "RESERVATION_DUE_SOON": "Buy it by {dueDate}: {item}.",
@@ -1076,6 +1144,7 @@
       "RESERVED_ITEM_CHANGED_NAME": "An item you reserved has changed: {item} — new name: {newName}.",
       "RESERVED_ITEM_BOUGHT": "{ownerName} already has the item you reserved: {item}.",
       "RESERVED_ITEM_DELETED": "An item you reserved was removed: {item}.",
+      "RESERVED_LIST_GONE": "The list no longer exists. The gift you reserved isn’t needed: {item}.",
       "unknown": "You have a new notification."
     }
   },
@@ -1096,6 +1165,7 @@
       "CIRCLE_INVITATION_RECEIVED": "Invitation to a circle",
       "CIRCLE_INVITATION_ACCEPTED": "Someone accepted your invitation",
       "SHARED_LIST_ITEM_ADDED": "New items on a list shared with you",
+      "LIST_SHARED": "Someone shared a list with you",
       "RESERVATION_CONFIRMED": "Reservation confirmed",
       "RESERVATION_CANCELLED": "Reservation cancelled",
       "RESERVATION_DUE_SOON": "Buy-by date coming up",
@@ -1103,7 +1173,8 @@
       "RESERVATION_CONFLICT_REQUEST": "Someone asks about your reservation",
       "RESERVED_ITEM_CHANGED": "Reserved item changed",
       "RESERVED_ITEM_BOUGHT": "The owner already has the reserved item",
-      "RESERVED_ITEM_DELETED": "Reserved item removed"
+      "RESERVED_ITEM_DELETED": "Reserved item removed",
+      "RESERVED_LIST_GONE": "A list with your reservation is gone"
     }
   },
   "pwa": {

@@ -70,7 +70,7 @@ over, or remove the line here once the canvas matches.
   Built instead: no reserve button for link visitors, and a permanent card "Chcesz podarować coś z tej listy?" with
   "Załóż konto, żeby zarezerwować" / "Mam już konto". `lists.share.noLinkText` / `linkText` say that reserving needs an
   account (the canvas: "także bez konta").
-- Left for Phase 7: "Członkowie dostaną powiadomienie o nowej liście".
+- "Członkowie dostaną powiadomienie o nowej liście" was built in Phase 8 (D-48).
 - `P5-public-interstitial`: skeletons instead of the items behind the question, so nothing is spoiled before the answer.
 - "Lista osoby: Ania Nowak" is added under the list name (the canvas shows only initials). "Opis od: Ania Nowak" instead of
   "Opis od Ani", because names can't be declined automatically.
@@ -100,4 +100,13 @@ over, or remove the line here once the canvas matches.
 - A conflict request also shows the message and the address to reply to, so it's useful with emails switched off.
 - Not on the canvas: the card "Powiadomienia push na tym urządzeniu" above the preferences, the "Powiadomienia" card in
   the profile, "Pokaż starsze", and the settings link (below the list on mobile, a gear on desktop).
-- Still open from Phase 5: "Członkowie dostaną powiadomienie o nowej liście" has no event type in the MVP.
+
+**Phase 8: account deletion, errors, privacy (2026-12-27)**
+- `P8-delete-explain-*`: the notifications row also says that other people's notifications about you go (D-47). The
+  reservations card shows only when there are active ones. The other steps keep the app's shell with a "Usuń konto" title.
+- `P8-delete-done`: without the address and without "byłaś" (gendered).
+- `P8-error-500`: no "Błąd 500" and no "Już o tym wiemy" (there is no alerting, so it wouldn't be true). It shows when
+  the server can't say who is logged in; errors inside a page keep their own banner with "Ponów".
+- `P8-error-link`: each expired link keeps its own page from earlier phases, with a more precise text.
+- `P8-error-offline`: as built in Phase 7; no "Otwórz zapisane rzeczy", because nothing is cached (golden rule 1).
+- `P8-privacy`: the contents list is there; the text is the real one and "Rezerwacje bez konta" is gone (D-45).

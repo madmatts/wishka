@@ -7,7 +7,7 @@ import PolicyText from '@/components/privacy/PolicyText.vue'
 import { useEarlyAccessConfig } from '@/composables/useEarlyAccessConfig'
 
 /** Bump together with the policy texts in `locales/*.json` (`privacy.*`). */
-const LAST_UPDATED = new Date(2026, 11, 21)
+const LAST_UPDATED = new Date(2026, 11, 27)
 
 const SECTIONS = [
   'controller',
@@ -51,6 +51,18 @@ const sections = computed(() =>
       {{ t('privacy.updated', { date: d(LAST_UPDATED, 'long') }) }}
     </p>
     <PolicyText keypath="privacy.intro" tag="p" class="t-body" :contact-email="contactEmail" />
+    <details class="section-card">
+      <summary class="t-label flex min-h-11 cursor-pointer items-center">
+        {{ t('privacy.contents', { count: sections.length }) }}
+      </summary>
+      <ol class="m-0 flex list-decimal flex-col pl-5">
+        <li v-for="section in sections" :key="section.id">
+          <a :href="`#privacy-${section.id}`" class="inline-flex min-h-11 items-center">{{
+            t(`privacy.sections.${section.id}.title`)
+          }}</a>
+        </li>
+      </ol>
+    </details>
     <section
       v-for="section in sections"
       :key="section.id"

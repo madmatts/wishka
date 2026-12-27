@@ -8,8 +8,10 @@ const props = withDefaults(
   defineProps<{
     /** Where to go after a successful Google login (remembered across the redirect). */
     returnTo?: string
+    /** Already translated; by default "Continue with Google". */
+    label?: string
   }>(),
-  { returnTo: undefined },
+  { returnTo: undefined, label: undefined },
 )
 
 const { t } = useI18n()
@@ -27,6 +29,6 @@ function rememberReturnPath(): void {
   <!-- Google Identity branding: white pill, official "G", approved text (design P0). -->
   <a class="gbtn w-full no-underline" :href="GOOGLE_LOGIN_URL" @click="rememberReturnPath">
     <GoogleLogo />
-    {{ t('auth.google.continue') }}
+    {{ label ?? t('auth.google.continue') }}
   </a>
 </template>

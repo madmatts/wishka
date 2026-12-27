@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* To the members of a circle a list was shared with (D-48). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='pl', preheader=|${ownerName} ma pomysły na prezent.|,
+        heading=|Nowa lista: „${listName}”|,
+        content=~{::content}, actionLabel='Zobacz listę', why=~{::why},
+        footerNote='Wiadomość wysłana automatycznie — nie odpowiadaj na nią.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17"><span th:text="${ownerName}">ownerName</span>: lista „<span th:text="${listName}">listName</span>” jest teraz udostępniona Twojemu kręgowi.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Zajrzyj i zarezerwuj prezent, żeby nikt nie kupił tego samego. Właściciel listy się o tym nie dowie.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Dlaczego dostajesz tę wiadomość?</strong> Ta lista jest udostępniona kręgowi, do którego należysz w <span th:text="${appName}">appName</span>. Możesz to wyłączyć w ustawieniach powiadomień.</th:block>
+</body>
+</html>

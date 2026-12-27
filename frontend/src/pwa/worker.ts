@@ -14,3 +14,11 @@ export function registerWorker(): void {
 export async function activeWorker(): Promise<ServiceWorkerRegistration | undefined> {
   return (await registered) ? navigator.serviceWorker.ready : undefined
 }
+
+/**
+ * The service worker if there is one already, without waiting: {@link activeWorker} never answers when the worker
+ * can't be installed, and logging out mustn't hang on that.
+ */
+export async function existingWorker(): Promise<ServiceWorkerRegistration | undefined> {
+  return 'serviceWorker' in navigator ? navigator.serviceWorker.getRegistration() : undefined
+}

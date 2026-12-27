@@ -396,10 +396,12 @@ class ReservationIT extends SharingFixture {
         return LocalDate.parse((String) mine(giver, "$.active[0].reservations[0].dueDate"));
     }
 
-    /** Everything except the email that confirms the account. */
+    /** Everything about reservations: without the emails that confirm the account and announce a shared list. */
     private List<MimeMessage> mailTo(Person person) {
         return deliverMailTo(person.email()).stream()
                 .filter(mail -> !Mails.subject(mail).contains("potwierdź swój adres"))
+                .filter(mail -> !Mails.subject(mail).contains("nowa lista"))
+                .filter(mail -> !Mails.subject(mail).contains("new list"))
                 .toList();
     }
 

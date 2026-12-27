@@ -1,0 +1,13 @@
+Your account has been deleted
+
+We’ve deleted the [(${appName})] account linked to this address, along with your items, lists, circles and notifications.
+
+Any reservations that remain no longer contain your name or email. If someone else deleted the account, write to us right away.
+
+Write to us:
+[(${actionUrl})]
+
+—
+Why am I getting this email? This is the last message from [(${appName})] to this address. We won’t send any more.
+This message was sent automatically — please don’t reply.
+[(${appName})] · [(${appUrl})]

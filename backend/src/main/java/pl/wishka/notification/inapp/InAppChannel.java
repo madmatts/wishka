@@ -70,15 +70,15 @@ public class InAppChannel implements NotificationChannel {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         jdbc.update(
                 """
-                insert into notifications (user_id, type, params, path, outbox_event_id, created_at)
-                values (?, ?, ?::jsonb, ?, ?, ?)
+                insert into notifications (user_id, type, params, path, outbox_event_id, created_at, mentions)
+                select ?, ?, ?::jsonb, ?, id, ?, mentions from outbox_events where id = ?
                 on conflict (outbox_event_id) do nothing
                 """,
                 target.userId(),
                 target.type().name(),
                 json.writeValueAsString(shown),
                 paths.of(target),
-                target.eventId(),
-                Timestamp.from(clock.instant()));
+                Timestamp.from(clock.instant()),
+                target.eventId());
     }
 }

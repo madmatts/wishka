@@ -14,5 +14,9 @@ public final class AuthLimits {
     /** "Resend" is blocked for 60 s after each send (design: P0 banner). */
     public static final RateLimit VERIFY_RESEND_PER_EMAIL = new RateLimit("verify-resend", 1, Duration.ofSeconds(60));
 
+    /** Wrong passwords while confirming the account deletion. */
+    public static final RateLimit REAUTHENTICATION_PER_EMAIL =
+            new RateLimit("reauthenticate", 10, Duration.ofMinutes(15));
+
     private AuthLimits() {}
 }

@@ -1,0 +1,13 @@
+New list: “[(${listName})]”
+
+[(${ownerName})]: the list “[(${listName})]” is now shared with your circle.
+
+Take a look and reserve a gift, so nobody buys the same one. The owner of the list won’t find out.
+
+View the list:
+[(${actionUrl})]
+
+—
+Why am I getting this email? This list is shared with a circle you belong to in [(${appName})]. You can turn this off in the notification settings.
+This message was sent automatically — please don’t reply.
+[(${appName})] · [(${appUrl})]

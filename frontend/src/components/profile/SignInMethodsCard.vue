@@ -75,7 +75,7 @@ async function confirmRemoval(): Promise<void> {
       <p class="t-caption">{{ t('profile.signIn.atLeastOne') }}</p>
     </div>
     <div class="rows">
-      <div class="row-item">
+      <div class="row-item flex-wrap">
         <span class="lead"><KeyRound class="icon" aria-hidden="true" /></span>
         <div class="flex flex-1 flex-col">
           <span class="t-label">{{ t('auth.fields.password') }}</span>

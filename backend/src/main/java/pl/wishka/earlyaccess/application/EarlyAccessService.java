@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -105,6 +106,12 @@ public class EarlyAccessService {
     @Transactional
     public void unsubscribe(String rawToken) {
         signups.findByUnsubscribeTokenHash(TokenHasher.hash(rawToken)).ifPresent(signups::delete);
+    }
+
+    /** D-47: the person deleted their account. */
+    @Transactional
+    public void forget(Set<String> addresses) {
+        signups.deleteByEmailIn(addresses);
     }
 
     /** D-42: unconfirmed addresses are deleted as soon as their confirm link expires. */

@@ -3,7 +3,7 @@ import { ref } from 'vue'
 
 import { pushApi } from '@/api/notifications'
 import { isIos, isStandalone } from '@/pwa/device'
-import { activeWorker } from '@/pwa/worker'
+import { activeWorker, existingWorker } from '@/pwa/worker'
 
 /**
  * - `unavailable`: this browser or server can't do push, so it isn't mentioned;
@@ -79,7 +79,7 @@ export const usePushStore = defineStore('push', () => {
    */
   async function disable(): Promise<void> {
     localStorage.removeItem(ENABLED_KEY)
-    const subscription = await (await activeWorker())?.pushManager?.getSubscription()
+    const subscription = await (await existingWorker())?.pushManager?.getSubscription()
     if (subscription) {
       await subscription.unsubscribe()
       await pushApi.unsubscribe(subscription.endpoint)

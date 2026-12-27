@@ -18,6 +18,10 @@ public interface EarlyAccessSignupRepository extends JpaRepository<EarlyAccessSi
 
     Optional<EarlyAccessSignup> findByUnsubscribeTokenHash(String unsubscribeTokenHash);
 
+    @Modifying
+    @Query("delete from EarlyAccessSignup s where s.email in :addresses")
+    int deleteByEmailIn(@Param("addresses") Collection<String> addresses);
+
     long countByStatus(SignupStatus status);
 
     List<EarlyAccessSignup> findByStatusOrderByIdAsc(SignupStatus status, Pageable page);

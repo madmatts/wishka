@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* To the reserver: the owner deleted their account (D-25). Never says whose list it was (D-47). */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='en', preheader=|The gift you reserved is no longer needed.|,
+        heading=|The list with your reserved gift no longer exists|,
+        content=~{::content}, actionLabel='My reservations', why=~{::why},
+        footerNote='This message was sent automatically — please don’t reply.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">The list your reservation came from was deleted together with its account: <span th:text="${itemName}">itemName</span>.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">You don’t need to buy this gift any more. If you already have it, keep the receipt.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Why am I getting this email?</strong> You had a reservation in <span th:text="${appName}">appName</span>.</th:block>
+</body>
+</html>

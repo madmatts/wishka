@@ -2,6 +2,7 @@ package pl.wishka.notification.application;
 
 import java.sql.Timestamp;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -27,6 +28,9 @@ public class OutboxNotificationPublisher implements NotificationPublisher {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void publish(NotificationEvent event) {
+        if (event.namesSomeoneUnknown()) {
+            throw new IllegalArgumentException(event.type() + " names a person and needs mentioning(...)");
+        }
         Long userId = null;
         String email = null;
         String locale = null;
@@ -43,8 +47,9 @@ public class OutboxNotificationPublisher implements NotificationPublisher {
         jdbc.update(
                 """
                 insert into outbox_events
-                    (type, recipient_user_id, recipient_email, recipient_locale, payload, dedup_key, next_attempt_at)
-                values (?, ?, ?, ?, ?::jsonb, ?, coalesce(?::timestamptz, now()))
+                    (type, recipient_user_id, recipient_email, recipient_locale, payload, dedup_key, next_attempt_at,
+                     mentions)
+                values (?, ?, ?, ?, ?::jsonb, ?, coalesce(?::timestamptz, now()), ?::bigint[])
                 on conflict (dedup_key) do nothing
                 """,
                 event.type().name(),
@@ -53,6 +58,7 @@ public class OutboxNotificationPublisher implements NotificationPublisher {
                 locale,
                 json.writeValueAsString(Map.copyOf(event.params())),
                 event.dedupKey(),
-                event.notBefore() == null ? null : Timestamp.from(event.notBefore()));
+                event.notBefore() == null ? null : Timestamp.from(event.notBefore()),
+                event.mentions().stream().map(String::valueOf).collect(Collectors.joining(",", "{", "}")));
     }
 }

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!--/* Design P8-email-deleted. The last message to this address. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: email(lang='en', preheader=|Your data has been deleted.|,
+        heading=|Your account has been deleted|,
+        content=~{::content}, actionLabel='Write to us', why=~{::why},
+        footerNote='This message was sent automatically — please don’t reply.')}">
+<body>
+<th:block th:fragment="content">
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">We’ve deleted the <span th:text="${appName}">appName</span> account linked to this address, along with your items, lists, circles and notifications.</p>
+  <p style="margin:0 0 16px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1E1A17">Any reservations that remain no longer contain your name or email. If someone else deleted the account, write to us right away.</p>
+</th:block>
+<th:block th:fragment="why"><strong style="color:#48413B">Why am I getting this email?</strong> This is the last message from <span th:text="${appName}">appName</span> to this address. We won’t send any more.</th:block>
+</body>
+</html>

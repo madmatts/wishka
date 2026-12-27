@@ -4,6 +4,7 @@ import {
   CircleX,
   Clock,
   Gift,
+  Heart,
   MessageCircle,
   RefreshCw,
   Trash2,
@@ -20,6 +21,7 @@ const LOOK: Record<NotificationType, { icon: Component; tone: Tone }> = {
   CIRCLE_INVITATION_RECEIVED: { icon: Users, tone: 'accent' },
   CIRCLE_INVITATION_ACCEPTED: { icon: UserPlus, tone: 'accent' },
   SHARED_LIST_ITEM_ADDED: { icon: Gift, tone: 'accent' },
+  LIST_SHARED: { icon: Heart, tone: 'accent' },
   RESERVATION_CONFIRMED: { icon: CircleCheck, tone: 'success' },
   RESERVATION_CANCELLED: { icon: CircleX, tone: 'neutral' },
   RESERVATION_DUE_SOON: { icon: Clock, tone: 'warning' },
@@ -28,6 +30,7 @@ const LOOK: Record<NotificationType, { icon: Component; tone: Tone }> = {
   RESERVED_ITEM_CHANGED: { icon: RefreshCw, tone: 'info' },
   RESERVED_ITEM_BOUGHT: { icon: Gift, tone: 'info' },
   RESERVED_ITEM_DELETED: { icon: Trash2, tone: 'info' },
+  RESERVED_LIST_GONE: { icon: Trash2, tone: 'info' },
 }
 
 export const TONES: Record<Tone, string> = {

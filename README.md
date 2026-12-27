@@ -5,6 +5,7 @@ link, and let others reserve gifts **without the recipient finding out**. Produc
 
 - Business rules and working agreements: [`.claude/CLAUDE.md`](.claude/CLAUDE.md)
 - Phased plan and decisions: [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md)
+- Production: [`docs/deployment.md`](docs/deployment.md) · Backups: [`docs/backup-runbook.md`](docs/backup-runbook.md) · Email domain: [`docs/email-domain-checklist.md`](docs/email-domain-checklist.md)
 - CI (TeamCity) setup: [`docs/ci.md`](docs/ci.md) · Design hand-off: [`docs/design/README.md`](docs/design/README.md)
 
 ## Repository

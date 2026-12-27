@@ -31,6 +31,7 @@ import pl.wishka.notification.api.NotificationEvent;
 import pl.wishka.notification.api.NotificationPublisher;
 import pl.wishka.notification.api.NotificationType;
 import pl.wishka.notification.api.Recipient;
+import pl.wishka.user.api.AccountDeleting;
 import pl.wishka.user.api.EmailVerified;
 import pl.wishka.user.api.UserAccount;
 import pl.wishka.user.api.UserAccounts;
@@ -254,19 +255,29 @@ public class CircleInvitationService {
         }
     }
 
+    /** D-47: other people's circles keep nothing about someone who deletes their account. */
+    @EventListener
+    @Transactional
+    public void onAccountDeleting(AccountDeleting event) {
+        invitations.deleteAbout(event.userId(), event.addresses());
+        members.forgetInvitedEmails(event.addresses());
+    }
+
     private void join(Invitation invitation, Circle circle, UserAccount user, Instant now) {
         members.save(new CircleMember(circle.getId(), user.id(), invitation.getEmail(), now));
         invitation.accept(user.id(), now);
         notifications.publish(NotificationEvent.of(
-                NotificationType.CIRCLE_INVITATION_ACCEPTED,
-                Recipient.user(circle.getOwnerId()),
-                Map.of(
-                        "circleName", circle.getName(),
-                        "memberName", user.displayName(),
-                        "memberEmail", user.email(),
-                        "invitedEmail", invitation.getEmail(),
-                        "otherAddress", Boolean.toString(!invitation.getEmail().equalsIgnoreCase(user.email())),
-                        "actionUrl", links.circle(circle.getId()))));
+                        NotificationType.CIRCLE_INVITATION_ACCEPTED,
+                        Recipient.user(circle.getOwnerId()),
+                        Map.of(
+                                "circleName", circle.getName(),
+                                "memberName", user.displayName(),
+                                "memberEmail", user.email(),
+                                "invitedEmail", invitation.getEmail(),
+                                "otherAddress",
+                                        Boolean.toString(!invitation.getEmail().equalsIgnoreCase(user.email())),
+                                "actionUrl", links.circle(circle.getId())))
+                .mentioning(user.id()));
     }
 
     private String ownerName(Circle circle) {
@@ -365,19 +376,20 @@ public class CircleInvitationService {
                 .map(invitee -> Recipient.user(invitee.id()))
                 .orElseGet(() -> Recipient.email(invitation.getEmail(), locale));
         notifications.publish(NotificationEvent.of(
-                NotificationType.CIRCLE_INVITATION_RECEIVED,
-                recipient,
-                Map.of(
-                        "inviterName",
-                        owner.displayName(),
-                        "circleName",
-                        circle.getName(),
-                        "expiresOn",
-                        CircleLinks.date(invitation.getExpiresAt(), locale),
-                        "actionUrl",
-                        links.invitation(rawToken),
-                        NotificationEvent.APP_PATH,
-                        CircleLinks.invitationPath(invitation.getId()))));
+                        NotificationType.CIRCLE_INVITATION_RECEIVED,
+                        recipient,
+                        Map.of(
+                                "inviterName",
+                                owner.displayName(),
+                                "circleName",
+                                circle.getName(),
+                                "expiresOn",
+                                CircleLinks.date(invitation.getExpiresAt(), locale),
+                                "actionUrl",
+                                links.invitation(rawToken),
+                                NotificationEvent.APP_PATH,
+                                CircleLinks.invitationPath(invitation.getId())))
+                .mentioning(owner.id()));
     }
 
     /** {@code anna@gmail.com} → {@code an***@gmail.com}: enough to recognise one's own address, not to harvest it. */

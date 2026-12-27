@@ -193,6 +193,10 @@ public class OutboxDispatcher {
     }
 
     private void markDone(long eventId, NotificationType type) {
+        if (type.leavesNoTrace()) {
+            delete(eventId);
+            return;
+        }
         // One-time links and personal data must not linger in the database once they've been sent.
         String payloadUpdate = type.containsSecrets() ? ", payload = '{}'::jsonb" : "";
         jdbc.update(
@@ -218,12 +222,20 @@ public class OutboxDispatcher {
 
     private void markFailed(OutboxRow row, String error) {
         log.error("Outbox event {} ({}) failed permanently: {}", row.id(), row.type(), error);
+        if (NotificationType.ACCOUNT_DELETED.name().equals(row.type())) {
+            delete(row.id());
+            return;
+        }
         jdbc.update(
                 "update outbox_events set status = 'FAILED', attempts = ?, last_error = ?, processed_at = ? where id = ?",
                 row.attempts() + 1,
                 truncate(error),
                 Timestamp.from(clock.instant()),
                 row.id());
+    }
+
+    private void delete(long eventId) {
+        jdbc.update("delete from outbox_events where id = ?", eventId);
     }
 
     private static String describe(RuntimeException error) {

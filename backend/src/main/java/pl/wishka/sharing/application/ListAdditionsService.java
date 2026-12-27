@@ -13,9 +13,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.util.UriComponentsBuilder;
 import pl.wishka.circle.api.Circles;
-import pl.wishka.common.config.AppProperties;
 import pl.wishka.item.api.GiftItem;
 import pl.wishka.item.api.GiftItems;
 import pl.wishka.notification.api.NotificationEvent;
@@ -50,7 +48,7 @@ public class ListAdditionsService {
     private final Circles circles;
     private final UserAccounts users;
     private final NotificationPublisher notifications;
-    private final AppProperties app;
+    private final SharedListLinks links;
     private final Clock clock;
 
     public ListAdditionsService(
@@ -61,7 +59,7 @@ public class ListAdditionsService {
             Circles circles,
             UserAccounts users,
             NotificationPublisher notifications,
-            AppProperties app,
+            SharedListLinks links,
             Clock clock) {
         this.jdbc = jdbc;
         this.shares = shares;
@@ -70,7 +68,7 @@ public class ListAdditionsService {
         this.circles = circles;
         this.users = users;
         this.notifications = notifications;
-        this.app = app;
+        this.links = links;
         this.clock = clock;
     }
 
@@ -84,6 +82,12 @@ public class ListAdditionsService {
                     on conflict (wishlist_id, item_id) do update set added_at = excluded.added_at
                     """, event.wishlistId(), itemId, now);
         }
+    }
+
+    /** Whoever sees the list for the first time sees everything on it: earlier additions are no news. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void forget(long wishlistId) {
+        jdbc.update("delete from shared_list_additions where wishlist_id = ?", wishlistId);
     }
 
     /** Lists whose owner has stopped adding. */
@@ -121,14 +125,11 @@ public class ListAdditionsService {
                 "itemNames",
                         visible.stream().limit(NAMED_ITEMS).map(GiftItem::name).collect(Collectors.joining(", ")),
                 "moreCount", Integer.toString(Math.max(0, visible.size() - NAMED_ITEMS)),
-                "actionUrl",
-                        UriComponentsBuilder.fromUri(app.baseUrl())
-                                .pathSegment("shared", "lists", Long.toString(wishlistId))
-                                .build()
-                                .toUriString());
+                "actionUrl", links.list(wishlistId));
         circles.membersOf(circleIds).stream()
                 .filter(memberId -> memberId != list.ownerId())
-                .forEach(memberId -> notifications.publish(NotificationEvent.of(
-                        NotificationType.SHARED_LIST_ITEM_ADDED, Recipient.user(memberId), params)));
+                .forEach(memberId -> notifications.publish(
+                        NotificationEvent.of(NotificationType.SHARED_LIST_ITEM_ADDED, Recipient.user(memberId), params)
+                                .mentioning(list.ownerId())));
     }
 }

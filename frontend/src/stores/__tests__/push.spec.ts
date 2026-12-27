@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { pushApi } from '@/api/notifications'
-import { activeWorker } from '@/pwa/worker'
+import { activeWorker, existingWorker } from '@/pwa/worker'
 import { usePushStore } from '../push'
 
 vi.mock('@/api/notifications', () => ({
@@ -14,6 +14,7 @@ vi.mock('@/api/notifications', () => ({
 }))
 vi.mock('@/pwa/worker', () => ({
   activeWorker: vi.fn<() => Promise<unknown>>(),
+  existingWorker: vi.fn<() => Promise<unknown>>(),
 }))
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1'
@@ -43,9 +44,11 @@ function fakeBrowser(permission: NotificationPermission, answer: NotificationPer
   }
   vi.stubGlobal('Notification', notification)
   vi.stubGlobal('PushManager', class {})
-  vi.mocked(activeWorker).mockResolvedValue({
+  const worker = {
     pushManager: { subscribe, getSubscription: async () => current },
-  } as unknown as ServiceWorkerRegistration)
+  } as unknown as ServiceWorkerRegistration
+  vi.mocked(activeWorker).mockResolvedValue(worker)
+  vi.mocked(existingWorker).mockResolvedValue(worker)
   return { subscribe, unsubscribe, notification }
 }
 
@@ -95,6 +98,12 @@ describe('push store', () => {
     expect(pushApi.unsubscribe).toHaveBeenCalledWith('https://push.example/1')
     await push.init()
     expect(push.state).toBe('off')
+  })
+
+  it('logging out never waits for a worker that could not be installed', async () => {
+    vi.mocked(activeWorker).mockReturnValue(new Promise(() => {}))
+    vi.mocked(existingWorker).mockResolvedValue(undefined)
+    await expect(usePushStore().disable()).resolves.toBeUndefined()
   })
 
   it('knows a refusal and a server without push', async () => {
