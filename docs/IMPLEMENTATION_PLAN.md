@@ -1060,10 +1060,12 @@ separation becomes a hard rule here.
   testing with mail-tester.
 
 ### Flyway migrations
+- `V14__p8_deleted_accounts.sql` (ids of accounts deleted in the last 35 days, to delete them again after a restore)
 - `V13__p8_privacy.sql` (cascade/anonymisation helpers, the user a notification/outbox row is about, indexes for cleanup jobs)
 
 ### API endpoints
-- `DELETE /api/me` (no data export in MVP, D-30)
+- `POST /api/me/reauthenticate` (password; a Google login counts too), valid for 10 minutes in this session
+- `DELETE /api/me` (no data export in MVP, D-30); 403 `REAUTHENTICATION_REQUIRED` without the above
 
 ### i18n keys
 - `privacy.*`, `account.delete.*`, `email.accountDeleted.*`.
@@ -1073,6 +1075,21 @@ separation becomes a hard rule here.
   anonymised per D-25. Another user with the same display name keeps their notifications.
 - Retention: read 14 days ago or unread for 90 days → deleted, newer ones stay.
 - Cleanup job respects the grace period. Restore drill documented and executed once against a scratch DB.
+
+### Implementation notes (2026-12-27, awaiting acceptance)
+- `AccountDeleting` is published in the deleting transaction; each module removes what foreign keys don't: others'
+  notifications and outbox rows (`mentions`, or the address), invitations, sign-ups, photos, email counters.
+- Publishing a notification that names someone without `mentioning(id)` fails, so a new type can't forget it.
+- `V13` deletes old in-app notifications and processed outbox rows that hold only a person's name: they can't be matched.
+- A reserver gets one `RESERVED_LIST_GONE` per item, without the owner's or the list's name.
+- `LIST_SHARED` goes only to members who couldn't see the list before.
+- Deleted accounts that a restored backup brings back are deleted again on start (`docs/backup-runbook.md` §6). The
+  database steps were rehearsed in a throwaway PostgreSQL on 2026-12-27.
+- Already there from the slim deploy (D-41): compose, nginx with CSP/HSTS, certbot, backups, `Secure` cookies, JSON logs.
+  Added: prod exposes only the `health` actuator endpoint; `VAPID_*` in `deploy/.env.example`.
+- Fixed on the way: with a linked Google account the profile was wider than a phone screen; logging out could hang when
+  the service worker could not be installed.
+- Acceptance criteria 2 to 4 need the server and are yours to check.
 
 ### Acceptance criteria (manual)
 1. Delete a test account → login fails, Mailpit gets a confirmation, DB has no rows with that email or name. Someone who

@@ -92,7 +92,13 @@ open connections and with tables created after the dump.
 1. Pick the backup: `sudo ls -lt /opt/wishka/backups/daily /opt/wishka/backups/weekly`.
    Set `STAMP=<date>_<time>` (e.g. `2026-12-10_0300`) and `DIR=daily` or `weekly`.
 2. Back up the current state first: §4.
-3. Stop the backend, so nothing writes during the restore: `dc stop backend`.
+3. Stop the backend, so nothing writes during the restore: `dc stop backend`. Save the list of accounts deleted lately
+   (bare ids), because the backup may bring them back and the privacy policy promises they are deleted again:
+   ```sh
+   dc exec -T postgres pg_dump -U wishka -d wishka --data-only -t deleted_accounts > /tmp/deleted_accounts.sql
+   ```
+   If the database is lost, there is no such list: go through the deletion confirmations sent since the backup
+   (the `no-reply@` mailbox, if it keeps sent mail) and delete those accounts by hand.
 4. Database:
    ```sh
    dc exec -T postgres dropdb   -U wishka --force wishka
@@ -107,7 +113,14 @@ open connections and with tables created after the dump.
    ```
 6. Start the backend: `dc start backend`, then `dc ps` until `backend` is `healthy`. If the dump is older than the
    running release, Flyway applies the newer migrations on start; that is expected.
-7. Check: log in, open the item list, open an image. Everyone was logged out only if the dump predates their session.
+7. Delete the deleted accounts again: load the list and restart the backend. It deletes them on start, without another
+   email, and logs `Deleted account … again`:
+   ```sh
+   (echo 'truncate deleted_accounts;'; cat /tmp/deleted_accounts.sql) \
+     | dc exec -T postgres psql -U wishka -d wishka -v ON_ERROR_STOP=1
+   dc restart backend && rm /tmp/deleted_accounts.sql
+   ```
+8. Check: log in, open the item list, open an image. Everyone was logged out only if the dump predates their session.
 
 Rolling back a release with a migration: set `APP_VERSION` to the previous build (runbook §2.6) **and** restore the
 backup made before that release (§4), because the older code doesn't know the newer schema.
