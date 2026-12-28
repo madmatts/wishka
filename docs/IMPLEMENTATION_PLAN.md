@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: Phases 0, 1, 2, 3, 3b, 4, 4b, 5, 6 and 7 done (`0.9.0` on `main`). Next: **Phase 8 (privacy and production)**.
+Status: all MVP phases (0 to 8, with 3b and 4b) done and accepted (`0.10.0` on `main`). Next: deploy `0.10.0` and check the Phase 8 criteria 2 to 4 on the server, then the roadmap (CLAUDE.md §12).
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
@@ -1076,7 +1076,7 @@ separation becomes a hard rule here.
 - Retention: read 14 days ago or unread for 90 days → deleted, newer ones stay.
 - Cleanup job respects the grace period. Restore drill documented and executed once against a scratch DB.
 
-### Implementation notes (2026-12-27, awaiting acceptance)
+### Implementation notes (2026-12-27, accepted 2026-12-27)
 - `AccountDeleting` is published in the deleting transaction; each module removes what foreign keys don't: others'
   notifications and outbox rows (`mentions`, or the address), invitations, sign-ups, photos, email counters.
 - Publishing a notification that names someone without `mentioning(id)` fails, so a new type can't forget it.
@@ -1089,7 +1089,7 @@ separation becomes a hard rule here.
   Added: prod exposes only the `health` actuator endpoint; `VAPID_*` in `deploy/.env.example`.
 - Fixed on the way: with a linked Google account the profile was wider than a phone screen; logging out could hang when
   the service worker could not be installed.
-- Acceptance criteria 2 to 4 need the server and are yours to check.
+- Acceptance criteria 2 to 4 need the server: to be checked after deploying `0.10.0`.
 
 ### Acceptance criteria (manual)
 1. Delete a test account → login fails, Mailpit gets a confirmation, DB has no rows with that email or name. Someone who
