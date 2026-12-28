@@ -122,7 +122,7 @@ open connections and with tables created after the dump.
    ```
 8. Check: log in, open the item list, open an image. Everyone was logged out only if the dump predates their session.
 
-Rolling back a release with a migration: set `APP_VERSION` to the previous build (runbook §2.6) **and** restore the
+Rolling back a release with a migration: set `APP_VERSION` to the previous version (runbook §2.6) **and** restore the
 backup made before that release (§4), because the older code doesn't know the newer schema.
 
 Restoring a few rows only: restore into a separate database (§7, step 1–2), copy the rows over with SQL, then drop it.

@@ -57,7 +57,7 @@ Tick these off in order; details are in the subsections. Status as of 2026-12-11
       465 (SSL/TLS), but 587 works too (both answered `220` on 2026-12-11). Don't use 465 without switching the prod
       config to `mail.smtp.ssl.enable=true`: plain SMTP on 465 fails with `Got bad greeting ... [EOF]`.
 - [ ] Still empty, required before start:
-  - `APP_VERSION`: TeamCity build number (compose refuses to start without it);
+  - `APP_VERSION`: release version, e.g. `0.10.0` (compose refuses to start without it);
   - `DB_PASSWORD`: `openssl rand -base64 33` (compose refuses to start without it);
   - `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`: the backend refuses to start in prod with an empty secret.
 - [ ] `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` stay empty (H).
@@ -87,7 +87,7 @@ counts against the OVH limit).
 | D | **Privacy policy** (PL + EN) | Claude writes a draft, the author approves it | Author supplies the data controller (name, contact). Processors: hosting company (A), OVH (mail), Cloudflare Turnstile |
 | E | **Contact address** | `pomoc@wishka.pl`, a mailbox on OVH (human mail stays on OVH) | Create the mailbox; `CONTACT_EMAIL=pomoc@wishka.pl` |
 | F | **Turnstile** | Existing Cloudflare account; widget for `wishka.pl` in Managed mode | Dashboard → Turnstile → Add widget → hostname `wishka.pl`, mode Managed → copy site key and secret key into `.env` on the server only |
-| G | **Image version** | Pinned `APP_VERSION=<TeamCity build number>` (default, not discussed) | Rollback = previous number (§2.6) |
+| G | **Image version** | Pinned `APP_VERSION=<release version>`, e.g. `0.10.0` (changed 2026-12-28 from the TeamCity build number, which differs between the two images) | Rollback = previous version (§2.6) |
 | H | **Google login** | Off in prod for now: `GOOGLE_*` variables stay empty, the button doesn't show | Later: add `https://wishka.pl/login/oauth2/code/google` to the OAuth client and set the variables |
 
 ### 2.2 Prepare the VPS (once)
@@ -135,7 +135,7 @@ Backups (schedule, checks, manual backup, restore): `docs/backup-runbook.md`.
    after 14 days (privacy policy). Other container logs are capped at 3 × 10 MB per service.
 
 ### 2.6 Rollback
-Set `APP_VERSION` back to the previous build number and run `up -d`. Migrations are forward-only: a release with a new
+Set `APP_VERSION` back to the previous version and run `up -d`. Migrations are forward-only: a release with a new
 migration can't be rolled back without restoring the backup.
 
 ---

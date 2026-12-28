@@ -1,6 +1,6 @@
 # Implementation Plan — Wishka MVP
 
-Status: Phases 0, 1, 2, 3, 3b, 4, 4b, 5, 6 and 7 done (`0.9.0` on `main`). Next: **Phase 8 (privacy and production)**.
+Status: all MVP phases (0 to 8, with 3b and 4b) done and accepted (`0.10.0` on `main`). Next: deploy `0.10.0` and check the Phase 8 criteria 2 to 4 on the server, then the roadmap (CLAUDE.md §12).
 Source of truth for business rules: `.claude/CLAUDE.md` (referred to below as CLAUDE.md).
 This plan only orders the work; when the two disagree, CLAUDE.md wins and this plan gets fixed.
 
@@ -75,8 +75,9 @@ is set to `error`.
 `npm version <x.y.z> --no-git-tag-version`) share the same number, one minor step per phase in execution order
 (Phase 2 → `0.2.0`, Phase 3b → `0.3.0`, then +1 per phase). The phase branch starts with backend `<next>-SNAPSHOT` and
 frontend `<next>` (npm has no snapshots). **Every pull request to `main` carries a fixed version**: the backend drops
-`-SNAPSHOT` in the PR itself, before the merge, so `main` never holds a SNAPSHOT. Docker images are tagged with the
-TeamCity build number, not this version.
+`-SNAPSHOT` in the PR itself, before the merge, so `main` never holds a SNAPSHOT. Docker images are
+tagged with this version (`docs/ci.md` §1.5), so production changes only after the number goes up in both files; a fix
+between phases raises the patch number (`0.10.1`).
 
 **Migration naming:** `V{n}__{phase}_{description}.sql`, e.g. `V3__p1_users.sql`. Applied migrations are never edited.
 
@@ -129,8 +130,8 @@ architecture rules in place before any feature code exists.
 Phase 0. Configured **in the TeamCity UI** per D-36. The exact steps and parameters are documented in `docs/ci.md`, so you apply them yourself)
 - `Backend`: `./mvnw -B verify` (JDK `env.JDK_25`), test reports, then build image `wishka-backend`.
   `Frontend`: `npm ci`, lint, type-check, test:unit, build, then build image `wishka-frontend` (nginx + `dist`).
-  Each pushes its image to Nexus `localhost:8082/wishka-*:%build.number%` on every build, and on `main` also to
-  `ghcr.io/madmatts/wishka-*:%build.number%` + `:latest` (D-28). VCS trigger on all branches.
+  Each pushes its image to Nexus `localhost:8082/wishka-*:<version>-<build number>` on every build, and on `main` also to
+  `ghcr.io/madmatts/wishka-*:<version>` (D-28; tags changed 2026-12-28, `docs/ci.md` §1.5). VCS trigger on all branches.
 - Secrets as TeamCity Password parameters: `env.GHCR_USER`, `env.GHCR_TOKEN`, Nexus credentials. Never in the repo.
 - Maven: `settings.xml` mirror → `http://nexus:8081/repository/maven-public/` (agent is on `teamcity-net`). Credentials
   come from the TeamCity "Maven Settings" upload (`nexus-releases` server id), never from the repo. npm: per D-14.
@@ -1076,7 +1077,7 @@ separation becomes a hard rule here.
 - Retention: read 14 days ago or unread for 90 days → deleted, newer ones stay.
 - Cleanup job respects the grace period. Restore drill documented and executed once against a scratch DB.
 
-### Implementation notes (2026-12-27, awaiting acceptance)
+### Implementation notes (2026-12-27, accepted 2026-12-27)
 - `AccountDeleting` is published in the deleting transaction; each module removes what foreign keys don't: others'
   notifications and outbox rows (`mentions`, or the address), invitations, sign-ups, photos, email counters.
 - Publishing a notification that names someone without `mentioning(id)` fails, so a new type can't forget it.
@@ -1089,7 +1090,7 @@ separation becomes a hard rule here.
   Added: prod exposes only the `health` actuator endpoint; `VAPID_*` in `deploy/.env.example`.
 - Fixed on the way: with a linked Google account the profile was wider than a phone screen; logging out could hang when
   the service worker could not be installed.
-- Acceptance criteria 2 to 4 need the server and are yours to check.
+- Acceptance criteria 2 to 4 need the server: to be checked after deploying `0.10.0`.
 
 ### Acceptance criteria (manual)
 1. Delete a test account → login fails, Mailpit gets a confirmation, DB has no rows with that email or name. Someone who

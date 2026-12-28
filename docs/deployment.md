@@ -15,7 +15,7 @@ Production is one VPS with Docker Compose (`deploy/docker-compose.prod.yml`). `d
 2. If `deploy/` changed, copy it to the server. **Never overwrite the server's `.env`**; compare it with `.env.example`
    and add what is missing.
 3. Back up now: `dc exec backup backup.sh once`.
-4. Set `APP_VERSION` in `.env` to the new build number, then `dc pull && dc up -d`.
+4. Set `APP_VERSION` in `.env` to the new version (e.g. `0.10.0`), then `dc pull && dc up -d`.
 5. `dc ps` until `backend` is `healthy` (migrations run on start), then `dc logs --since 5m backend | grep -i error`.
 6. Log in, open a list, open an image.
 
@@ -27,7 +27,7 @@ Rollback: the previous `APP_VERSION` and `dc up -d`. If the release had a migrat
 - For push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (how to make the keys: README).
 
 ## Old images in GHCR
-Each build adds a version of `wishka-backend` and `wishka-frontend`. Keep the last 10 and always the running one: GitHub →
+Each release adds a version of `wishka-backend` and `wishka-frontend`. Keep the last 10 and always the running one: GitHub →
 Packages → the package → Package settings → Manage versions. On the server: `docker image prune -a` removes images that
 no container uses, so run it only after the new release has proved itself.
 
