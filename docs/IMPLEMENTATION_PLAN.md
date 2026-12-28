@@ -75,8 +75,9 @@ is set to `error`.
 `npm version <x.y.z> --no-git-tag-version`) share the same number, one minor step per phase in execution order
 (Phase 2 → `0.2.0`, Phase 3b → `0.3.0`, then +1 per phase). The phase branch starts with backend `<next>-SNAPSHOT` and
 frontend `<next>` (npm has no snapshots). **Every pull request to `main` carries a fixed version**: the backend drops
-`-SNAPSHOT` in the PR itself, before the merge, so `main` never holds a SNAPSHOT. Docker images are tagged with the
-TeamCity build number, not this version.
+`-SNAPSHOT` in the PR itself, before the merge, so `main` never holds a SNAPSHOT. Docker images are
+tagged with this version (`docs/ci.md` §1.5), so production changes only after the number goes up in both files; a fix
+between phases raises the patch number (`0.10.1`).
 
 **Migration naming:** `V{n}__{phase}_{description}.sql`, e.g. `V3__p1_users.sql`. Applied migrations are never edited.
 
@@ -129,8 +130,8 @@ architecture rules in place before any feature code exists.
 Phase 0. Configured **in the TeamCity UI** per D-36. The exact steps and parameters are documented in `docs/ci.md`, so you apply them yourself)
 - `Backend`: `./mvnw -B verify` (JDK `env.JDK_25`), test reports, then build image `wishka-backend`.
   `Frontend`: `npm ci`, lint, type-check, test:unit, build, then build image `wishka-frontend` (nginx + `dist`).
-  Each pushes its image to Nexus `localhost:8082/wishka-*:%build.number%` on every build, and on `main` also to
-  `ghcr.io/madmatts/wishka-*:%build.number%` + `:latest` (D-28). VCS trigger on all branches.
+  Each pushes its image to Nexus `localhost:8082/wishka-*:<version>-<build number>` on every build, and on `main` also to
+  `ghcr.io/madmatts/wishka-*:<version>` (D-28; tags changed 2026-12-28, `docs/ci.md` §1.5). VCS trigger on all branches.
 - Secrets as TeamCity Password parameters: `env.GHCR_USER`, `env.GHCR_TOKEN`, Nexus credentials. Never in the repo.
 - Maven: `settings.xml` mirror → `http://nexus:8081/repository/maven-public/` (agent is on `teamcity-net`). Credentials
   come from the TeamCity "Maven Settings" upload (`nexus-releases` server id), never from the repo. npm: per D-14.

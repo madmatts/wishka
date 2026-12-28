@@ -58,20 +58,31 @@ Extend your uploaded `Nexus Credentials` settings.xml with a mirror so every dep
 | `env.NEXUS_PASSWORD` | Environment variable, **Password** | its password |
 | `env.GHCR_USER` | Environment variable | `madmatts` |
 | `env.GHCR_TOKEN` | Environment variable, **Password** | classic PAT with `write:packages` |
-| `registry.nexus` | Configuration parameter | `localhost:8082` |
-| `registry.ghcr` | Configuration parameter | `ghcr.io/madmatts` |
 
 > **Why `localhost:8082` and not `nexus:8082`:** `docker build/push` run by the agent are executed by the **host**
 > Docker daemon (through the socket). The host can't resolve `nexus`, but it reaches the published port on
 > `localhost`, and Docker trusts `localhost` registries over plain HTTP by default.
 
-Build number format (both builds): `0.1.%build.counter%`.
+Build number format (both builds): `%build.counter%`. It only identifies a build.
+
+### 1.5 Image tags
+Both images are tagged with the **release version** shared by `backend/pom.xml` and `frontend/package.json`, because the
+two builds count separately and production has one `APP_VERSION`. `scripts/ci/docker-image.sh` reads it and fails when the
+two files differ.
+
+| Registry | Tag | When |
+|---|---|---|
+| Nexus | `<version>-<build number>`, e.g. `0.10.0-38` | every build |
+| GHCR | `<version>`, e.g. `0.10.0` | `main` only, once per version |
+
+A version in GHCR is never overwritten, so a rollback always gets the same image. A merge that doesn't raise the version
+releases nothing. To release a change, raise the version in **both** files: that also triggers both builds.
 
 ---
 
 ## 2. Build configuration `Backend`
 
-**General:** build number format `0.1.%build.counter%`. Artifact paths: none needed.
+**General:** build number format `%build.counter%`. Artifact paths: none needed.
 
 **Steps:**
 
@@ -80,26 +91,14 @@ Build number format (both builds): `0.1.%build.counter%`.
    - JDK: `%env.JDK_25%`, user settings: `Nexus Credentials`
    - Runs unit tests, integration tests (Testcontainers, PostgreSQL 17), ArchUnit, i18n parity, Spotless check.
      Test reports are picked up automatically.
-2. **Docker image → Nexus** (runner *Command Line*, working directory `backend`)
+2. **Docker image → Nexus** (runner *Command Line*, working directory: the checkout root)
    ```bash
-   set -e
-   IMAGE=%registry.nexus%/wishka-backend
-   docker build -t "$IMAGE:%build.number%" -t "$IMAGE:latest" .
-   echo "$NEXUS_PASSWORD" | docker login %registry.nexus% -u "$NEXUS_USER" --password-stdin
-   docker push "$IMAGE:%build.number%"
-   docker push "$IMAGE:latest"
+   scripts/ci/docker-image.sh nexus backend
    ```
-3. **Docker image → GHCR** (runner *Command Line*, working directory `backend`)
+3. **Docker image → GHCR** (runner *Command Line*, working directory: the checkout root)
    - **Step condition:** `teamcity.build.branch` *equals* `main`
    ```bash
-   set -e
-   SRC=%registry.nexus%/wishka-backend:%build.number%
-   DST=%registry.ghcr%/wishka-backend
-   echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-   docker tag "$SRC" "$DST:%build.number%"
-   docker tag "$SRC" "$DST:latest"
-   docker push "$DST:%build.number%"
-   docker push "$DST:latest"
+   scripts/ci/docker-image.sh ghcr backend
    ```
 
 **Triggers:** VCS trigger, branch filter `+:*`, trigger rules `+:backend/**` and `+:docs/ci.md`.
@@ -114,11 +113,11 @@ parameter `env.TESTCONTAINERS_HOST_OVERRIDE` with the gateway of the agent's net
 
 ## 3. Build configuration `Frontend`
 
-**General:** build number format `0.1.%build.counter%`. Working directory for every step: `frontend`.
+**General:** build number format `%build.counter%`. Working directory: `frontend`, except in the Docker steps.
 
 **Build features:** *XML report processing*, type **Ant JUnit**, paths `frontend/test-results/*.xml`.
 
-**Steps** (all *Command Line*, working directory `frontend`):
+**Steps** (all *Command Line*, working directory `frontend` unless stated):
 
 1. **Install** `node --version && npm ci`
 2. **Lint** `npm run lint && npm run format:check`
@@ -131,25 +130,14 @@ parameter `env.TESTCONTAINERS_HOST_OVERRIDE` with the gateway of the agent's net
    npx playwright install chromium   # both the full browser (push test) and the headless shell
    npm run test:e2e
    ```
-7. **Docker image → Nexus**
+7. **Docker image → Nexus** (runner *Command Line*, working directory: the checkout root)
    ```bash
-   set -e
-   IMAGE=%registry.nexus%/wishka-frontend
-   docker build -t "$IMAGE:%build.number%" -t "$IMAGE:latest" .
-   echo "$NEXUS_PASSWORD" | docker login %registry.nexus% -u "$NEXUS_USER" --password-stdin
-   docker push "$IMAGE:%build.number%"
-   docker push "$IMAGE:latest"
+   scripts/ci/docker-image.sh nexus frontend
    ```
-8. **Docker image → GHCR** (step condition: `teamcity.build.branch` *equals* `main`)
+8. **Docker image → GHCR** (runner *Command Line*, working directory: the checkout root)
+   - **Step condition:** `teamcity.build.branch` *equals* `main`
    ```bash
-   set -e
-   SRC=%registry.nexus%/wishka-frontend:%build.number%
-   DST=%registry.ghcr%/wishka-frontend
-   echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-   docker tag "$SRC" "$DST:%build.number%"
-   docker tag "$SRC" "$DST:latest"
-   docker push "$DST:%build.number%"
-   docker push "$DST:latest"
+   scripts/ci/docker-image.sh ghcr frontend
    ```
 
 **Triggers:** VCS trigger, branch filter `+:*`, trigger rules `+:frontend/**`, `+:backend/src/main/java/pl/wishka/common/error/ErrorCode.java`
@@ -158,6 +146,8 @@ parameter `env.TESTCONTAINERS_HOST_OVERRIDE` with the gateway of the agent's net
 ---
 
 ## 4. Verify the pipeline
-- Both builds green on `feature/phase-0`; images `wishka-backend:0.1.N` / `wishka-frontend:0.1.N` visible in Nexus
-  (`docker-private`).
-- After merging to `main`: the same tags plus `latest` in GHCR (`https://github.com/madmatts?tab=packages`), private.
+- Both builds green on a branch; `wishka-backend:<version>-<build number>` and the same for `wishka-frontend` visible in
+  Nexus (`docker-private`).
+- After merging a raised version to `main`: `wishka-backend:<version>` and `wishka-frontend:<version>` in GHCR
+  (`https://github.com/madmatts?tab=packages`), private.
+- For a version that was merged before these steps existed, run both builds on `main` by hand.
