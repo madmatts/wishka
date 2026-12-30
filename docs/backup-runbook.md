@@ -18,7 +18,7 @@ Files live in `/opt/wishka/backups` (`BACKUP_DIR`), readable by root only:
 - `weekly/`: a copy of each **Sunday** backup, the last **4**.
 
 So the oldest copy is at most about 30 days old. The `.env` file and the TLS certificates are not backed up: keep a
-copy of `.env` in your password manager, certificates are simply issued again (runbook §2.4).
+copy of `.env` in your password manager, certificates are simply issued again (`deployment.md` §5).
 
 ## 2. Schedule: automatic, nothing to set up
 
@@ -122,7 +122,7 @@ open connections and with tables created after the dump.
    ```
 8. Check: log in, open the item list, open an image. Everyone was logged out only if the dump predates their session.
 
-Rolling back a release with a migration: set `APP_VERSION` to the previous version (runbook §2.6) **and** restore the
+Rolling back a release with a migration: set `APP_VERSION` to the previous version (`deployment.md` §9) **and** restore the
 backup made before that release (§4), because the older code doesn't know the newer schema.
 
 Restoring a few rows only: restore into a separate database (§7, step 1–2), copy the rows over with SQL, then drop it.
