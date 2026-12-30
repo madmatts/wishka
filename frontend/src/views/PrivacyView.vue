@@ -7,7 +7,7 @@ import PolicyText from '@/components/privacy/PolicyText.vue'
 import { useEarlyAccessConfig } from '@/composables/useEarlyAccessConfig'
 
 /** Bump together with the policy texts in `locales/*.json` (`privacy.*`). */
-const LAST_UPDATED = new Date(2026, 11, 27)
+const LAST_UPDATED = new Date(2026, 11, 30)
 
 const SECTIONS = [
   'controller',

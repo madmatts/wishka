@@ -104,7 +104,7 @@
         "items": {
           "p1": "mikr.us: the server running the app and the database (Finland, European Union),",
           "p2": "OVH SAS, France: sending the app’s emails and the {contactEmail} mailbox,",
-          "p3": "Cloudflare, Inc., USA: the Turnstile service. Data may be transferred outside the European Economic Area, based on the EU-U.S. Data Privacy Framework and standard contractual clauses.",
+          "p3": "Cloudflare, Inc., USA: the Turnstile service and the connection between you and our server. All traffic passes through Cloudflare, which decrypts it and passes it on over an encrypted link, so it technically processes everything you send and receive in the app, including your password when you log in, and your IP address. Data may be transferred outside the European Economic Area, based on the EU-U.S. Data Privacy Framework and standard contractual clauses.",
           "p4": "Google, Mozilla, Apple or Microsoft (depending on your browser): delivering push notifications, if you turn them on. Data may be transferred outside the European Economic Area."
         }
       },

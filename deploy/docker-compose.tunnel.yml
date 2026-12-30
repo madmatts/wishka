@@ -1,0 +1,35 @@
+# For a server without its own public IPv4 (e.g. mikr.us): visitors reach Wishka through a Cloudflare Tunnel (ADR 0002).
+# Used on top of the main file: docker compose -f docker-compose.prod.yml -f docker-compose.tunnel.yml up -d
+# Procedure: docs/deployment.md, Part C. Needs Docker Compose 2.24 or newer (!reset).
+
+services:
+  # Plain HTTP inside the Docker network only; Cloudflare holds the certificate. No published ports: nginx trusts the
+  # visitor address in CF-Connecting-IP, so nothing but the tunnel may reach it.
+  nginx:
+    ports: !reset []
+    volumes:
+      - ./nginx/tunnel:/etc/nginx/templates:ro
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN}
+    mem_limit: 128m
+    depends_on:
+      - nginx
+
+  # The backend reads the whole .env; it has no use for the tunnel's token.
+  backend:
+    environment:
+      TUNNEL_TOKEN: ""
+
+  # No certificate on this server.
+  certbot:
+    profiles: ["unused-with-tunnel"]
