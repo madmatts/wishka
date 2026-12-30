@@ -1,5 +1,5 @@
 # First start only (NGINX_CONFIG=bootstrap): answers the Let's Encrypt HTTP challenge before a certificate exists.
-# After the certificate is issued, switch to NGINX_CONFIG=tls (runbook §2.4).
+# After the certificate is issued, switch to NGINX_CONFIG=tls (docs/deployment.md §5).
 include /etc/nginx/snippets/log-date.conf;
 
 server {

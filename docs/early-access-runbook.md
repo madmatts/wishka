@@ -28,6 +28,9 @@ Changing a variable: edit `.env` on the VPS, then `docker compose -f deploy/dock
 
 ## 2. Going public before Phase 8 (D-41: slim deploy)
 
+> **Superseded (2026-12-28):** deploy with [`deployment.md`](deployment.md). This section stays for its
+> decisions (§2.1) and history; its steps assume the early-access page is on.
+
 Goal: `https://wishka.pl` serves the current app with the early-access page on, sends real email, and is backed up.
 Everything else in Phase 8 (account deletion, guest cleanup, hardening beyond the basics, full runbook) stays in Phase 8.
 

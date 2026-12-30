@@ -1,4 +1,4 @@
-# Wishka production stack (slim deploy, D-41). One VPS, everything here; runbook: docs/early-access-runbook.md §2.
+# Wishka production stack (slim deploy, D-41). One VPS, everything here; runbook: docs/deployment.md.
 # Usage on the server: cd /opt/wishka/deploy && docker compose -f docker-compose.prod.yml up -d
 # All values come from deploy/.env (copy .env.example, chmod 600, never commit it).
 name: wishka
@@ -79,7 +79,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # Renews the Let's Encrypt certificate (webroot) twice a day; the first issue is a one-off run (runbook §2.4).
+  # Renews the Let's Encrypt certificate (webroot) twice a day; the first issue is a one-off run (docs/deployment.md §5).
   certbot:
     image: certbot/certbot:latest
     restart: unless-stopped
