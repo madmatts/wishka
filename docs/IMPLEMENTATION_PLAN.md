@@ -1273,6 +1273,8 @@ All decisions below are resolved unless marked ⏸ (postponed).
 - **D-47 Deleted account leaves no mentions** ✅ (2026-12-27) Deleting an account removes every mention of the person,
   including other people's notifications with their name or email. Reservations stay anonymised (D-25).
 - **D-48 Shared list notification** ✅ (2026-12-27) Sharing a list with a circle notifies the circle's members.
+- **D-49 Family test on the existing mikr.us server** (2026-12-30) 1 vCPU / 2 GB, n8n stopped, reached through a
+  Cloudflare Tunnel because mikr.us offers no own IPv4 (ADR 0002). Before a public launch: a VPS with its own IPv4.
 
 **Plan structure**
 - **D-19 UI from Claude Design** ✅ You provide designs per phase, made in Claude Design (light theme only in MVP).

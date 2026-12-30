@@ -10,6 +10,7 @@ merge to main → TeamCity → ghcr.io/madmatts/wishka-{backend,frontend}:<versi
 
 - **Part A** (§1–§7): the first deployment, once.
 - **Part B** (§8–§9): every later release and the rollback.
+- **Part C**: what differs on a server without its own IPv4, such as mikr.us. **Read it first if that is your server.**
 
 On the server, commands run in `/opt/wishka/deploy`, and `dc` means `docker compose -f docker-compose.prod.yml`. Define it
 in each session: `dc() { docker compose -f docker-compose.prod.yml "$@"; }`
@@ -22,8 +23,8 @@ Related: [`ci.md`](ci.md) (how images are built), [`backup-runbook.md`](backup-r
 # Part A: first deployment
 
 ## 1. Before you start
-- [X] **Images:** both TeamCity builds are green on `main`, and `wishka-backend` and `wishka-frontend` with the tag
-      `0.10.0` are in <https://github.com/madmatts?tab=packages>.
+- [ ] **Images:** both TeamCity builds are green on `main`, and `wishka-backend` and `wishka-frontend` with the tag
+      `0.10.1` are in <https://github.com/madmatts?tab=packages>.
 - [ ] **VPS:** x86-64, Ubuntu LTS, at least 2 vCPU / 4 GB RAM / 40 GB disk, **its own public IPv4 with ports 80 and 443**.
       Without them Let's Encrypt can't issue the certificate.
 - [ ] **GHCR token for the server:** a *classic* token with only
@@ -74,7 +75,7 @@ nano .env
 
 | Variable | Value |
 |---|---|
-| `APP_VERSION` | `0.10.0`: the image tag, without `v` |
+| `APP_VERSION` | `0.10.1`: the image tag, without `v` |
 | `NGINX_CONFIG` | `bootstrap` for now, `tls` after §5 |
 | `DB_PASSWORD` | `openssl rand -base64 33`. Set it before the first start: changing it here later doesn't change it in the database |
 | `MAIL_HOST` | `ssl0.ovh.net` (`MAIL_PORT` stays `587`; 465 doesn't work with this configuration) |
@@ -179,6 +180,55 @@ This also covers acceptance criteria 2 to 4 of Phase 8.
 - **It had one:** the old code doesn't know the new schema. Set the previous `APP_VERSION` **and** restore the backup from
   step 2 of §8 (`backup-runbook.md` §6). Whatever people did since that backup is lost, so fixing forward with a new
   version is often better.
+
+---
+
+# Part C: a server without its own IPv4 (mikr.us, Cloudflare Tunnel)
+
+For the family test on the existing 2 GB server (ADR 0002). Visitors connect to Cloudflare, and the `cloudflared`
+container on the server connects out to Cloudflare: no open web ports, no certificate on the server. Follow Part A with
+these changes. In every session, define `dc` with both files:
+
+```sh
+dc() { docker compose -f docker-compose.prod.yml -f docker-compose.tunnel.yml "$@"; }
+```
+
+**§1 Before you start.** Version `0.10.1` or newer (its privacy policy describes Cloudflare's role). 2 GB RAM is enough
+for a few people if other containers, such as n8n, are stopped.
+
+**§2 DNS.** Replaces the whole section:
+1. OVH panel: if DNSSEC is on for `wishka.pl`, turn it off first; otherwise the domain can become unreachable.
+2. Cloudflare → *Domains* → *Onboard a domain* → `wishka.pl`, Free plan. Compare the imported records with the OVH DNS
+   zone one by one: MX, SPF and the DKIM entries must all be there, as *DNS only* (grey cloud). Delete the `A`/`AAAA` records of
+   `wishka.pl` and `www`. Add the DMARC record from §2.
+3. OVH panel: change the domain's DNS servers to the two that Cloudflare shows. Wait until the domain is *Active*.
+4. Cloudflare → *Networking* → *Tunnels* → *Create a tunnel*, name `wishka`. Don't run the install command; copy only the
+   token from it (the long text starting with `ey`) for `.env`.
+5. In the tunnel: *Routes* → *Add route* → *Published application*, twice: `wishka.pl` and `www.wishka.pl`, both with the
+   service URL `http://nginx:80`.
+6. Leave Cloudflare's Web Analytics, Bot Fight Mode, Rocket Loader and email obfuscation off: they add scripts or cookies
+   that the privacy policy doesn't mention and the app's security headers block.
+
+**§3 Server.** The firewall needs only SSH; skip `80,443`. Stop n8n (`docker stop <name>`; it keeps its data).
+
+**§4 `.env`.** Also set the following; `NGINX_CONFIG` is ignored:
+
+| Variable | Value |
+|---|---|
+| `TUNNEL_TOKEN` | the token from Cloudflare |
+| `BACKEND_MEM_LIMIT` | `768m` |
+| `POSTGRES_MEM_LIMIT` | `256m` |
+| `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=50` |
+
+**§5 Images.** Only step 1 (login and `dc pull`). There is no certificate to issue.
+
+**§6 Start.** The same. `dc logs cloudflared` shows `Registered tunnel connection`. Error 1033 on the website means that
+the tunnel isn't connected, 502 that nginx or the backend isn't up yet.
+
+**§7 Check.** Also: `dc exec nginx sh -c 'tail -n 3 /var/log/wishka-nginx/access-*.log'` shows visitors' real addresses, not
+`172.…`; `curl -sI` of a photo's address twice never says `cf-cache-status: HIT`; `free -h` still shows available memory.
+
+Never publish nginx's port in this setup: it trusts the visitor address it is given.
 
 ---
 

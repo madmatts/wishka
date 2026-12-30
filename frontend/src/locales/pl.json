@@ -104,7 +104,7 @@
         "items": {
           "p1": "mikr.us: serwer, na którym działa aplikacja i baza danych (Finlandia, Unia Europejska),",
           "p2": "OVH SAS, Francja: wysyłka e-maili z aplikacji i skrzynka pocztowa {contactEmail},",
-          "p3": "Cloudflare, Inc., USA: usługa Turnstile. Dane mogą trafić poza Europejski Obszar Gospodarczy; przekazanie odbywa się na podstawie programu EU-U.S. Data Privacy Framework i standardowych klauzul umownych.",
+          "p3": "Cloudflare, Inc., USA: usługa Turnstile oraz połączenie między Tobą a naszym serwerem. Cały ruch przechodzi przez Cloudflare, które go odszyfrowuje i przekazuje dalej zaszyfrowanym łączem, więc technicznie przetwarza wszystko, co wysyłasz i odbierasz w aplikacji, także hasło przy logowaniu, oraz Twój adres IP. Dane mogą trafić poza Europejski Obszar Gospodarczy; przekazanie odbywa się na podstawie programu EU-U.S. Data Privacy Framework i standardowych klauzul umownych.",
           "p4": "Google, Mozilla, Apple lub Microsoft (zależnie od przeglądarki): doręczanie powiadomień push, jeśli je włączysz. Dane mogą trafić poza Europejski Obszar Gospodarczy."
         }
       },
